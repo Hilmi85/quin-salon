@@ -10,12 +10,15 @@ final class ItemOptions
 
     public const TYPE_MAKEUP_SERVICE = 'jasa_rias';
 
+    public const TYPE_OTHER_SERVICE = 'jasa_lainnya';
+
     public static function types(): array
     {
         return config('rental.item_types', [
             self::TYPE_CLOTHING => 'Pakaian',
             self::TYPE_ACCESSORY => 'Aksesoris',
             self::TYPE_MAKEUP_SERVICE => 'Jasa Rias',
+            self::TYPE_OTHER_SERVICE => 'Jasa Lainnya',
         ]);
     }
 
@@ -30,7 +33,7 @@ final class ItemOptions
             return null;
         }
 
-        $key = RentalOptions::key($value);
+        $key = self::key($value);
 
         $aliases = [
             'pakaian' => self::TYPE_CLOTHING,
@@ -51,7 +54,10 @@ final class ItemOptions
             'jasa rias' => self::TYPE_MAKEUP_SERVICE,
             'rias' => self::TYPE_MAKEUP_SERVICE,
             'makeup' => self::TYPE_MAKEUP_SERVICE,
-            'make up' => self::TYPE_MAKEUP_SERVICE,
+            'jasa_lainnya' => self::TYPE_OTHER_SERVICE,
+            'jasa lainnya' => self::TYPE_OTHER_SERVICE,
+            'layanan' => self::TYPE_OTHER_SERVICE,
+            'jasa' => self::TYPE_OTHER_SERVICE,
         ];
 
         if (isset($aliases[$key])) {
@@ -59,12 +65,12 @@ final class ItemOptions
         }
 
         foreach (self::values() as $type) {
-            if (RentalOptions::key($type) === $key) {
+            if (self::key($type) === $key) {
                 return $type;
             }
         }
 
-        return RentalOptions::nullableText($value);
+        return $nullable ? null : self::TYPE_CLOTHING;
     }
 
     public static function label(mixed $value): string
@@ -72,7 +78,7 @@ final class ItemOptions
         $canonical = self::canonicalType($value, true);
 
         return self::types()[$canonical]
-            ?? str($canonical ?: 'item')->replace('_', ' ')->title()->toString();
+            ?? str((string) ($canonical ?: 'item'))->replace('_', ' ')->title()->toString();
     }
 
     public static function icon(mixed $value): string
@@ -81,6 +87,7 @@ final class ItemOptions
             self::TYPE_CLOTHING => 'fa-shirt',
             self::TYPE_ACCESSORY => 'fa-crown',
             self::TYPE_MAKEUP_SERVICE => 'fa-wand-magic-sparkles',
+            self::TYPE_OTHER_SERVICE => 'fa-hand-sparkles',
             default => 'fa-box',
         };
     }
@@ -97,25 +104,53 @@ final class ItemOptions
 
     public static function isService(mixed $value): bool
     {
-        return self::canonicalType($value, true) === self::TYPE_MAKEUP_SERVICE;
+        return in_array(
+            self::canonicalType($value, true),
+            [self::TYPE_MAKEUP_SERVICE, self::TYPE_OTHER_SERVICE],
+            true
+        );
     }
 
-    /**
-     * Alias lama tetap disertakan agar katalog tidak kosong ketika kode baru
-     * sudah terpasang tetapi migration normalisasi belum dijalankan.
-     */
-    public static function clothingDatabaseValues(): array
+    public static function isPhysical(mixed $value): bool
     {
-        return [self::TYPE_CLOTHING, 'baju_adat'];
+        return in_array(
+            self::canonicalType($value, true),
+            [self::TYPE_CLOTHING, self::TYPE_ACCESSORY],
+            true
+        );
     }
 
-    public static function accessoryDatabaseValues(): array
+    public static function priceUnits(): array
     {
-        return [self::TYPE_ACCESSORY];
+        return config('rental.price_units', []);
     }
 
-    public static function serviceDatabaseValues(): array
+    public static function genders(): array
     {
-        return [self::TYPE_MAKEUP_SERVICE];
+        return ['Laki-laki', 'Perempuan', 'Unisex', 'Anak-anak'];
+    }
+
+    public static function themeSuggestions(): array
+    {
+        return array_values(array_filter(array_unique(array_merge(
+            ['Jawa', 'Sunda', 'Bali', 'Minang', 'Betawi', 'Dayak', 'Nusantara', 'Karnaval'],
+            \App\Models\Item::withTrashed()
+                ->whereNotNull('adat_category')
+                ->where('adat_category', '!=', '')
+                ->distinct()
+                ->pluck('adat_category')
+                ->all()
+        ))));
+    }
+
+    public static function key(mixed $value): string
+    {
+        if (! is_scalar($value)) {
+            return '';
+        }
+
+        $value = strtolower(trim((string) $value));
+
+        return preg_replace('/\s+/u', ' ', $value) ?? $value;
     }
 }

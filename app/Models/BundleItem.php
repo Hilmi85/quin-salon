@@ -13,12 +13,10 @@ class BundleItem extends Model
         'bundle_id',
         'item_id',
         'quantity',
-        'is_required',
     ];
 
     protected $casts = [
         'quantity' => 'integer',
-        'is_required' => 'boolean',
     ];
 
     public function bundle()

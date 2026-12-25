@@ -14,31 +14,19 @@ class ItemVariant extends Model
         'sku_code',
         'size',
         'color',
+        'price',
         'stock',
-        'available_stock',
-        'daily_price',
         'is_active',
     ];
 
     protected $casts = [
+        'price' => 'decimal:2',
         'stock' => 'integer',
-        'available_stock' => 'integer',
-        'daily_price' => 'decimal:2',
         'is_active' => 'boolean',
     ];
 
     public function item()
     {
         return $this->belongsTo(Item::class);
-    }
-
-    public function orderItemVariants()
-    {
-        return $this->hasMany(OrderItemVariant::class);
-    }
-
-    public function stockMovements()
-    {
-        return $this->hasMany(StockMovement::class);
     }
 }

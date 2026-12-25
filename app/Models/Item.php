@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
+use App\Support\ItemImage;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Support\ItemImage;
 
 class Item extends Model
 {
@@ -15,22 +15,20 @@ class Item extends Model
         'name',
         'description',
         'price',
-        'service_pricing_type',
-        'service_duration_minutes',
-        'service_slot_capacity',
+        'price_unit',
         'category_id',
         'item_type',
         'adat_category',
         'gender',
         'img',
         'is_active',
+        'sort_order',
     ];
 
     protected $casts = [
         'price' => 'decimal:2',
-        'service_duration_minutes' => 'integer',
-        'service_slot_capacity' => 'integer',
         'is_active' => 'boolean',
+        'sort_order' => 'integer',
         'deleted_at' => 'datetime',
     ];
 
@@ -54,11 +52,6 @@ class Item extends Model
         return $this->belongsTo(Category::class);
     }
 
-    public function orderItems()
-    {
-        return $this->hasMany(OrderItem::class);
-    }
-
     public function itemVariants()
     {
         return $this->hasMany(ItemVariant::class);
@@ -69,8 +62,13 @@ class Item extends Model
         return $this->hasMany(BundleItem::class);
     }
 
-    public function serviceAppointments()
+    public function scopeActive($query)
     {
-        return $this->hasMany(ServiceAppointment::class);
+        return $query->where('is_active', true);
+    }
+
+    public function scopeOrdered($query)
+    {
+        return $query->orderBy('sort_order')->orderBy('name');
     }
 }

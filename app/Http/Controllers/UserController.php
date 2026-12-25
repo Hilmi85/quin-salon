@@ -5,74 +5,50 @@ namespace App\Http\Controllers;
 use App\Models\Role;
 use App\Models\User;
 use App\Support\AdminTable;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class UserController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $search = AdminTable::search($request);
         $roleId = $request->integer('role_id');
 
         $users = User::with('role')
-            ->when(
-                $search,
-                function ($query, string $search): void {
-                    $query->where(
-                        function ($query) use ($search): void {
-                            $query
-                                ->where('username', 'like', "%{$search}%")
-                                ->orWhere('fullname', 'like', "%{$search}%")
-                                ->orWhere('email', 'like', "%{$search}%")
-                                ->orWhere('phone', 'like', "%{$search}%")
-                                ->orWhere('address', 'like', "%{$search}%");
-                        }
-                    );
-                }
-            )
-            ->when(
-                $roleId > 0,
-                fn ($query) => $query->where('role_id', $roleId)
-            )
+            ->when($search, function ($query, string $search): void {
+                $query->where(function ($sub) use ($search): void {
+                    $sub->where('username', 'like', "%{$search}%")
+                        ->orWhere('fullname', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%")
+                        ->orWhere('phone', 'like', "%{$search}%");
+                });
+            })
+            ->when($roleId > 0, fn ($query) => $query->where('role_id', $roleId))
             ->orderByDesc('created_at')
             ->orderByDesc('id')
-            ->paginate(
-                AdminTable::perPage($request)
-            )
+            ->paginate(AdminTable::perPage($request))
             ->withQueryString();
 
-        $roles = Role::query()
-            ->orderBy('role_name')
-            ->get();
-
-        return view(
-            'admin.user.index',
-            compact(
-                'users',
-                'roles'
-            )
-        );
-    }
-
-    public function create()
-    {
         $roles = Role::orderBy('role_name')->get();
 
-        return view('admin.user.create', compact('roles'));
+        return view('admin.user.index', compact('users', 'roles'));
     }
 
-    public function store(Request $request)
+    public function create(): View
     {
-        $validated = $request->validate([
-            'fullname' => 'required|string|max:255',
-            'username' => 'required|string|max:255|unique:users,username',
-            'phone' => 'required|string|max:20|unique:users,phone',
-            'email' => 'nullable|email|unique:users,email',
-            'address' => 'nullable|string',
-            'password' => 'required|string|min:8|confirmed',
-            'role_id' => 'required|exists:roles,id',
+        return view('admin.user.create', [
+            'roles' => Role::orderBy('role_name')->get(),
         ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $this->validated($request);
 
         $validated['password'] = Hash::make($validated['password']);
 
@@ -81,24 +57,17 @@ class UserController extends Controller
         return redirect()->route('users.index')->with('success', 'User berhasil ditambahkan.');
     }
 
-    public function edit(User $user)
+    public function edit(User $user): View
     {
-        $roles = Role::orderBy('role_name')->get();
-
-        return view('admin.user.edit', compact('user', 'roles'));
+        return view('admin.user.edit', [
+            'user' => $user,
+            'roles' => Role::orderBy('role_name')->get(),
+        ]);
     }
 
-    public function update(Request $request, User $user)
+    public function update(Request $request, User $user): RedirectResponse
     {
-        $validated = $request->validate([
-            'fullname' => 'required|string|max:255',
-            'username' => 'required|string|max:255|unique:users,username,'.$user->id,
-            'phone' => 'required|string|max:20|unique:users,phone,'.$user->id,
-            'email' => 'nullable|email|unique:users,email,'.$user->id,
-            'address' => 'nullable|string',
-            'password' => 'nullable|string|min:8|confirmed',
-            'role_id' => 'required|exists:roles,id',
-        ]);
+        $validated = $this->validated($request, $user);
 
         if (! empty($validated['password'])) {
             $validated['password'] = Hash::make($validated['password']);
@@ -111,10 +80,37 @@ class UserController extends Controller
         return redirect()->route('users.index')->with('success', 'User berhasil diperbarui.');
     }
 
-    public function destroy(User $user)
+    public function destroy(User $user): RedirectResponse
     {
+        if ($user->id === Auth::id()) {
+            return redirect()->route('users.index')->with('error', 'Anda tidak dapat menghapus akun yang sedang digunakan.');
+        }
+
         $user->delete();
 
         return redirect()->route('users.index')->with('success', 'User berhasil dihapus.');
+    }
+
+    private function validated(Request $request, ?User $user = null): array
+    {
+        return $request->validate([
+            'fullname' => ['required', 'string', 'max:255'],
+            'username' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('users', 'username')->ignore($user?->id),
+            ],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'email' => [
+                'nullable',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($user?->id),
+            ],
+            'address' => ['nullable', 'string', 'max:1000'],
+            'password' => [$user ? 'nullable' : 'required', 'string', 'min:8', 'confirmed'],
+            'role_id' => ['required', 'exists:roles,id'],
+        ]);
     }
 }

@@ -7,8 +7,7 @@
         <div>
             <h3>Data Item</h3>
             <p class="text-muted mb-0">
-                Kelola seluruh pakaian, termasuk pakaian adat dan karnaval,
-                aksesoris, serta jasa rias.
+                Kelola pakaian, aksesoris, jasa rias, dan layanan lain yang tampil di katalog.
             </p>
         </div>
         <div>
@@ -33,6 +32,12 @@
                         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                     </div>
                 @endif
+                @if(session('error'))
+                    <div class="alert alert-danger alert-dismissible fade show">
+                        {{ session('error') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                @endif
 
                 <x-admin.table-controls
                     :action="route('items.index')"
@@ -43,20 +48,11 @@
                     filter-id="items-filters"
                 >
                     <div class="admin-table-filter-field">
-                        <label for="items-category" class="form-label">
-                            Kategori
-                        </label>
-                        <select
-                            id="items-category"
-                            name="category_id"
-                            class="form-select"
-                        >
+                        <label for="items-category" class="form-label">Kategori</label>
+                        <select id="items-category" name="category_id" class="form-select">
                             <option value="">Semua kategori</option>
                             @foreach($categories as $category)
-                                <option
-                                    value="{{ $category->id }}"
-                                    @selected((int) request('category_id') === (int) $category->id)
-                                >
+                                <option value="{{ $category->id }}" @selected((int) request('category_id') === (int) $category->id)>
                                     {{ $category->cat_name }}
                                 </option>
                             @endforeach
@@ -64,42 +60,21 @@
                     </div>
 
                     <div class="admin-table-filter-field">
-                        <label for="items-type" class="form-label">
-                            Jenis
-                        </label>
-                        <select
-                            id="items-type"
-                            name="item_type"
-                            class="form-select"
-                        >
+                        <label for="items-type" class="form-label">Jenis</label>
+                        <select id="items-type" name="item_type" class="form-select">
                             <option value="">Semua jenis</option>
                             @foreach($itemTypeOptions as $value => $label)
-                                <option
-                                    value="{{ $value }}"
-                                    @selected(request('item_type') === $value)
-                                >
-                                    {{ $label }}
-                                </option>
+                                <option value="{{ $value }}" @selected(request('item_type') === $value)>{{ $label }}</option>
                             @endforeach
                         </select>
                     </div>
 
                     <div class="admin-table-filter-field">
-                        <label for="items-status" class="form-label">
-                            Status
-                        </label>
-                        <select
-                            id="items-status"
-                            name="is_active"
-                            class="form-select"
-                        >
+                        <label for="items-status" class="form-label">Status</label>
+                        <select id="items-status" name="is_active" class="form-select">
                             <option value="">Semua status</option>
-                            <option value="1" @selected(request('is_active') === '1')>
-                                Aktif
-                            </option>
-                            <option value="0" @selected(request('is_active') === '0')>
-                                Tidak Aktif
-                            </option>
+                            <option value="1" @selected(request('is_active') === '1')>Aktif</option>
+                            <option value="0" @selected(request('is_active') === '0')>Tidak Aktif</option>
                         </select>
                     </div>
                 </x-admin.table-controls>
@@ -113,11 +88,10 @@
                                 <th>Nama Item</th>
                                 <th>Kategori</th>
                                 <th>Jenis</th>
-                                <th>Tema / Adat</th>
-                                <th>Gender</th>
+                                <th>Varian</th>
                                 <th>Harga</th>
                                 <th>Status</th>
-                                <th style="width: 180px;">Aksi</th>
+                                <th style="width: 190px;">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -134,30 +108,23 @@
                                              decoding="async"
                                              onerror="this.onerror=null;this.src='{{ asset('img_item_upload/default.jpg') }}';">
                                     </td>
-                                    <td class="fw-semibold">{{ $item->name }}</td>
+                                    <td>
+                                        <span class="fw-semibold d-block">{{ $item->name }}</span>
+                                        <small class="text-muted">Urutan {{ $item->sort_order }}</small>
+                                    </td>
                                     <td>{{ $item->category->cat_name ?? '-' }}</td>
                                     <td>
                                         {{ \App\Support\ItemOptions::label($item->item_type) }}
-                                        @if(\App\Support\ItemOptions::isService($item->item_type))
-                                            <small class="text-muted d-block">
-                                                {{ $item->service_duration_minutes ?: 90 }} menit ·
-                                                kapasitas {{ $item->service_slot_capacity ?: 1 }} orang
-                                            </small>
+                                        @if($item->adat_category)
+                                            <small class="text-muted d-block">{{ $item->adat_category }}</small>
                                         @endif
                                     </td>
-                                    <td>{{ $item->adat_category ?? '-' }}</td>
-                                    <td>{{ $item->gender ?? '-' }}</td>
+                                    <td>{{ $item->item_variants_count }}</td>
                                     <td>
                                         Rp{{ number_format($item->price, 0, ',', '.') }}
-                                        @if(\App\Support\ItemOptions::isService($item->item_type))
-                                            <small class="text-muted d-block">
-                                                {{ \App\Support\MakeupServiceOptions::pricingLabel($item->service_pricing_type) }}
-                                            </small>
-                                        @else
-                                            <small class="text-muted d-block">Harga dasar per 3 hari</small>
-                                        @endif
+                                        @if($item->price_unit)<small class="text-muted d-block">{{ $item->price_unit }}</small>@endif
                                     </td>
-                                    <td style="min-width: 180px;">
+                                    <td style="min-width: 170px;">
                                         <x-admin.active-status
                                             :active="$item->is_active"
                                             active-description="Ditampilkan kepada pelanggan."
@@ -166,7 +133,7 @@
                                     </td>
                                     <td>
                                         <div class="d-flex flex-wrap gap-2">
-                                            <a href="{{ route('items.edit', $item->id) }}" class="btn btn-sm btn-warning">
+                                            <a href="{{ route('items.edit', $item) }}" class="btn btn-sm btn-warning" title="Edit">
                                                 <i class="bi bi-pencil-square"></i>
                                             </a>
 
@@ -175,26 +142,17 @@
                                                 $statusAction = $willActivate ? 'Aktifkan' : 'Nonaktifkan';
                                             @endphp
 
-                                            <form
-                                                action="{{ route('items.updateStatus', $item->id) }}"
-                                                method="POST"
-                                                onsubmit="return confirm('{{ $statusAction }} item ini?')"
-                                            >
+                                            <form action="{{ route('items.updateStatus', $item) }}" method="POST" onsubmit="return confirm('{{ $statusAction }} item ini?')">
                                                 @csrf
-                                                <button
-                                                    type="submit"
-                                                    class="btn btn-sm {{ $willActivate ? 'btn-success' : 'btn-secondary' }}"
-                                                    title="{{ $statusAction }} item"
-                                                >
-                                                    <i class="bi {{ $willActivate ? 'bi-check-circle' : 'bi-x-circle' }} me-1"></i>
-                                                    {{ $statusAction }}
+                                                <button type="submit" class="btn btn-sm {{ $willActivate ? 'btn-success' : 'btn-secondary' }}" title="{{ $statusAction }}">
+                                                    <i class="bi {{ $willActivate ? 'bi-check-circle' : 'bi-x-circle' }}"></i>
                                                 </button>
                                             </form>
 
-                                            <form action="{{ route('items.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus item ini?')">
+                                            <form action="{{ route('items.destroy', $item) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus item ini?')">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="btn btn-sm btn-danger">
+                                                <button type="submit" class="btn btn-sm btn-danger" title="Hapus">
                                                     <i class="bi bi-trash"></i>
                                                 </button>
                                             </form>
@@ -202,10 +160,7 @@
                                     </td>
                                 </tr>
                             @empty
-                                <x-admin.table-empty
-                                    colspan="10"
-                                    message="Belum ada data item."
-                                />
+                                <x-admin.table-empty colspan="9" message="Belum ada data item." />
                             @endforelse
                         </tbody>
                     </table>

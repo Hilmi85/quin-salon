@@ -13,7 +13,21 @@ return [
     |
     */
 
-    'default' => env('FILESYSTEM_DISK', 'local'),
+    'default' => env('FILESYSTEM_DISK', 'public'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Penyimpanan gambar katalog (item & paket)
+    |--------------------------------------------------------------------------
+    |
+    | Biarkan null untuk menyimpan di public/img_item_upload (lokal/hosting
+    | persisten). Set ke "s3" untuk menyimpan ke Cloudflare R2 / S3.
+    |
+    */
+
+    'item_images_disk' => env('ITEM_IMAGES_DISK'),
+
+    'item_image_base_url' => env('ITEM_IMAGE_BASE_URL'),
 
     /*
     |--------------------------------------------------------------------------

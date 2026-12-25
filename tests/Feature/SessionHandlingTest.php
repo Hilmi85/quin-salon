@@ -23,21 +23,21 @@ test('session uses an eight hour idle lifetime', function () {
 
 test('customer token mismatch returns to the previous page and keeps non-sensitive input', function () {
     $response = $this
-        ->from('/checkout/keranjang')
+        ->from('/katalog')
         ->post('/_test/session-expired/customer', [
             'fullname' => 'Pelanggan Quin',
             'password' => 'jangan-disimpan',
-            'checkout_token' => 'token-lama',
+            'password_confirmation' => 'jangan-disimpan',
         ]);
 
     $response
         ->assertStatus(303)
-        ->assertRedirect('/checkout/keranjang')
+        ->assertRedirect('/katalog')
         ->assertSessionHas('session_expired');
 
     expect(session()->getOldInput('fullname'))->toBe('Pelanggan Quin')
         ->and(session()->getOldInput('password'))->toBeNull()
-        ->and(session()->getOldInput('checkout_token'))->toBeNull();
+        ->and(session()->getOldInput('password_confirmation'))->toBeNull();
 });
 
 test('admin token mismatch redirects to the canonical login with a clear message', function () {
@@ -75,6 +75,18 @@ test('safe requests from another origin are redirected to the canonical url', fu
     expect($response->getStatusCode())->toBe(302)
         ->and($response->headers->get('Location'))
         ->toBe('http://prototype-persewaan.test/katalog?search=kebaya');
+});
+
+test('requests behind a trusted proxy with https forwarded proto use the canonical origin', function () {
+    config([
+        'app.enforce_canonical_url' => true,
+        'app.url' => 'https://quinsalon.test',
+    ]);
+
+    $this->withServerVariables(['REMOTE_ADDR' => '127.0.0.1'])
+        ->withHeader('X-Forwarded-Proto', 'https')
+        ->get('http://quinsalon.test/katalog')
+        ->assertOk();
 });
 
 test('unsafe json requests from another origin are rejected before csrf processing', function () {

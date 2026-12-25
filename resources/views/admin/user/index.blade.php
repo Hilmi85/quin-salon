@@ -7,7 +7,7 @@
         <div>
             <h3>Data User</h3>
             <p class="text-muted mb-0">
-                Kelola data pengguna sistem Quin Salon, baik admin maupun customer.
+                Kelola akun admin yang dapat mengakses panel administrasi Quin Salon.
             </p>
         </div>
         <div>

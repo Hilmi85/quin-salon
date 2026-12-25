@@ -27,7 +27,6 @@ class User extends Authenticatable
     ];
 
     protected $casts = [
-        'email_verified_at' => 'datetime',
         'deleted_at' => 'datetime',
         'password' => 'hashed',
     ];
@@ -37,18 +36,8 @@ class User extends Authenticatable
         return $this->belongsTo(Role::class);
     }
 
-    public function orders()
+    public function isAdmin(): bool
     {
-        return $this->hasMany(Order::class);
-    }
-
-    public function contactSettings()
-    {
-        return $this->hasMany(ContactSetting::class, 'admin_user_id');
-    }
-
-    public function recommendationHistories()
-    {
-        return $this->hasMany(RecommendationHistory::class);
+        return $this->role?->role_name === 'admin';
     }
 }

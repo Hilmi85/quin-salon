@@ -2,10 +2,19 @@
 
 namespace App\Support;
 
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Throwable;
 
 class ItemImage
 {
+    public const DIRECTORY = 'img_item_upload';
+
+    public const DEFAULT_FILENAME = 'default.jpg';
+
     private const MAX_DIMENSION = 1200;
 
     public const RESPONSIVE_DIMENSION = 640;
@@ -16,12 +25,23 @@ class ItemImage
 
     private const RESPONSIVE_WEBP_QUALITY = 74;
 
+    public static function usesRemoteDisk(): bool
+    {
+        return config('filesystems.item_images_disk') === 's3'
+            && filled(config('filesystems.disks.s3.bucket'));
+    }
+
     public static function url(?string $filename): string
     {
-        $filename = $filename ? basename($filename) : 'default.jpg';
-        $original = 'img_item_upload/'.$filename;
-        $optimized = 'img_item_upload/'.self::optimizedFilename($filename);
-        $alternateOptimized = 'img_item_upload/'.self::optimizedFilename($filename, true);
+        $filename = $filename ? basename($filename) : self::DEFAULT_FILENAME;
+
+        if (self::usesRemoteDisk()) {
+            return self::remoteUrl($filename);
+        }
+
+        $original = self::DIRECTORY.'/'.$filename;
+        $optimized = self::DIRECTORY.'/'.self::optimizedFilename($filename);
+        $alternateOptimized = self::DIRECTORY.'/'.self::optimizedFilename($filename, true);
 
         if (is_file(public_path($optimized)) && is_readable(public_path($optimized))) {
             return asset($optimized);
@@ -35,17 +55,21 @@ class ItemImage
             return asset($original);
         }
 
-        return asset('img_item_upload/default.jpg');
+        return asset(self::DIRECTORY.'/'.self::DEFAULT_FILENAME);
     }
 
     public static function srcset(?string $filename): ?string
     {
-        $filename = $filename ? basename($filename) : 'default.jpg';
+        if (self::usesRemoteDisk()) {
+            return null;
+        }
+
+        $filename = $filename ? basename($filename) : self::DEFAULT_FILENAME;
         $paths = [
-            'img_item_upload/'.basename($filename.'.'.self::RESPONSIVE_DIMENSION.'.optimized.webp'),
-            'img_item_upload/'.self::optimizedFilename($filename),
-            'img_item_upload/'.self::optimizedFilename($filename, true),
-            'img_item_upload/'.$filename,
+            self::DIRECTORY.'/'.basename($filename.'.'.self::RESPONSIVE_DIMENSION.'.optimized.webp'),
+            self::DIRECTORY.'/'.self::optimizedFilename($filename),
+            self::DIRECTORY.'/'.self::optimizedFilename($filename, true),
+            self::DIRECTORY.'/'.$filename,
         ];
         $sources = [];
 
@@ -71,11 +95,25 @@ class ItemImage
 
     public static function dimensions(?string $filename): array
     {
-        $filename = $filename ? basename($filename) : 'default.jpg';
+        $filename = $filename ? basename($filename) : self::DEFAULT_FILENAME;
+
+        if (self::usesRemoteDisk()) {
+            $cached = Cache::get(self::dimensionsCacheKey($filename));
+
+            if (is_array($cached) && ! empty($cached['width']) && ! empty($cached['height'])) {
+                return [
+                    'width' => (int) $cached['width'],
+                    'height' => (int) $cached['height'],
+                ];
+            }
+
+            return ['width' => self::MAX_DIMENSION, 'height' => self::MAX_DIMENSION];
+        }
+
         $paths = [
-            'img_item_upload/'.self::optimizedFilename($filename),
-            'img_item_upload/'.self::optimizedFilename($filename, true),
-            'img_item_upload/'.$filename,
+            self::DIRECTORY.'/'.self::optimizedFilename($filename),
+            self::DIRECTORY.'/'.self::optimizedFilename($filename, true),
+            self::DIRECTORY.'/'.$filename,
         ];
 
         foreach ($paths as $path) {
@@ -101,12 +139,95 @@ class ItemImage
         return basename($filename).($alternate ? '.v2' : '').'.optimized.webp';
     }
 
+    /**
+     * Simpan gambar unggahan admin dan kembalikan nama file yang disimpan pada kolom `img`.
+     */
+    public static function store(UploadedFile $image): string
+    {
+        $extension = strtolower(
+            $image->guessExtension()
+                ?: $image->getClientOriginalExtension()
+                ?: 'jpg'
+        );
+        $filename = Str::uuid()->toString().'.'.$extension;
+
+        if (self::usesRemoteDisk()) {
+            $dimensions = @getimagesize($image->getRealPath());
+
+            Storage::disk('s3')->putFileAs(
+                self::DIRECTORY,
+                $image,
+                $filename,
+                ['visibility' => 'public']
+            );
+
+            if (is_array($dimensions) && ! empty($dimensions[0]) && ! empty($dimensions[1])) {
+                Cache::forever(self::dimensionsCacheKey($filename), [
+                    'width' => (int) $dimensions[0],
+                    'height' => (int) $dimensions[1],
+                ]);
+            }
+
+            return $filename;
+        }
+
+        $directory = public_path(self::DIRECTORY);
+        File::ensureDirectoryExists($directory, 0755, true);
+
+        $image->move($directory, $filename);
+
+        if (! self::optimizeFile($directory.DIRECTORY_SEPARATOR.$filename)) {
+            logger()->notice('Gambar item tersimpan tanpa derivative WebP.');
+        }
+
+        return $filename;
+    }
+
+    public static function delete(?string $filename): void
+    {
+        if (! $filename) {
+            return;
+        }
+
+        $filename = basename($filename);
+
+        if (self::usesRemoteDisk()) {
+            Storage::disk('s3')->delete(self::DIRECTORY.'/'.$filename);
+            Cache::forget(self::dimensionsCacheKey($filename));
+
+            return;
+        }
+
+        File::delete([
+            public_path(self::DIRECTORY.'/'.$filename),
+            public_path(self::DIRECTORY.'/'.self::optimizedFilename($filename)),
+            public_path(self::DIRECTORY.'/'.self::optimizedFilename($filename, true)),
+            public_path(self::DIRECTORY.'/'.basename($filename.'.'.self::RESPONSIVE_DIMENSION.'.optimized.webp')),
+        ]);
+    }
+
+    public static function remoteUrl(string $filename): string
+    {
+        $path = self::DIRECTORY.'/'.basename($filename);
+        $baseUrl = trim((string) config('filesystems.item_image_base_url'));
+
+        if ($baseUrl !== '') {
+            return rtrim($baseUrl, '/').'/'.basename($filename);
+        }
+
+        return Storage::disk('s3')->url($path);
+    }
+
+    private static function dimensionsCacheKey(string $filename): string
+    {
+        return 'item-image-dimensions:'.basename($filename);
+    }
+
     public static function optimizeFile(
         string $sourcePath,
         bool $force = false,
         ?int $maxDimension = null
-    ): ?string
-    {
+    ): ?string {
         if (
             ! is_file($sourcePath)
             || ! function_exists('imagecreatefromstring')

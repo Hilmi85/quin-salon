@@ -13,79 +13,44 @@ class BundleSeeder extends Seeder
     {
         $definitions = [
             [
-                'bundle_code' => 'WEDDING_JAVA_COMPLETE',
+                'bundle_code' => 'PAKET_PENGANTIN_JAWA',
                 'bundle_name' => 'Paket Pengantin Jawa Lengkap',
-                'description' => 'Paket lengkap untuk acara pernikahan adat Jawa dengan jasa rias.',
+                'description' => 'Paket pernikahan adat Jawa dengan kebaya, siger, dan rias pengantin.',
                 'package_category' => 'Pernikahan',
-                'jenis_acara' => 'Pernikahan',
-                'kategori_adat' => 'Jawa',
-                'gender' => 'Tidak Ditentukan',
-                'butuh_rias' => true,
-                'budget_category' => 'Tinggi',
                 'price' => 850000,
-                'deposit' => 250000,
                 'rental_duration_days' => 1,
-                'terms_conditions' => 'Varian pakaian dipilih saat checkout dan wajib dikembalikan sesuai jadwal.',
-                'is_custom' => false,
+                'image_path' => 'adat.jpg',
                 'items' => [
                     'Kebaya Jawa Putri' => 1,
                     'Siger Pengantin' => 1,
-                    'Paket Rias Pengantin' => 1,
+                    'Rias Pengantin' => 1,
                 ],
             ],
             [
-                'bundle_code' => 'GRADUATION_WOMEN',
-                'bundle_name' => 'Paket Wisuda Putri',
-                'description' => 'Paket wisuda putri dengan pakaian dan layanan rias.',
+                'bundle_code' => 'PAKET_WISUDA',
+                'bundle_name' => 'Paket Wisuda Lengkap',
+                'description' => 'Paket wisuda dengan pakaian adat Nusantara dan rias wisuda.',
                 'package_category' => 'Wisuda',
-                'jenis_acara' => 'Wisuda',
-                'kategori_adat' => 'Tidak Ada',
-                'gender' => 'Perempuan',
-                'butuh_rias' => true,
-                'budget_category' => 'Menengah',
-                'price' => 550000,
-                'deposit' => 150000,
+                'price' => 650000,
                 'rental_duration_days' => 1,
-                'terms_conditions' => 'Varian pakaian dipilih saat checkout.',
-                'is_custom' => false,
+                'image_path' => 'keragaman.jpg',
                 'items' => [
-                    'Kebaya Jawa Putri' => 1,
-                    'Paket Rias Wisuda' => 1,
+                    'Baju Adat Nusantara' => 1,
+                    'Rias Wisuda' => 1,
                 ],
             ],
             [
-                'bundle_code' => 'ECONOMY_PACKAGE',
-                'bundle_name' => 'Paket Hemat',
-                'description' => 'Paket dasar dengan harga terjangkau.',
-                'package_category' => 'Hemat',
-                'jenis_acara' => null,
-                'kategori_adat' => null,
-                'gender' => 'Tidak Ditentukan',
-                'butuh_rias' => false,
-                'budget_category' => 'Rendah',
-                'price' => 300000,
-                'deposit' => 100000,
+                'bundle_code' => 'PAKET_KARNAVAL',
+                'bundle_name' => 'Paket Karnaval Nusantara',
+                'description' => 'Paket kostum karnaval lengkap dengan aksesoris pendukung untuk panggung.',
+                'package_category' => 'Karnaval',
+                'price' => 500000,
                 'rental_duration_days' => 1,
-                'terms_conditions' => 'Pilihan varian mengikuti stok yang tersedia.',
-                'is_custom' => false,
-                'items' => ['Kebaya Jawa Putri' => 1],
-            ],
-            [
-                'bundle_code' => 'CUSTOM_PACKAGE',
-                'bundle_name' => 'Paket Custom',
-                'description' => 'Paket konsultasi yang komponen dan harganya disesuaikan dengan kebutuhan customer.',
-                'package_category' => 'Custom',
-                'jenis_acara' => null,
-                'kategori_adat' => null,
-                'gender' => 'Tidak Ditentukan',
-                'butuh_rias' => false,
-                'budget_category' => 'Custom',
-                'price' => 0,
-                'deposit' => 0,
-                'rental_duration_days' => 1,
-                'terms_conditions' => 'Harga final dikonfirmasi admin sebelum pembayaran.',
-                'is_custom' => true,
-                'items' => ['Konsultasi Paket Custom' => 1],
+                'image_path' => 'indo.jpg',
+                'items' => [
+                    'Kostum Karnaval Nusantara' => 1,
+                    'Selendang dan Bros' => 1,
+                ],
             ],
         ];
 
@@ -94,29 +59,26 @@ class BundleSeeder extends Seeder
                 $items = $definition['items'];
                 unset($definition['items']);
 
-                $bundle = Bundle::withTrashed()
-                    ->where('bundle_code', $definition['bundle_code'])
-                    ->orWhereRaw('LOWER(TRIM(bundle_name)) = ?', [
-                        mb_strtolower(trim($definition['bundle_name'])),
+                $bundle = Bundle::withTrashed()->updateOrCreate(
+                    ['bundle_code' => $definition['bundle_code']],
+                    array_merge($definition, [
+                        'is_active' => true,
+                        'deleted_at' => null,
                     ])
-                    ->first() ?? new Bundle;
+                );
 
-                $bundle->fill(array_merge($definition, [
-                    'is_active' => true,
-                    'deleted_at' => null,
-                ]))->save();
+                $bundle->bundleItems()->delete();
 
-                $sync = [];
                 foreach ($items as $itemName => $quantity) {
                     $itemId = Item::where('name', $itemName)->value('id');
+
                     if ($itemId) {
-                        $sync[$itemId] = [
+                        $bundle->bundleItems()->create([
+                            'item_id' => $itemId,
                             'quantity' => $quantity,
-                            'is_required' => true,
-                        ];
+                        ]);
                     }
                 }
-                $bundle->items()->sync($sync);
             }
         });
     }

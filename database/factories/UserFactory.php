@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Role;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 
@@ -19,17 +20,25 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'fullname' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
             'phone' => fake()->phoneNumber(),
             'address' => fake()->address(),
             'role_id' => null,
         ];
     }
 
-    public function unverified(): static
+    public function admin(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
-        ]);
+        return $this->state(function () {
+            $roleId = Role::where('role_name', 'admin')->value('id');
+
+            if (! $roleId) {
+                $roleId = Role::create([
+                    'role_name' => 'admin',
+                    'description' => 'Administrator sistem',
+                ])->id;
+            }
+
+            return ['role_id' => $roleId];
+        });
     }
 }

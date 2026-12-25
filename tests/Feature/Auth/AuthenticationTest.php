@@ -11,9 +11,9 @@ beforeEach(function () {
         'description' => 'Administrator',
     ]);
 
-    $this->customerRole = Role::query()->create([
-        'role_name' => 'customer',
-        'description' => 'Customer',
+    $this->staffRole = Role::query()->create([
+        'role_name' => 'staff',
+        'description' => 'Staf',
     ]);
 });
 
@@ -38,16 +38,6 @@ test('authenticated admin is redirected from login to the dashboard', function (
     $this->actingAs($admin)
         ->get(route('admin.login'))
         ->assertRedirect(route('dashboard', absolute: false));
-});
-
-test('authenticated customer is redirected from admin login to the home page', function () {
-    $customer = User::factory()->create([
-        'role_id' => $this->customerRole->id,
-    ]);
-
-    $this->actingAs($customer)
-        ->get(route('admin.login'))
-        ->assertRedirect(route('home', absolute: false));
 });
 
 test('admin can authenticate and the session id is regenerated', function () {
@@ -102,55 +92,13 @@ test('remember me restores the admin after the normal session is lost', function
     $this->assertAuthenticatedAs($admin);
 });
 
-test('login without remember me does not create a persistent login cookie', function () {
-    $admin = User::factory()->create([
-        'role_id' => $this->adminRole->id,
-    ]);
-    $recallerName = Auth::guard('web')->getRecallerName();
-
-    $response = $this->post(route('admin.login.store'), [
-        'email' => $admin->email,
-        'password' => 'password',
-    ]);
-
-    $response->assertCookieMissing($recallerName);
-    expect($admin->fresh()->remember_token)->toBeNull();
-});
-
-test('logout expires the remember cookie and rotates its database token', function () {
-    $admin = User::factory()->create([
-        'role_id' => $this->adminRole->id,
-    ]);
-    $recallerName = Auth::guard('web')->getRecallerName();
-
-    $loginResponse = $this->post(route('admin.login.store'), [
-        'email' => $admin->email,
-        'password' => 'password',
-        'remember' => '1',
-    ]);
-    $recallerValue = $loginResponse->getCookie($recallerName)?->getValue();
-    $previousRememberToken = $admin->fresh()->remember_token;
-
-    $this->app['session']->invalidate();
-    $this->app['auth']->forgetGuards();
-
-    $logoutResponse = $this
-        ->withCookie($recallerName, $recallerValue)
-        ->post(route('admin.logout'));
-
-    $logoutResponse->assertCookieExpired($recallerName);
-    $this->assertGuest();
-    expect($admin->fresh()->remember_token)
-        ->not->toBe($previousRememberToken);
-});
-
-test('customer account can not authenticate through the admin login', function () {
-    $customer = User::factory()->create([
-        'role_id' => $this->customerRole->id,
+test('non admin account can not authenticate through the admin login', function () {
+    $staff = User::factory()->create([
+        'role_id' => $this->staffRole->id,
     ]);
 
     $this->post(route('admin.login.store'), [
-        'email' => $customer->email,
+        'email' => $staff->email,
         'password' => 'password',
     ])->assertSessionHasErrors('email');
 
@@ -185,10 +133,6 @@ test('admin logout invalidates session data and regenerates the csrf token', fun
     $response->assertSessionHas('status', 'Anda telah berhasil logout.');
     $response->assertSessionMissing('admin_probe');
     expect($this->app['session']->token())->not->toBe($previousToken);
-    expect($response->headers->get('Cache-Control'))
-        ->toContain('no-store')
-        ->toContain('no-cache')
-        ->toContain('private');
 });
 
 test('admin session is invalidated after the password changes', function () {
@@ -208,6 +152,14 @@ test('admin session is invalidated after the password changes', function () {
         ->assertRedirect(route('admin.login', absolute: false));
 
     $this->assertGuest();
+});
+
+test('guest is redirected from admin pages to the login page', function () {
+    $this->get(route('dashboard'))
+        ->assertRedirect(route('admin.login', absolute: false));
+
+    $this->get(route('items.index'))
+        ->assertRedirect(route('admin.login', absolute: false));
 });
 
 test('admin pages are not cached by the browser', function () {

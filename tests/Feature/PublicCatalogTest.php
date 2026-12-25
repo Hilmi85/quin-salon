@@ -1,0 +1,208 @@
+<?php
+
+use App\Models\Bundle;
+use App\Models\Category;
+use App\Models\Item;
+use App\Models\ItemVariant;
+use App\Models\Setting;
+use App\Services\WhatsappRentalService;
+use Database\Seeders\DatabaseSeeder;
+
+beforeEach(function () {
+    $this->seed(DatabaseSeeder::class);
+
+    $this->category = Category::where('slug', 'baju-adat')->firstOrFail();
+    $this->item = Item::where('name', 'Kebaya Jawa Putri')->firstOrFail();
+    $this->bundle = Bundle::where('bundle_code', 'PAKET_PENGANTIN_JAWA')->firstOrFail();
+});
+
+test('home page shows rental information, categories, and navigation', function () {
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('Quin Salon')
+        ->assertSee('Pakaian Adat')
+        ->assertSee('Pakaian Karnaval')
+        ->assertSee('Aksesoris')
+        ->assertSee('Jasa Rias')
+        ->assertSee('Jasa Lainnya')
+        ->assertSee('Kebaya Jawa Putri')
+        ->assertSee('Paket Pengantin Jawa Lengkap')
+        ->assertSee('wa.me/6281234567890', false);
+});
+
+test('navbar only lists active categories marked for navbar ordered by sort order', function () {
+    Category::create([
+        'cat_name' => 'Kategori Tersembunyi',
+        'slug' => 'kategori-tersembunyi',
+        'show_in_navbar' => false,
+        'is_active' => true,
+        'sort_order' => 99,
+    ]);
+
+    Category::create([
+        'cat_name' => 'Kategori Nonaktif',
+        'slug' => 'kategori-nonaktif',
+        'show_in_navbar' => true,
+        'is_active' => false,
+        'sort_order' => 100,
+    ]);
+
+    $response = $this->get(route('catalog.item', $this->item))->assertOk();
+
+    $response->assertSeeInOrder(['Beranda', 'Katalog', 'Pakaian Adat', 'Pakaian Karnaval', 'Aksesoris', 'Jasa Rias', 'Jasa Lainnya']);
+    $response->assertDontSee('Kategori Tersembunyi');
+    $response->assertDontSee('Kategori Nonaktif');
+});
+
+test('catalog lists active items and can filter by keyword, category, and type', function () {
+    $inactive = Item::create([
+        'name' => 'Item Nonaktif Uji',
+        'category_id' => $this->category->id,
+        'price' => 100000,
+        'price_unit' => 'per 3 hari',
+        'item_type' => 'pakaian',
+        'is_active' => false,
+        'sort_order' => 90,
+    ]);
+
+    $this->get(route('catalog'))
+        ->assertOk()
+        ->assertSee('Kebaya Jawa Putri')
+        ->assertDontSee('Item Nonaktif Uji');
+
+    $this->get(route('catalog', ['q' => 'Kebaya']))
+        ->assertOk()
+        ->assertSee('Kebaya Jawa Putri')
+        ->assertDontSee('Siger Pengantin');
+
+    $this->get(route('catalog.category', $this->category->slug))
+        ->assertOk()
+        ->assertSee('Kebaya Jawa Putri')
+        ->assertDontSee('Siger Pengantin');
+
+    $this->get(route('catalog', ['type' => 'jasa_rias']))
+        ->assertOk()
+        ->assertSee('Rias Pengantin')
+        ->assertDontSee('Kebaya Jawa Putri');
+
+    expect($inactive->exists)->toBeTrue();
+});
+
+test('catalog can be sorted by price', function () {
+    $response = $this->get(route('catalog', ['sort' => 'price_low']))->assertOk();
+
+    $response->assertSeeInOrder(['Selendang dan Bros', 'Siger Pengantin', 'Kebaya Jawa Putri']);
+});
+
+test('inactive category and item detail pages return 404', function () {
+    $category = Category::create([
+        'cat_name' => 'Arsip',
+        'slug' => 'arsip',
+        'is_active' => false,
+    ]);
+
+    $item = Item::create([
+        'name' => 'Item Arsip',
+        'category_id' => $this->category->id,
+        'price' => 50000,
+        'item_type' => 'pakaian',
+        'is_active' => false,
+    ]);
+
+    $this->get(route('catalog.category', $category->slug))->assertNotFound();
+    $this->get(route('catalog.item', $item))->assertNotFound();
+});
+
+test('item detail shows price, variants, related items, and a whatsapp rental button', function () {
+    ItemVariant::create([
+        'item_id' => $this->item->id,
+        'sku_code' => 'KJP-TEST-XL',
+        'size' => 'XL',
+        'color' => 'Emas',
+        'price' => 300000,
+        'stock' => 4,
+        'is_active' => true,
+    ]);
+
+    $response = $this->get(route('catalog.item', $this->item))
+        ->assertOk()
+        ->assertSee('Kebaya Jawa Putri')
+        ->assertSee('Rp250.000 per 3 hari')
+        ->assertSee('XL')
+        ->assertSee('Emas')
+        ->assertSee('Beskap Jawa Putra')
+        ->assertSee('og:image', false)
+        ->assertSee('property="og:type" content="product"', false);
+
+    $expectedLink = app(WhatsappRentalService::class)->itemInquiry($this->item);
+
+    $response->assertSee(e($expectedLink), false);
+    $response->assertSee('wa.me/6281234567890', false);
+
+    $decoded = urldecode($expectedLink);
+    expect($decoded)
+        ->toContain('Kebaya Jawa Putri')
+        ->toContain(route('catalog.item', $this->item))
+        ->toContain($this->item->image_url)
+        ->toContain('tersedia untuk disewa');
+});
+
+test('bundle detail shows components and a whatsapp rental button', function () {
+    $response = $this->get(route('catalog.bundle', $this->bundle))
+        ->assertOk()
+        ->assertSee('Paket Pengantin Jawa Lengkap')
+        ->assertSee('Kebaya Jawa Putri')
+        ->assertSee('Siger Pengantin')
+        ->assertSee('Rias Pengantin');
+
+    $expectedLink = app(WhatsappRentalService::class)->bundleInquiry($this->bundle);
+
+    $response->assertSee(e($expectedLink), false);
+
+    $decoded = urldecode($expectedLink);
+    expect($decoded)
+        ->toContain('Paket Pengantin Jawa Lengkap')
+        ->toContain(route('catalog.bundle', ['bundle' => $this->bundle->bundle_code]))
+        ->toContain($this->bundle->image_url)
+        ->toContain('tersedia untuk disewa');
+});
+
+test('inactive bundle detail page returns 404', function () {
+    $bundle = Bundle::create([
+        'bundle_code' => 'PAKET_ARSIP',
+        'bundle_name' => 'Paket Arsip',
+        'price' => 100000,
+        'is_active' => false,
+    ]);
+
+    $this->get(route('catalog.bundle', $bundle))->assertNotFound();
+});
+
+test('whatsapp buttons are hidden when admin number is not configured', function () {
+    Setting::set('whatsapp_number', null);
+
+    $this->get(route('home'))->assertOk()->assertDontSee('wa.me/', false);
+    $this->get(route('catalog.item', $this->item))->assertOk()->assertDontSee('wa.me/', false);
+    $this->get(route('catalog.bundle', $this->bundle))->assertOk()->assertDontSee('wa.me/', false);
+});
+
+test('whatsapp service normalizes indonesian phone numbers and formats price', function () {
+    $service = app(WhatsappRentalService::class);
+
+    expect($service->normalizePhone('0812-3456-7890'))->toBe('6281234567890')
+        ->and($service->normalizePhone('+62 812 3456 7890'))->toBe('6281234567890')
+        ->and($service->normalizePhone('6281234567890'))->toBe('6281234567890')
+        ->and($service->normalizePhone(''))->toBeNull()
+        ->and($service->formatPrice(250000, 'per 3 hari'))->toBe('Rp250.000 per 3 hari');
+});
+
+test('admin can customize whatsapp templates through settings', function () {
+    Setting::set('whatsapp_item_template', 'Halo {contact_name}, cek {item_name} di {item_link} ({item_image})');
+    Setting::set('whatsapp_number', '081299998888');
+
+    $url = app(WhatsappRentalService::class)->itemInquiry($this->item);
+
+    expect($url)->toStartWith('https://wa.me/6281299998888?text=')
+        ->and(urldecode($url))->toContain('cek Kebaya Jawa Putri di')
+        ->toContain($this->item->image_url);
+});

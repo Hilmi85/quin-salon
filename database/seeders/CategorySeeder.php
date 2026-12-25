@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\Category;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class CategorySeeder extends Seeder
 {
@@ -11,45 +11,49 @@ class CategorySeeder extends Seeder
     {
         $categories = [
             [
-                'keyword' => 'adat',
                 'cat_name' => 'Pakaian Adat',
-                'description' => 'Kategori pakaian adat',
+                'slug' => 'baju-adat',
+                'description' => 'Koleksi pakaian adat untuk pernikahan, lamaran, wisuda, dan acara budaya.',
+                'show_in_navbar' => true,
+                'sort_order' => 1,
             ],
             [
-                'keyword' => 'karnaval',
                 'cat_name' => 'Pakaian Karnaval',
-                'description' => 'Kategori pakaian karnaval',
+                'slug' => 'baju-karnaval',
+                'description' => 'Kostum karnaval dan pertunjukan untuk panggung, parade, dan lomba.',
+                'show_in_navbar' => true,
+                'sort_order' => 2,
             ],
             [
-                'keyword' => 'aksesoris',
                 'cat_name' => 'Aksesoris',
-                'description' => 'Kategori aksesoris pelengkap',
+                'slug' => 'aksesoris',
+                'description' => 'Siger, selendang, bros, dan pelengkap penampilan lainnya.',
+                'show_in_navbar' => true,
+                'sort_order' => 3,
             ],
             [
-                'keyword' => 'rias',
                 'cat_name' => 'Jasa Rias',
-                'description' => 'Kategori layanan rias',
+                'slug' => 'jasa-rias',
+                'description' => 'Layanan rias pengantin, wisuda, dan acara spesial.',
+                'show_in_navbar' => true,
+                'sort_order' => 4,
+            ],
+            [
+                'cat_name' => 'Jasa Lainnya',
+                'slug' => 'jasa-lainnya',
+                'description' => 'Dekorasi, dokumentasi, dan layanan pendukung acara.',
+                'show_in_navbar' => true,
+                'sort_order' => 5,
             ],
         ];
 
         foreach ($categories as $category) {
-            $exists = DB::table('categories')
-                ->whereNull('deleted_at')
-                ->whereRaw('LOWER(cat_name) LIKE ?', [
-                    '%'.mb_strtolower($category['keyword']).'%',
-                ])
-                ->exists();
-
-            if ($exists) {
-                continue;
-            }
-
-            DB::table('categories')->updateOrInsert(
-                ['cat_name' => $category['cat_name']],
-                [
-                    'description' => $category['description'],
+            Category::withTrashed()->updateOrCreate(
+                ['slug' => $category['slug']],
+                array_merge($category, [
+                    'is_active' => true,
                     'deleted_at' => null,
-                ]
+                ])
             );
         }
     }

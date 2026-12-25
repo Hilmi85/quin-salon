@@ -15,6 +15,16 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Produksi berjalan di belakang proxy Cloudflare + Render. Header
+        // X-Forwarded-Proto/Port diperlukan agar skema HTTPS terbaca benar;
+        // header Host sengaja tidak dipercaya agar kanonisasi APP_URL aman.
+        $middleware->trustProxies(
+            at: '*',
+            headers: Request::HEADER_X_FORWARDED_FOR
+                | Request::HEADER_X_FORWARDED_PROTO
+                | Request::HEADER_X_FORWARDED_PORT,
+        );
+
         $middleware->web(prepend: [
             EnforceCanonicalUrl::class,
         ]);
@@ -24,17 +34,11 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (): string => route('admin.login')
         );
         $middleware->redirectUsersTo(
-            fn (Request $request): string => $request->user()?->role?->role_name === 'admin'
-                ? route('dashboard')
-                : route('home')
+            fn (): string => route('dashboard')
         );
 
         $middleware->alias([
             'role' => RoleMiddleware::class,
-        ]);
-
-        $middleware->validateCsrfTokens(except: [
-            'midtrans/notification',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
@@ -65,7 +69,6 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->withInput($request->except([
                     '_token',
                     '_method',
-                    'checkout_token',
                     'password',
                     'password_confirmation',
                     'current_password',

@@ -529,7 +529,7 @@
                     <p class="visual-eyebrow">PENGELOLAAN YANG TERTATA</p>
                     <h1 class="visual-title">Persiapan yang rapi untuk setiap momen istimewa.</h1>
                     <p class="visual-description">
-                        Kelola persewaan busana, jadwal rias, dan pesanan pelanggan dalam satu ruang kerja.
+                        Kelola katalog busana, aksesoris, paket, dan layanan rias Quin Salon dalam satu ruang kerja.
                     </p>
                     <div class="visual-note">Quin Salon &middot; Administrasi</div>
                 </div>
@@ -547,7 +547,7 @@
 
                     <p class="form-eyebrow">Panel administrasi</p>
                     <h2 id="login-title" class="login-title">Selamat datang kembali</h2>
-                    <p class="login-subtitle">Masuk untuk mengelola koleksi, penyewaan, dan layanan Quin Salon.</p>
+                    <p class="login-subtitle">Masuk untuk mengelola koleksi, paket, dan informasi persewaan Quin Salon.</p>
 
                     @if (session('status'))
                         <div class="alert-success-custom" role="status">{{ session('status') }}</div>

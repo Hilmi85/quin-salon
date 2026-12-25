@@ -31,7 +31,7 @@ class ItemFactory extends Factory
             ItemOptions::TYPE_CLOTHING => 'adat',
             ItemOptions::TYPE_ACCESSORY => 'aksesoris',
             ItemOptions::TYPE_MAKEUP_SERVICE => 'rias',
-            default => '',
+            default => 'jasa',
         };
         $categoryId = Category::query()
             ->when(
@@ -44,29 +44,27 @@ class ItemFactory extends Factory
             ->inRandomOrder()
             ->value('id')
             ?? Category::query()->value('id')
-            ?? 1;
+            ?? Category::factory()->create()->id;
 
         return [
             'name' => $this->faker->words(2, true),
             'description' => $this->faker->sentence(),
             'price' => $this->faker->randomFloat(2, 50000, 500000),
+            'price_unit' => $this->faker->randomElement(ItemOptions::priceUnits()),
             'category_id' => $categoryId,
 
             'item_type' => $itemType,
             'adat_category' => ItemOptions::isClothing($itemType)
                 ? $this->faker->randomElement(['Jawa', 'Sunda', 'Bali', 'Karnaval Nusantara'])
                 : null,
-            'gender' => $this->faker->randomElement([
-                'Laki-laki',
-                'Perempuan',
-                'Tidak Ditentukan',
-            ]),
+            'gender' => $this->faker->randomElement(ItemOptions::genders()),
 
             'img' => ! empty($images)
                 ? $this->faker->randomElement($images)
                 : 'default.jpg',
 
             'is_active' => $this->faker->boolean(90),
+            'sort_order' => $this->faker->numberBetween(0, 50),
         ];
     }
 }

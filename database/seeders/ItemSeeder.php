@@ -2,150 +2,156 @@
 
 namespace Database\Seeders;
 
+use App\Models\Category;
+use App\Models\Item;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class ItemSeeder extends Seeder
 {
     public function run(): void
     {
-        $femaleClothingCategoryId = $this->categoryId(
-            ['adat', 'wanita', 'dewasa'],
-            'adat'
-        );
-        $maleClothingCategoryId = $this->categoryId(
-            ['adat', 'pria', 'dewasa'],
-            'adat'
-        );
-        $accessoryCategoryId = $this->categoryId(['aksesoris']);
-        $makeupCategoryId = $this->categoryId(['rias']);
-
         $items = [
             [
+                'category_slug' => 'baju-adat',
                 'name' => 'Kebaya Jawa Putri',
-                'description' => 'Pakaian adat wanita untuk acara pernikahan dan wisuda',
+                'description' => 'Kebaya adat Jawa dengan detail bordir halus, cocok untuk pernikahan, lamaran, dan wisuda.',
                 'price' => 250000,
-                'category_id' => $femaleClothingCategoryId,
+                'price_unit' => 'per 3 hari',
                 'item_type' => 'pakaian',
                 'adat_category' => 'Jawa',
                 'gender' => 'Perempuan',
-                'img' => 'kebaya-jawa-putri.jpg',
-                'is_active' => true,
-                'created_at' => now(),
-                'updated_at' => now(),
+                'img' => 'adat.jpg',
+                'sort_order' => 1,
             ],
             [
+                'category_slug' => 'baju-adat',
                 'name' => 'Beskap Jawa Putra',
-                'description' => 'Pakaian adat pria untuk acara lamaran dan pernikahan',
+                'description' => 'Setelan beskap pria dengan motif klasik untuk acara adat dan resepsi.',
                 'price' => 275000,
-                'category_id' => $maleClothingCategoryId,
+                'price_unit' => 'per 3 hari',
                 'item_type' => 'pakaian',
                 'adat_category' => 'Jawa',
                 'gender' => 'Laki-laki',
-                'img' => 'beskap-jawa-putra.jpg',
-                'is_active' => true,
-                'created_at' => now(),
-                'updated_at' => now(),
+                'img' => '1778035670.jpg',
+                'sort_order' => 2,
             ],
             [
+                'category_slug' => 'baju-adat',
+                'name' => 'Baju Adat Nusantara',
+                'description' => 'Pilihan pakaian adat Nusantara untuk foto keluarga, pentas seni, dan acara sekolah.',
+                'price' => 300000,
+                'price_unit' => 'per 3 hari',
+                'item_type' => 'pakaian',
+                'adat_category' => 'Nusantara',
+                'gender' => 'Unisex',
+                'img' => 'keragaman.jpg',
+                'sort_order' => 3,
+            ],
+            [
+                'category_slug' => 'baju-karnaval',
+                'name' => 'Kostum Karnaval Nusantara',
+                'description' => 'Kostum karnaval megah dengan warna cerah untuk parade dan panggung pertunjukan.',
+                'price' => 350000,
+                'price_unit' => 'per 3 hari',
+                'item_type' => 'pakaian',
+                'adat_category' => 'Karnaval',
+                'gender' => 'Unisex',
+                'img' => 'indo.jpg',
+                'sort_order' => 4,
+            ],
+            [
+                'category_slug' => 'baju-karnaval',
+                'name' => 'Kostum Karnaval Anak',
+                'description' => 'Kostum karnaval anak yang ringan dan nyaman untuk lomba serta pawai sekolah.',
+                'price' => 200000,
+                'price_unit' => 'per 3 hari',
+                'item_type' => 'pakaian',
+                'adat_category' => 'Karnaval',
+                'gender' => 'Anak-anak',
+                'img' => '1778035782.jpg',
+                'sort_order' => 5,
+            ],
+            [
+                'category_slug' => 'aksesoris',
                 'name' => 'Siger Pengantin',
-                'description' => 'Aksesoris kepala untuk pengantin adat',
+                'description' => 'Siger pengantin dengan ornamen emas untuk melengkapi riasan adat.',
                 'price' => 100000,
-                'category_id' => $accessoryCategoryId,
+                'price_unit' => 'per 3 hari',
                 'item_type' => 'aksesoris',
                 'adat_category' => 'Jawa',
                 'gender' => 'Perempuan',
-                'img' => 'siger-pengantin.jpg',
-                'is_active' => true,
-                'created_at' => now(),
-                'updated_at' => now(),
+                'img' => '1778035965.jpg',
+                'sort_order' => 6,
             ],
             [
-                'name' => 'Paket Rias Pengantin',
-                'description' => 'Layanan rias untuk acara pernikahan',
+                'category_slug' => 'aksesoris',
+                'name' => 'Selendang dan Bros',
+                'description' => 'Set selendang dan bros untuk mempermanis tampilan kebaya atau pakaian adat.',
+                'price' => 75000,
+                'price_unit' => 'per 3 hari',
+                'item_type' => 'aksesoris',
+                'adat_category' => 'Nusantara',
+                'gender' => 'Perempuan',
+                'img' => '1778121188.jpg',
+                'sort_order' => 7,
+            ],
+            [
+                'category_slug' => 'jasa-rias',
+                'name' => 'Rias Pengantin',
+                'description' => 'Layanan rias pengantin profesional, termasuk konsultasi tampilan dan retouch di lokasi.',
                 'price' => 500000,
-                'service_pricing_type' => 'per_person',
-                'service_duration_minutes' => 120,
-                'service_slot_capacity' => 2,
-                'category_id' => $makeupCategoryId,
+                'price_unit' => 'per orang',
                 'item_type' => 'jasa_rias',
                 'adat_category' => null,
                 'gender' => 'Perempuan',
-                'img' => 'rias-pengantin.jpg',
-                'is_active' => true,
-                'created_at' => now(),
-                'updated_at' => now(),
+                'img' => '1778121353.jpg',
+                'sort_order' => 8,
             ],
             [
-                'name' => 'Paket Rias Wisuda',
-                'description' => 'Layanan rias untuk acara wisuda',
+                'category_slug' => 'jasa-rias',
+                'name' => 'Rias Wisuda',
+                'description' => 'Riasan wisuda natural dan tahan lama untuk hari kelulusan.',
                 'price' => 300000,
-                'service_pricing_type' => 'per_person',
-                'service_duration_minutes' => 90,
-                'service_slot_capacity' => 3,
-                'category_id' => $makeupCategoryId,
+                'price_unit' => 'per orang',
                 'item_type' => 'jasa_rias',
                 'adat_category' => null,
                 'gender' => 'Perempuan',
-                'img' => 'rias-wisuda.jpg',
-                'is_active' => true,
-                'created_at' => now(),
-                'updated_at' => now(),
+                'img' => '1778192453.jpg',
+                'sort_order' => 9,
             ],
             [
-                'name' => 'Konsultasi Paket Custom',
-                'description' => 'Layanan konsultasi untuk kebutuhan paket yang disusun khusus',
-                'price' => 0,
-                'service_pricing_type' => 'per_session',
-                'service_duration_minutes' => 60,
-                'service_slot_capacity' => 1,
-                'category_id' => $makeupCategoryId,
-                'item_type' => 'jasa_rias',
+                'category_slug' => 'jasa-lainnya',
+                'name' => 'Dekorasi dan Dokumentasi',
+                'description' => 'Paket dekorasi sederhana dan dokumentasi foto untuk acara keluarga maupun sekolah.',
+                'price' => 750000,
+                'price_unit' => 'per paket',
+                'item_type' => 'jasa_lainnya',
                 'adat_category' => null,
-                'gender' => 'Tidak Ditentukan',
-                'img' => null,
-                'is_active' => true,
-                'created_at' => now(),
-                'updated_at' => now(),
+                'gender' => null,
+                'img' => '1784933830.jpg',
+                'sort_order' => 10,
             ],
         ];
 
         foreach ($items as $item) {
-            // Mengaktifkan kembali item inti bila sebelumnya pernah di-soft-delete.
-            $item['deleted_at'] = null;
+            $categoryId = Category::where('slug', $item['category_slug'])->value('id');
 
-            DB::table('items')->updateOrInsert(
+            Item::withTrashed()->updateOrCreate(
                 ['name' => $item['name']],
-                $item
+                [
+                    'category_id' => $categoryId,
+                    'description' => $item['description'],
+                    'price' => $item['price'],
+                    'price_unit' => $item['price_unit'],
+                    'item_type' => $item['item_type'],
+                    'adat_category' => $item['adat_category'],
+                    'gender' => $item['gender'],
+                    'img' => $item['img'],
+                    'is_active' => true,
+                    'sort_order' => $item['sort_order'],
+                    'deleted_at' => null,
+                ]
             );
         }
-    }
-
-    private function categoryId(
-        array $keywords,
-        ?string $fallbackKeyword = null
-    ): int {
-        $query = DB::table('categories')
-            ->whereNull('deleted_at');
-
-        foreach ($keywords as $keyword) {
-            $query->whereRaw('LOWER(cat_name) LIKE ?', [
-                '%'.mb_strtolower($keyword).'%',
-            ]);
-        }
-
-        $categoryId = $query->orderBy('id')->value('id');
-
-        if (! $categoryId && $fallbackKeyword) {
-            return $this->categoryId([$fallbackKeyword]);
-        }
-
-        if (! $categoryId) {
-            throw new \RuntimeException(
-                'Kategori item tidak ditemukan untuk: '.implode(', ', $keywords)
-            );
-        }
-
-        return (int) $categoryId;
     }
 }

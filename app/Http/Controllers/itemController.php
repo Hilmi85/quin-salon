@@ -7,199 +7,124 @@ use App\Models\Item;
 use App\Support\AdminTable;
 use App\Support\ItemImage;
 use App\Support\ItemOptions;
-use App\Support\MakeupServiceOptions;
-use App\Support\RentalOptions;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 use Throwable;
 
 class ItemController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $search = AdminTable::search($request);
         $categoryId = $request->integer('category_id');
-        $itemType = ItemOptions::canonicalType(
-            $request->query('item_type'),
-            true
-        );
+        $itemType = ItemOptions::canonicalType($request->query('item_type'), true);
         $status = $request->query('is_active');
 
         $items = Item::with('category')
-            ->when(
-                $search,
-                function ($query, string $search): void {
-                    $query->where(
-                        function ($query) use ($search): void {
-                            $query
-                                ->where('name', 'like', "%{$search}%")
-                                ->orWhere(
-                                    'description',
-                                    'like',
-                                    "%{$search}%"
-                                )
-                                ->orWhere(
-                                    'adat_category',
-                                    'like',
-                                    "%{$search}%"
-                                )
-                                ->orWhereHas(
-                                    'category',
-                                    fn ($categoryQuery) => $categoryQuery
-                                        ->where(
-                                            'cat_name',
-                                            'like',
-                                            "%{$search}%"
-                                        )
-                                );
-                        }
-                    );
-                }
-            )
-            ->when(
-                $categoryId > 0,
-                fn ($query) => $query->where(
-                    'category_id',
-                    $categoryId
-                )
-            )
-            ->when(
-                in_array(
-                    $itemType,
-                    ItemOptions::values(),
-                    true
-                ),
-                fn ($query) => $query->where(
-                    'item_type',
-                    $itemType
-                )
-            )
-            ->when(
-                in_array($status, ['0', '1'], true),
-                fn ($query) => $query->where(
-                    'is_active',
-                    (bool) (int) $status
-                )
-            )
-            ->orderByDesc('created_at')
-            ->orderByDesc('id')
-            ->paginate(
-                AdminTable::perPage($request)
-            )
+            ->withCount('itemVariants')
+            ->when($search, function ($query, string $search): void {
+                $query->where(function ($sub) use ($search): void {
+                    $sub->where('name', 'like', "%{$search}%")
+                        ->orWhere('description', 'like', "%{$search}%")
+                        ->orWhere('adat_category', 'like', "%{$search}%")
+                        ->orWhereHas('category', fn ($categoryQuery) => $categoryQuery
+                            ->where('cat_name', 'like', "%{$search}%"));
+                });
+            })
+            ->when($categoryId > 0, fn ($query) => $query->where('category_id', $categoryId))
+            ->when($itemType, fn ($query) => $query->where('item_type', $itemType))
+            ->when(in_array($status, ['0', '1'], true), fn ($query) => $query->where('is_active', (bool) (int) $status))
+            ->ordered()
+            ->paginate(AdminTable::perPage($request))
             ->withQueryString();
 
-        $categories = Category::query()
-            ->orderBy('cat_name')
-            ->get();
-
-        return view(
-            'admin.item.index',
-            [
-                'items' => $items,
-                'categories' => $categories,
-                'itemTypeOptions' => ItemOptions::types(),
-            ]
-        );
+        return view('admin.item.index', [
+            'items' => $items,
+            'categories' => Category::ordered()->get(),
+            'itemTypeOptions' => ItemOptions::types(),
+        ]);
     }
 
-    public function create()
+    public function create(): View
     {
-        $categories = Category::orderBy('cat_name')->get();
+        $item = new Item([
+            'is_active' => true,
+            'item_type' => ItemOptions::TYPE_CLOTHING,
+            'price' => 0,
+            'sort_order' => (int) Item::max('sort_order') + 1,
+        ]);
 
-        return view('admin.item.create', compact('categories'))
-            ->with($this->formOptions());
+        return $this->form($item);
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
-        $this->normalizeOptions($request);
-        $validated = $this->validateItem($request);
+        $validated = $this->validated($request);
         $imageName = null;
 
         try {
             if ($request->hasFile('img')) {
-                $imageName = $this->storeImage(
-                    $request->file('img')
-                );
+                $imageName = ItemImage::store($request->file('img'));
                 $validated['img'] = $imageName;
             }
 
             Item::create($validated);
         } catch (Throwable $exception) {
-            $this->deleteImage($imageName);
+            ItemImage::delete($imageName);
             report($exception);
 
             return back()
                 ->withInput()
-                ->with(
-                    'error',
-                    'Item belum berhasil disimpan. Periksa gambar dan data '
-                    .'yang diisi, lalu coba kembali.'
-                );
+                ->with('error', 'Item belum berhasil disimpan. Periksa gambar dan data yang diisi, lalu coba kembali.');
         }
 
         return redirect()->route('items.index')->with('success', 'Item berhasil ditambahkan.');
     }
 
-    public function edit(Item $item)
+    public function edit(Item $item): View
     {
-        $categories = Category::orderBy('cat_name')->get();
-
-        return view('admin.item.edit', compact('item', 'categories'))
-            ->with($this->formOptions());
+        return $this->form($item);
     }
 
-    public function update(Request $request, Item $item)
+    public function update(Request $request, Item $item): RedirectResponse
     {
-        $this->normalizeOptions($request);
-        $validated = $this->validateItem($request);
-        $imageName = null;
+        $validated = $this->validated($request, $item);
+        $newImage = null;
+        $oldImage = $item->img;
 
         try {
             if ($request->hasFile('img')) {
-                $imageName = $this->storeImage(
-                    $request->file('img')
-                );
-                $validated['img'] = $imageName;
+                $newImage = ItemImage::store($request->file('img'));
+                $validated['img'] = $newImage;
             }
 
             $item->update($validated);
         } catch (Throwable $exception) {
-            $this->deleteImage($imageName);
+            ItemImage::delete($newImage);
             report($exception);
 
             return back()
                 ->withInput()
-                ->with(
-                    'error',
-                    'Item belum berhasil diperbarui. Periksa gambar dan '
-                    .'data yang diisi, lalu coba kembali.'
-                );
+                ->with('error', 'Item belum berhasil diperbarui. Periksa gambar dan data yang diisi, lalu coba kembali.');
+        }
+
+        if ($newImage && $oldImage && $oldImage !== $newImage) {
+            ItemImage::delete($oldImage);
         }
 
         return redirect()->route('items.index')->with('success', 'Item berhasil diperbarui.');
     }
 
-    public function destroy(Item $item)
+    public function destroy(Item $item): RedirectResponse
     {
-        if (
-            $item->bundleItems()->exists()
-            || $item->orderItems()->exists()
-            || $item->itemVariants()->exists()
-        ) {
+        if ($item->bundleItems()->exists() || $item->itemVariants()->exists()) {
             $item->update(['is_active' => false]);
 
             return redirect()
                 ->route('items.index')
-                ->with(
-                    'success',
-                    'Item masih terhubung dengan varian, paket, atau '
-                    .'transaksi sehingga tidak dihapus dan hanya '
-                    .'dinonaktifkan.'
-                );
+                ->with('success', 'Item masih terhubung dengan varian atau paket, sehingga hanya dinonaktifkan.');
         }
 
         $item->delete();
@@ -207,13 +132,11 @@ class ItemController extends Controller
         return redirect()->route('items.index')->with('success', 'Item berhasil dihapus.');
     }
 
-    public function updateStatus(Item $item)
+    public function updateStatus(Item $item): RedirectResponse
     {
         $isActive = ! (bool) $item->is_active;
 
-        $item->update([
-            'is_active' => $isActive,
-        ]);
+        $item->update(['is_active' => $isActive]);
 
         return back()->with(
             'success',
@@ -223,151 +146,65 @@ class ItemController extends Controller
         );
     }
 
-    private function normalizeOptions(Request $request): void
+    private function form(Item $item): View
     {
-        $itemType = ItemOptions::canonicalType(
-            $request->input('item_type')
-        );
-        $isService = ItemOptions::isService($itemType);
-
-        $request->merge([
-            'name' => RentalOptions::nullableText($request->input('name')),
-            'description' => RentalOptions::nullableText(
-                $request->input('description')
-            ),
-            'item_type' => $itemType,
-            'adat_category' => RentalOptions::nullableText(
-                $request->input('adat_category')
-            ),
-            'gender' => RentalOptions::canonicalGender(
-                $request->input('gender'),
-                true
-            ),
-            'service_pricing_type' => $isService
-                ? MakeupServiceOptions::canonicalPricingType(
-                    $request->input('service_pricing_type')
-                )
-                : null,
-            'service_duration_minutes' => $isService
-                ? max(15, (int) $request->input(
-                    'service_duration_minutes',
-                    90
-                ))
-                : null,
-            'service_slot_capacity' => $isService
-                ? max(1, (int) $request->input(
-                    'service_slot_capacity',
-                    1
-                ))
-                : null,
+        return view('admin.item.form', [
+            'item' => $item,
+            'categories' => Category::ordered()->get(),
+            'itemTypeOptions' => ItemOptions::types(),
+            'priceUnitOptions' => ItemOptions::priceUnits(),
+            'genderOptions' => ItemOptions::genders(),
+            'themeOptions' => ItemOptions::themeSuggestions(),
         ]);
     }
 
-    private function validateItem(Request $request): array
+    private function validated(Request $request, ?Item $item = null): array
     {
-        return $request->validate([
+        $request->merge([
+            'name' => $this->cleanText($request->input('name')),
+            'description' => $this->cleanText($request->input('description')),
+            'price_unit' => $this->cleanText($request->input('price_unit')),
+            'adat_category' => $this->cleanText($request->input('adat_category')),
+            'gender' => $this->cleanText($request->input('gender')),
+            'item_type' => ItemOptions::canonicalType($request->input('item_type')),
+        ]);
+
+        $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'price' => ['required', 'numeric', 'min:0'],
-            'service_pricing_type' => [
-                Rule::requiredIf(
-                    ItemOptions::isService($request->input('item_type'))
-                ),
-                'nullable',
-                Rule::in(array_keys(MakeupServiceOptions::pricingTypes())),
-            ],
-            'service_duration_minutes' => [
-                Rule::requiredIf(
-                    ItemOptions::isService($request->input('item_type'))
-                ),
-                'nullable',
-                'integer',
-                'min:15',
-                'max:720',
-            ],
-            'service_slot_capacity' => [
-                Rule::requiredIf(
-                    ItemOptions::isService($request->input('item_type'))
-                ),
-                'nullable',
-                'integer',
-                'min:1',
-                'max:100',
-            ],
+            'description' => ['nullable', 'string', 'max:5000'],
+            'price' => ['required', 'numeric', 'min:0', 'max:9999999999.99'],
+            'price_unit' => ['nullable', 'string', 'max:50', Rule::in(ItemOptions::priceUnits())],
             'category_id' => [
                 'required',
-                Rule::exists('categories', 'id')
-                    ->whereNull('deleted_at'),
+                Rule::exists('categories', 'id')->whereNull('deleted_at'),
             ],
             'item_type' => ['required', Rule::in(ItemOptions::values())],
             'adat_category' => ['nullable', 'string', 'max:255'],
-            'gender' => ['nullable', Rule::in(RentalOptions::gender())],
-            'img' => [
-                'nullable',
-                'image',
-                'mimes:jpeg,png,jpg,webp',
-                'max:5120',
-            ],
-            'is_active' => ['required', 'boolean'],
+            'gender' => ['nullable', Rule::in(ItemOptions::genders())],
+            'img' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
+            'is_active' => ['nullable', 'boolean'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
         ], [
             'img.image' => 'File foto harus berupa gambar yang valid.',
             'img.mimes' => 'Format foto harus JPG, JPEG, PNG, atau WEBP.',
             'img.max' => 'Ukuran foto maksimal 5 MB.',
+            'price_unit.in' => 'Satuan harga tidak dikenal.',
         ]);
+
+        $validated['is_active'] = $request->boolean('is_active');
+        $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
+
+        return $validated;
     }
 
-    private function storeImage(UploadedFile $image): string
+    private function cleanText(mixed $value): ?string
     {
-        $directory = public_path('img_item_upload');
-        File::ensureDirectoryExists($directory, 0755, true);
-
-        $extension = strtolower(
-            $image->guessExtension()
-                ?: $image->getClientOriginalExtension()
-                ?: 'jpg'
-        );
-        $imageName = Str::uuid()->toString().'.'.$extension;
-        $image->move($directory, $imageName);
-
-        if (! ItemImage::optimizeFile($directory.DIRECTORY_SEPARATOR.$imageName)) {
-            logger()->notice('Gambar item tersimpan tanpa derivative WebP.');
+        if ($value === null) {
+            return null;
         }
 
-        return $imageName;
-    }
+        $value = preg_replace('/\s+/u', ' ', trim((string) $value));
 
-    private function deleteImage(?string $imageName): void
-    {
-        if (! $imageName) {
-            return;
-        }
-
-        $imageName = basename($imageName);
-
-        File::delete([
-            public_path('img_item_upload/'.$imageName),
-            public_path('img_item_upload/'.ItemImage::optimizedFilename($imageName)),
-        ]);
-    }
-
-    private function formOptions(): array
-    {
-        return [
-            'itemTypeOptions' => ItemOptions::types(),
-            'themeOptions' => collect(RentalOptions::kategoriAdat())
-                ->merge(
-                    Item::withTrashed()
-                        ->whereNotNull('adat_category')
-                        ->where('adat_category', '!=', '')
-                        ->distinct()
-                        ->orderBy('adat_category')
-                        ->pluck('adat_category')
-                )
-                ->filter()
-                ->unique()
-                ->values(),
-            'genderOptions' => RentalOptions::gender(),
-            'servicePricingOptions' => MakeupServiceOptions::pricingTypes(),
-        ];
+        return $value === '' ? null : $value;
     }
 }
