@@ -1,424 +1,1621 @@
-/* =========================================================
-   BATCH 6 - ADMIN RESPONSIVE
-   Quin Salon
-   ========================================================= */
+/* ==========================================================================
+   Quin Salon — Admin responsive layout
+   Hanya penyesuaian layout responsif Admin pada breakpoint resmi
+   1200 / 992 / 768 / 576 px. Aturan dasar (warna, tipografi, kontrol, tabel,
+   formulir, dark mode) berada di quin-admin.css dan tidak diduplikasi.
+   ========================================================================== */
 
-:root {
-    --admin-soft-border: #edf2f7;
+/* Laptop kecil ----------------------------------------------------------- */
+
+@media (max-width: 1199.98px) {
+    html:root .admin-form-layout {
+        grid-template-columns: minmax(0, 1fr) 290px;
+    }
+
+    html:root .admin-topbar-edition {
+        display: none;
+    }
 }
 
-body {
-    overflow-x: hidden;
-}
+/* Tablet lanskap / tablet ------------------------------------------------ */
 
-#main {
-    transition: all 0.25s ease;
-}
-
-.page-heading h3,
-.page-title h3 {
-    line-height: 1.25;
-}
-
-.card {
-    border-radius: 1rem;
-}
-
-.card-header {
-    border-bottom-color: var(--admin-soft-border);
-}
-
-.table-responsive {
-    border-radius: 14px;
-}
-
-.table th {
-    white-space: nowrap;
-}
-
-.table td {
-    vertical-align: middle;
-}
-
-.btn {
-    white-space: nowrap;
-}
-
-.form-control,
-.form-select {
-    min-height: 42px;
-}
-
-/* =========================================================
-   ADMIN TABLE FILTER TOOLBAR
-   ========================================================= */
-
-.admin-table-tools {
-    overflow: hidden;
-    border: 1px solid var(--admin-soft-border);
-    border-radius: 16px;
-    background: var(--bs-body-bg);
-    box-shadow: 0 8px 24px rgba(38, 50, 56, 0.05);
-}
-
-.admin-table-tools__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.9rem 1rem;
-    background: linear-gradient(
-        135deg,
-        rgba(var(--bs-primary-rgb), 0.08),
-        rgba(var(--bs-info-rgb), 0.03)
-    );
-}
-
-.admin-table-tools__summary {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-}
-
-.admin-table-tools__icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    flex: 0 0 40px;
-    border-radius: 12px;
-    color: var(--bs-primary);
-    background: rgba(var(--bs-primary-rgb), 0.12);
-}
-
-.admin-table-tools__body {
-    border-top: 1px solid var(--admin-soft-border);
-    padding: 1rem;
-}
-
-.admin-table-filter-fields {
-    display: flex;
-    align-items: flex-end;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-}
-
-.admin-table-filter-fields > div:not(.admin-table-filter-actions) {
-    flex: 0 1 170px;
-}
-
-.admin-table-filter-fields .admin-table-filter-search {
-    flex: 1 1 280px;
-    min-width: 240px;
-}
-
-.admin-table-filter-fields .admin-table-filter-date-range {
-    flex: 1 1 300px;
-    min-width: 280px;
-}
-
-.admin-table-filter-fields .admin-table-filter-wide {
-    flex: 1 1 260px;
-    min-width: 220px;
-}
-
-.admin-table-filter-date-range .input-group {
-    flex-wrap: nowrap;
-}
-
-.admin-table-filter-fields .admin-table-filter-per-page {
-    flex: 0 0 145px;
-}
-
-.admin-table-filter-fields .form-label {
-    display: block;
-    margin-bottom: 0.35rem;
-    color: var(--bs-secondary-color);
-    font-size: 0.76rem;
-    font-weight: 700;
-    letter-spacing: 0.025em;
-}
-
-.admin-table-filter-fields .form-control,
-.admin-table-filter-fields .form-select,
-.admin-table-filter-fields .input-group-text {
-    min-height: 40px;
-    border-color: #dfe5ec;
-}
-
-.admin-table-filter-fields .form-control:focus,
-.admin-table-filter-fields .form-select:focus {
-    border-color: rgba(var(--bs-primary-rgb), 0.65);
-    box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.12);
-}
-
-.admin-table-filter-fields .input-group-text {
-    color: var(--bs-secondary-color);
-    background: var(--bs-tertiary-bg);
-}
-
-.admin-table-filter-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 40px;
-}
-
-.admin-table-filter-actions .btn {
-    min-height: 40px;
-}
-
-.admin-table-inline-summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.65rem;
-    padding: 0.7rem 0.85rem;
-    border: 1px solid var(--admin-soft-border);
-    border-radius: 12px;
-    color: var(--bs-secondary-color);
-    background: var(--bs-tertiary-bg);
-    font-size: 0.86rem;
-}
-
-.admin-table-pagination nav {
-    width: 100%;
-}
-
-.admin-table-pagination .pagination {
-    justify-content: flex-end;
-    margin-bottom: 0;
-}
-
-.admin-table-empty {
-    max-width: 430px;
-    margin: 0 auto;
-}
-
-.admin-table-empty__icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 54px;
-    height: 54px;
-    border-radius: 16px;
-    color: var(--bs-primary);
-    background: rgba(var(--bs-primary-rgb), 0.1);
-    font-size: 1.35rem;
-}
-
-[data-bs-theme="dark"] .admin-table-tools {
-    border-color: rgba(255, 255, 255, 0.1);
-    box-shadow: none;
-}
-
-[data-bs-theme="dark"] .admin-table-tools__body,
-[data-bs-theme="dark"] .admin-table-inline-summary {
-    border-color: rgba(255, 255, 255, 0.1);
-}
-
-[data-bs-theme="dark"] .admin-table-filter-fields .form-control,
-[data-bs-theme="dark"] .admin-table-filter-fields .form-select,
-[data-bs-theme="dark"] .admin-table-filter-fields .input-group-text {
-    border-color: rgba(255, 255, 255, 0.14);
-}
-
-/* Make dashboard cards breathe */
-.stats-icon {
-    flex-shrink: 0;
-}
-
-/* Better filter form on tablet/mobile */
 @media (max-width: 991.98px) {
-    #main {
-        padding-left: 1rem !important;
-        padding-right: 1rem !important;
+    html:root #main {
+        padding: 1.15rem 1rem;
     }
 
-    .page-heading,
-    .page-title {
-        margin-bottom: 1rem;
+    html:root #main > header.admin-topbar {
+        margin: -1.15rem -1rem 1.35rem !important;
+        padding: 0.65rem 1rem !important;
     }
 
-    .page-heading .d-flex,
-    .page-title .row,
-    .card-header .d-flex {
-        gap: 0.75rem;
+    html:root .admin-page-head {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.9rem;
+        margin-bottom: 1.25rem;
+        padding-bottom: 1rem;
     }
 
-    .card-body {
-        padding: 1.15rem;
+    html:root .admin-page-head__actions {
+        width: 100%;
     }
 
-    .table-responsive {
-        border: 1px solid var(--admin-soft-border);
+    html:root .admin-form-layout,
+    html:root .admin-settings-layout {
+        grid-template-columns: minmax(0, 1fr);
     }
 
-    .table-responsive::before {
-        content: "Geser tabel ke samping untuk melihat kolom lainnya";
-        display: block;
-        padding: 0.65rem 0.85rem;
-        font-size: 0.78rem;
-        color: #6c757d;
-        background: #f8f9fa;
-        border-bottom: 1px solid var(--admin-soft-border);
+    html:root .admin-form-aside,
+    html:root .admin-settings-nav {
+        position: static;
     }
 
-    .table {
-        min-width: 760px;
+    html:root .admin-form-aside {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 0.9rem;
     }
 
-    .modal-dialog {
-        margin: 0.75rem;
+    html:root .admin-settings-nav__card {
+        display: flex;
+        overflow-x: auto;
+        gap: 0.2rem;
+        padding: 0.3rem;
+        scrollbar-width: none;
     }
 
-    .admin-table-tools__body {
-        padding: 0.9rem;
+    html:root .admin-settings-nav__card::-webkit-scrollbar {
+        display: none;
     }
 
-    .admin-table-filter-fields {
+    html:root .admin-settings-nav__link {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    html:root .admin-table-tools__body {
+        padding: 0.8rem;
+    }
+
+    html:root .admin-table-filter-fields {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         align-items: end;
     }
 
-    .admin-table-filter-fields > div,
-    .admin-table-filter-fields .admin-table-filter-search,
-    .admin-table-filter-fields .admin-table-filter-date-range,
-    .admin-table-filter-fields .admin-table-filter-wide,
-    .admin-table-filter-fields .admin-table-filter-per-page {
+    html:root .admin-table-filter-fields > .admin-table-filter-field,
+    html:root .admin-table-filter-fields > div,
+    html:root .admin-table-filter-fields .admin-table-filter-search,
+    html:root .admin-table-filter-fields .admin-table-filter-wide,
+    html:root .admin-table-filter-fields .admin-table-filter-date-range,
+    html:root .admin-table-filter-fields .admin-table-filter-per-page {
         width: 100%;
         min-width: 0;
     }
 
-    .admin-table-filter-search,
-    .admin-table-filter-actions {
+    html:root .admin-table-filter-search,
+    html:root .admin-table-filter-actions {
         grid-column: 1 / -1;
     }
 
-    .admin-table-filter-fields .form-control,
-    .admin-table-filter-fields .form-select {
+    html:root .admin-table-filter-fields .form-control,
+    html:root .admin-table-filter-fields .form-select {
+        width: 100%;
+    }
+
+    html:root .table {
+        min-width: 760px;
+    }
+
+    html:root .table-responsive {
+        border: 1px solid var(--admin-line);
+        border-radius: var(--admin-radius);
+    }
+
+    html:root .table-responsive::before {
+        position: sticky;
+        left: 0;
+        display: block;
+        width: 100%;
+        padding: 0.5rem 0.8rem;
+        border-bottom: 1px solid var(--admin-line);
+        background: var(--admin-paper-2);
+        color: var(--admin-muted);
+        content: "Geser tabel ke samping untuk melihat kolom lainnya";
+        font-size: 0.7rem;
+        font-weight: 500;
+    }
+
+    html:root .admin-panel__body--flush .table-responsive {
+        border: 0;
+        border-radius: 0;
+    }
+
+    html:root .admin-panel__body--flush .table-responsive::before {
+        content: none;
+    }
+
+    html:root .modal-dialog {
+        margin: 0.75rem;
+    }
+
+    html:root .admin-pick__head {
+        display: none;
+    }
+
+    html:root .admin-pick__row {
+        grid-template-columns: 28px minmax(0, 1fr) 90px;
+        row-gap: 0.45rem;
+    }
+
+    html:root .admin-pick__row .admin-pick__meta:not(.admin-pick__price) {
+        display: none;
+    }
+
+    html:root .admin-pick__qty {
+        grid-column: 2 / -1;
+        max-width: 120px;
+    }
+}
+
+/* Tablet potret / ponsel besar ------------------------------------------ */
+
+@media (max-width: 767.98px) {
+    html:root #main {
+        padding: 1rem;
+    }
+
+    html:root #main > header.admin-topbar {
+        min-height: 60px;
+        margin: -1rem -1rem 1.25rem !important;
+        padding: 0.6rem 1rem !important;
+        border: 0;
+        border-bottom: 1px solid var(--admin-line-strong);
+        border-radius: 0;
+        background: var(--admin-paper);
+    }
+
+    html:root .admin-topbar-user {
+        padding: 0 0 0 0.7rem;
+    }
+
+    html:root .admin-topbar-user-copy {
+        display: none;
+    }
+
+    html:root .admin-topbar-crumb {
+        max-width: 52vw;
+        font-size: 0.95rem;
+    }
+
+    html:root .btn {
+        min-height: 44px;
+    }
+
+    html:root .btn-sm {
+        min-height: 38px;
+    }
+
+    html:root .btn-group,
+    html:root .d-flex.gap-2,
+    html:root .d-flex.flex-wrap.gap-2 {
+        flex-wrap: wrap;
+    }
+
+    html:root .d-flex.gap-2 > .btn,
+    html:root .d-flex.flex-wrap.gap-2 > .btn {
+        flex: 1 1 auto;
+    }
+
+    html:root .input-group {
+        flex-wrap: nowrap;
+    }
+
+    html:root .admin-page-head__title {
+        font-size: 1.42rem;
+    }
+
+    html:root .admin-page-head__desc {
+        font-size: 0.84rem;
+    }
+
+    html:root .admin-page-head__actions {
+        flex-wrap: wrap;
+    }
+
+    html:root .admin-panel__head,
+    html:root .admin-form-card__head {
+        padding: 0.8rem 0.9rem;
+    }
+
+    html:root .admin-panel__body {
+        padding: 0.85rem 0.9rem 0.9rem;
+    }
+
+    html:root .admin-panel__body--flush {
+        padding: 0;
+    }
+
+    html:root .admin-form-card__body {
+        padding: 0.9rem;
+    }
+
+    html:root .admin-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    html:root .admin-field--narrow,
+    html:root .admin-field--xs {
+        max-width: none;
+    }
+
+    html:root .admin-form-aside {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    html:root .admin-form-actions {
+        position: static;
+        align-items: stretch;
+        flex-direction: column;
+        padding: 0.75rem 0.9rem;
+    }
+
+    html:root .admin-form-actions__buttons {
+        flex-wrap: wrap;
+    }
+
+    html:root .admin-form-actions__buttons .btn {
+        flex: 1 1 auto;
+    }
+
+    html:root .admin-row-actions {
+        justify-content: flex-start;
+    }
+
+    html:root .admin-icon-btn {
+        width: 40px;
+        height: 40px;
+    }
+
+    html:root .admin-table-hide-md {
+        display: none;
+    }
+
+    html:root .admin-table-tools__header {
+        padding: 0.7rem 0.85rem;
+    }
+
+    html:root .admin-table-tools__summary {
+        gap: 0.55rem;
+    }
+
+    html:root .admin-table-tools__summary .badge {
+        flex-basis: auto;
+    }
+
+    html:root .admin-table-filter-actions .btn {
+        flex: 1 1 0;
+    }
+
+    html:root .admin-table-pagination {
+        justify-content: flex-end;
+    }
+
+    html:root .admin-table-pagination .pagination {
+        justify-content: flex-end;
+    }
+
+    html:root .admin-settings-main {
+        gap: 0.9rem;
+    }
+
+    html:root .dash-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    html:root .dash-stat {
+        padding: 0.85rem 0.95rem;
+    }
+
+    html:root .dash-stat:nth-child(3) {
+        border-left: 0;
+    }
+
+    html:root .dash-stat:nth-child(n + 3) {
+        border-top: 1px solid var(--admin-line);
+    }
+
+    html:root .dash-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+    }
+
+    html:root .dash-side {
+        gap: 1rem;
+    }
+
+    html:root .dash-row {
+        grid-template-columns: 44px minmax(0, 1fr) auto 16px;
+    }
+
+    html:root .dash-row-price {
+        display: none;
+    }
+
+    html:root .dash-row-compact {
+        grid-template-columns: minmax(0, 1fr) auto 16px;
+    }
+}
+
+/* Ponsel ----------------------------------------------------------------- */
+
+@media (max-width: 575.98px) {
+    html:root #main {
+        padding: 0.85rem;
+    }
+
+    html:root #main > header.admin-topbar {
+        margin: -0.85rem -0.85rem 1rem !important;
+        padding: 0.55rem 0.85rem !important;
+    }
+
+    html:root .admin-topbar-start {
+        gap: 0.6rem;
+    }
+
+    html:root .admin-topbar-user {
+        padding-left: 0.6rem;
+    }
+
+    html:root .admin-topbar-avatar {
+        width: 34px;
+        height: 34px;
+        flex-basis: 34px;
+        font-size: 0.95rem;
+    }
+
+    html:root .admin-topbar-overline {
+        font-size: 0.54rem;
+        letter-spacing: 0.12em;
+    }
+
+    html:root .admin-topbar-overline::before {
+        width: 12px;
+    }
+
+    html:root .admin-topbar-crumb {
+        max-width: 46vw;
+        font-size: 0.9rem;
+    }
+
+    html:root .admin-page-head__title {
+        font-size: 1.32rem;
+    }
+
+    html:root .admin-page-head__actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    html:root .admin-page-head__actions .btn {
+        width: 100%;
+    }
+
+    html:root .admin-panel__head {
+        padding: 0.75rem 0.8rem;
+    }
+
+    html:root .admin-panel__body--flush .table {
+        min-width: 720px;
+    }
+
+    html:root .admin-panel__body--flush .admin-table-pagination {
+        padding: 0.75rem 0.8rem;
+    }
+
+    html:root .admin-table-hide-sm {
+        display: none;
+    }
+
+    html:root .admin-table-tools__icon {
+        display: none;
+    }
+
+    html:root .admin-table-tools__header .btn {
+        min-height: 38px;
+    }
+
+    html:root .admin-table-filter-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    html:root .admin-table-filter-search,
+    html:root .admin-table-filter-actions {
+        grid-column: auto;
+    }
+
+    html:root .admin-table-pagination .pagination {
+        justify-content: center;
+    }
+
+    html:root .badge {
+        line-height: 1.35;
+        white-space: normal;
+    }
+
+    html:root .dropdown-menu {
+        max-width: calc(100vw - 32px);
+    }
+
+    html:root .admin-pick__row {
+        grid-template-columns: 24px minmax(0, 1fr);
+        padding: 0.65rem 0.7rem;
+    }
+
+    html:root .admin-pick__row .admin-pick__price {
+        grid-column: 2;
+    }
+
+    html:root .admin-pick__qty {
+        grid-column: 2;
+    }
+
+    html:root .admin-pick__item img {
+        width: 34px;
+        height: 34px;
+        flex-basis: 34px;
+    }
+
+    html:root .admin-pick__toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    html:root .admin-pick__search {
+        max-width: none;
+        flex: none;
+    }
+
+    html:root .admin-pick__count {
+        align-self: flex-start;
+    }
+
+    html:root .admin-form-actions__buttons {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    html:root .admin-form-actions__buttons .btn {
+        width: 100%;
+    }
+
+    html:root .dash-stats {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    html:root .dash-stat + .dash-stat {
+        border-top: 1px solid var(--admin-line);
+        border-left: 0;
+    }
+
+    html:root .dash-block {
+        padding: 0.9rem;
+    }
+
+    html:root .dash-block-head {
+        gap: 0.65rem;
+    }
+
+    html:root .dash-row {
+        grid-template-columns: 40px minmax(0, 1fr) auto 14px;
+        gap: 0.6rem;
+    }
+
+    html:root .dash-row-thumb {
+        width: 40px;
+        height: 40px;
+    }
+
+    html:root .dash-row-compact {
+        grid-template-columns: minmax(0, 1fr) auto 14px;
+    }
+
+    html:root .admin-side-card {
+        padding: 0.85rem 0.9rem;
+    }
+}
+
+/* Sidebar drawer & footer full-bleed ------------------------------------ */
+
+@media (max-width: 991.98px) {
+    html:root .admin-footer {
+        margin: 1.5rem -1rem -1.15rem;
+    }
+
+    html:root .footer {
+        padding: 0.95rem 1rem;
+    }
+
+    html:root .footer-edition::before,
+    html:root .footer-edition::after {
+        max-width: 64px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    html:root .admin-footer {
+        margin: 1.25rem -1rem -1rem;
+    }
+
+    html:root .footer {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "brand meta"
+            "edition edition";
+        align-items: center;
+        gap: 0.85rem 1rem;
+        padding: 0.95rem 1rem;
+    }
+
+    html:root .footer-brand {
+        grid-area: brand;
+    }
+
+    html:root .footer-meta {
+        grid-area: meta;
+        justify-content: flex-end;
+    }
+
+    html:root .footer-edition {
+        display: flex;
+        grid-area: edition;
+        justify-content: center;
+        padding-top: 0.7rem;
+        border-top: 1px solid rgba(var(--quin-white-rgb), 0.1);
+        font-size: 0.72rem;
+        font-style: italic;
+        line-height: 1.5;
+        letter-spacing: 0.03em;
+        text-align: center;
+        white-space: normal;
+    }
+
+    html:root .footer-edition::before,
+    html:root .footer-edition::after {
+        display: none;
+        content: none;
+    }
+}
+
+@media (max-width: 575.98px) {
+    html:root #sidebar .sidebar-wrapper {
+        width: min(300px, 86vw);
+    }
+
+    html:root #sidebar.active .sidebar-edge-toggle {
+        left: min(300px, 86vw);
+    }
+
+    html:root #sidebar .sidebar-foot {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.3rem;
+    }
+
+    html:root .admin-footer {
+        margin: 1.1rem -0.85rem -0.85rem;
+    }
+
+    html:root .footer {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.75rem;
+        padding: 0.85rem 0.85rem 0.8rem;
+    }
+
+    html:root .footer-meta {
+        width: auto;
+        justify-content: flex-end;
+    }
+
+    html:root .footer-edition {
+        padding-top: 0.65rem;
+        font-size: 0.68rem;
+        letter-spacing: 0.02em;
+    }
+}
+
+/* ==========================================================================
+   Admin mobile v3 — detail halaman yang lega & terbaca
+   ========================================================================== */
+
+/* Navigasi ponsel: tombol menu di topbar ------------------------------- */
+
+html:root .admin-topbar .admin-topbar-menu.burger-btn {
+    display: none !important;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    place-items: center;
+    border: 1px solid var(--admin-line-strong);
+    border-radius: var(--admin-radius);
+    background: var(--admin-paper);
+    color: var(--admin-ink) !important;
+    font-size: 1.2rem;
+    line-height: 1;
+}
+
+html:root .admin-topbar .admin-topbar-menu.burger-btn:hover {
+    border-color: var(--admin-brand);
+    background: var(--admin-paper-2);
+    color: var(--admin-brand-deep) !important;
+}
+
+html:root .admin-topbar-menu__icon {
+    display: block;
+    width: 22px;
+    height: 22px;
+}
+
+@media (max-width: 1199.98px) {
+    html:root .admin-topbar .admin-topbar-menu.burger-btn {
+        display: grid !important;
+    }
+
+    html:root #sidebar .sidebar-edge-toggle.burger-btn {
+        display: none !important;
+    }
+
+    html:root #sidebar.active .sidebar-edge-toggle.burger-btn {
+        display: grid !important;
+    }
+
+    html:root .admin-table-tools__meta {
+        display: none;
+    }
+}
+
+@media (max-width: 991.98px) {
+    /* Topbar & drawer --------------------------------------------------- */
+
+    html:root #main > header.admin-topbar {
+        min-height: 60px;
+        margin: -1.15rem -1rem 1.15rem !important;
+        padding: 0.5rem 1rem !important;
+        border-bottom: 1px solid var(--admin-line-strong);
+        background: var(--admin-paper);
+    }
+
+    html:root .admin-topbar-start {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 0.7rem;
+    }
+
+    html:root .admin-topbar-context {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: 0.1rem;
+    }
+
+    html:root .admin-topbar .admin-topbar-menu.burger-btn {
+        display: grid !important;
+    }
+
+    html:root .admin-topbar-edition {
+        display: none;
+    }
+
+    html:root .admin-topbar-user {
+        min-height: 42px;
+        padding-left: 0.55rem;
+    }
+
+    html:root .admin-topbar-clock__date {
+        font-size: 0.64rem;
+    }
+
+    html:root .admin-topbar-clock__time {
+        font-size: 0.82rem;
+    }
+
+    html:root .admin-topbar-avatar {
+        width: 36px;
+        height: 36px;
+        flex-basis: 36px;
+        font-size: 1rem;
+    }
+
+    html:root .admin-topbar-crumb {
+        max-width: 100%;
+        overflow: hidden;
+        font-size: 1.08rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    html:root .admin-topbar-overline {
+        gap: 0.4rem;
+        font-size: 0.6rem;
+        letter-spacing: 0.14em;
+    }
+
+    html:root .admin-topbar-overline::before {
+        width: 14px;
+    }
+
+    html:root #sidebar .sidebar-wrapper {
+        width: min(300px, 86vw);
+    }
+
+    html:root #sidebar .sidebar-edge-toggle.burger-btn {
+        display: none !important;
+    }
+
+    html:root #sidebar.active .sidebar-edge-toggle.burger-btn {
+        display: grid !important;
+        left: min(300px, 86vw);
+    }
+
+    html:root .sidebar-backdrop {
+        background: rgba(14, 17, 14, 0.5);
+    }
+
+    /* Tata letak pengaturan --------------------------------------------- */
+
+    html:root .admin-settings-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+    }
+
+    html:root .admin-settings-nav {
+        position: static;
+    }
+
+    /* Toolbar tabel ------------------------------------------------------ */
+
+    html:root .admin-table-tools {
+        margin-bottom: 0.85rem;
+    }
+
+    html:root .admin-table-tools__form {
+        padding: 0.4rem;
+        gap: 0.35rem;
+    }
+
+    html:root .admin-table-tools__bar {
+        gap: 0.35rem;
+    }
+
+    html:root .admin-table-tools__search .form-control,
+    html:root[data-bs-theme="dark"] .admin-table-tools__search .form-control {
+        min-height: 42px;
+        padding: 0.4rem 0.7rem 0.4rem 2.35rem;
+        font-size: 1rem;
+    }
+
+    html:root .admin-table-tools__search-icon {
+        left: 0.78rem;
+        font-size: 0.95rem;
+    }
+
+    html:root .admin-table-tools__toggle {
+        min-height: 42px;
+        gap: 0.35rem;
+        padding: 0.35rem 0.7rem;
+        font-size: 0.82rem;
+    }
+
+    html:root .admin-table-tools__toggle > i {
+        font-size: 0.9rem;
+    }
+
+    html:root .admin-table-tools__toggle-count {
+        min-width: 17px;
+        height: 17px;
+        font-size: 0.62rem;
+    }
+
+    html:root .admin-table-tools__more {
+        margin-top: 0;
+        padding-top: 0.45rem;
+    }
+
+    html:root .admin-table-tools__more .admin-table-filter-fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: end;
+        gap: 0.45rem;
+    }
+
+    html:root .admin-table-filter-fields .form-control,
+    html:root .admin-table-filter-fields .form-select,
+    html:root .admin-table-filter-fields .input-group-text,
+    html:root[data-bs-theme="dark"] .admin-table-filter-fields .form-control,
+    html:root[data-bs-theme="dark"] .admin-table-filter-fields .form-select,
+    html:root[data-bs-theme="dark"] .admin-table-filter-fields .input-group-text {
+        min-height: 42px;
+        border-color: var(--admin-line);
+        border-radius: var(--admin-radius);
+        font-size: 1rem;
+    }
+
+    html:root .admin-table-filter-fields .form-control,
+    html:root[data-bs-theme="dark"] .admin-table-filter-fields .form-control {
+        padding: 0.4rem 0.65rem;
+    }
+
+    html:root .admin-table-filter-fields .form-select,
+    html:root[data-bs-theme="dark"] .admin-table-filter-fields .form-select {
+        padding: 0.4rem 1.9rem 0.4rem 0.65rem;
+    }
+
+    html:root .admin-table-filter-fields .input-group-text,
+    html:root[data-bs-theme="dark"] .admin-table-filter-fields .input-group-text {
+        padding: 0 0.55rem;
+    }
+
+    html:root .admin-table-filter-actions {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    html:root .admin-table-filter-actions .btn {
+        min-height: 42px;
+        flex: 1 1 0;
+        padding: 0.4rem 0.7rem;
+        font-size: 0.84rem;
+    }
+}
+
+@media (max-width: 767.98px) {
+    /* Topbar ------------------------------------------------------------- */
+
+    html:root #main > header.admin-topbar {
+        min-height: 58px;
+        margin: -1rem -1rem 1.05rem !important;
+        padding: 0.5rem 1rem !important;
+    }
+
+    html:root .admin-topbar-user-guest {
+        gap: 0.4rem;
+    }
+
+    html:root .admin-topbar-clock {
+        gap: 0.02rem;
+    }
+
+    html:root .admin-topbar-clock__date {
+        font-size: 0.64rem;
+    }
+
+    html:root .admin-topbar-clock__date-full {
+        display: none;
+    }
+
+    html:root .admin-topbar-clock__date-short {
+        display: inline;
+    }
+
+    html:root .admin-topbar-clock__time {
+        gap: 0.24rem;
+        font-size: 0.8rem;
+    }
+
+    html:root .admin-topbar-clock__time i {
+        font-size: 0.7rem;
+    }
+
+    html:root .admin-topbar-clock__zone {
+        font-size: 0.56rem;
+        letter-spacing: 0.06em;
+    }
+
+    html:root .admin-topbar-user-name {
+        font-size: 0.8rem;
+    }
+
+    html:root .admin-topbar-user-role {
+        font-size: 0.62rem;
+    }
+
+    /* Header halaman ----------------------------------------------------- */
+
+    html:root .admin-page-head {
+        gap: 0.8rem;
+        margin-bottom: 1rem;
+        padding-bottom: 0.95rem;
+    }
+
+    html:root .admin-page-head__eyebrow {
+        margin-bottom: 0.22rem;
+        font-size: 0.66rem;
+        letter-spacing: 0.13em;
+    }
+
+    html:root .admin-page-head__title {
+        font-size: 1.45rem;
+        line-height: 1.2;
+    }
+
+    html:root .admin-page-head__desc {
+        margin-top: 0.3rem;
+        font-size: 0.86rem;
+        line-height: 1.55;
+    }
+
+    html:root .admin-page-head__actions {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.45rem;
+    }
+
+    html:root .admin-page-head__actions .btn {
+        width: auto;
+        flex: 0 1 auto;
+        min-height: 40px;
+        padding: 0.42rem 0.85rem;
+        font-size: 0.82rem;
+    }
+
+    /* Tombol & kontrol --------------------------------------------------- */
+
+    html:root .btn:not(.btn-close),
+    html:root[data-bs-theme] .btn:not(.btn-close) {
+        min-height: 42px;
+        gap: 0.4rem;
+        padding: 0.48rem 0.95rem;
+        font-size: 0.84rem;
+        line-height: 1.25;
+    }
+
+    html:root .btn.btn-sm,
+    html:root[data-bs-theme] .btn.btn-sm {
+        min-height: 38px;
+        padding: 0.35rem 0.75rem;
+        font-size: 0.78rem;
+    }
+
+    html:root .btn.btn-lg,
+    html:root[data-bs-theme] .btn.btn-lg {
+        min-height: 46px;
+        font-size: 0.9rem;
+    }
+
+    html:root .form-label,
+    html:root .admin-field .form-label {
+        margin-bottom: 0.32rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+    html:root .form-control,
+    html:root[data-bs-theme] .form-control,
+    html:root .form-select,
+    html:root[data-bs-theme] .form-select {
+        min-height: 44px;
+        padding: 0.5rem 0.72rem;
+        border-color: var(--admin-line);
+        border-radius: var(--admin-radius);
+        font-size: 1rem;
+        line-height: 1.4;
+    }
+
+    html:root .form-select,
+    html:root[data-bs-theme] .form-select {
+        padding-right: 2.1rem;
+        background-position: right 0.7rem center;
+    }
+
+    html:root textarea.form-control {
+        min-height: 110px;
+        padding: 0.6rem 0.72rem;
+    }
+
+    html:root .input-group-text,
+    html:root[data-bs-theme] .input-group-text {
+        min-height: 44px;
+        padding: 0 0.7rem;
+        border-color: var(--admin-line);
+        font-size: 0.9rem;
+    }
+
+    html:root .input-group > .toggle-password,
+    html:root[data-bs-theme] .input-group > .toggle-password {
+        width: 46px;
+        min-height: 44px;
+        padding: 0;
+    }
+
+    html:root .admin-field__hint {
+        font-size: 0.78rem;
+        line-height: 1.5;
+    }
+
+    html:root .admin-icon-btn {
+        width: 38px;
+        height: 38px;
+        flex-basis: 38px;
+        font-size: 1rem;
+    }
+
+    html:root .admin-row-actions {
+        flex-wrap: wrap;
+        gap: 0.35rem;
+    }
+
+    html:root .admin-code {
+        font-size: 0.8rem;
+    }
+
+    html:root .admin-price {
+        font-size: 0.88rem;
+    }
+
+    html:root .admin-state {
+        padding: 0.2rem 0.45rem;
+        font-size: 0.74rem;
+    }
+
+    /* Panel, kartu, formulir --------------------------------------------- */
+
+    html:root .admin-panel {
+        border-radius: var(--admin-radius);
+    }
+
+    html:root .admin-panel__head {
+        gap: 0.6rem;
+        padding: 0.85rem 0.95rem;
+    }
+
+    html:root .admin-panel__title {
+        font-size: 1.02rem;
+        line-height: 1.3;
+    }
+
+    html:root .admin-panel__sub {
+        margin-top: 0.1rem;
+        font-size: 0.78rem;
+        line-height: 1.5;
+    }
+
+    html:root .admin-panel__body {
+        padding: 0.95rem;
+    }
+
+    html:root .admin-panel__body--flush {
+        padding: 0;
+    }
+
+    html:root .admin-form-card__head {
+        gap: 0.65rem;
+        padding: 0.85rem 0.95rem;
+    }
+
+    html:root .admin-form-card__icon {
+        width: 38px;
+        height: 38px;
+        flex-basis: 38px;
+        font-size: 1rem;
+    }
+
+    html:root .admin-form-card__head h2 {
+        font-size: 1rem;
+        line-height: 1.3;
+    }
+
+    html:root .admin-form-card__head p {
+        font-size: 0.78rem;
+        line-height: 1.5;
+    }
+
+    html:root .admin-form-card__body {
+        padding: 0.95rem;
+    }
+
+    html:root .admin-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.9rem;
+    }
+
+    html:root .admin-side-card {
+        padding: 0.95rem;
+    }
+
+    html:root .admin-form-actions {
+        position: static;
+        margin-top: 0.9rem;
+        padding: 0.9rem 0.95rem;
+        gap: 0.7rem;
+    }
+
+    html:root .admin-form-actions__note {
+        font-size: 0.78rem;
+        line-height: 1.5;
+    }
+
+    html:root .admin-form-actions__buttons {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.45rem;
+    }
+
+    html:root .admin-form-actions__buttons .btn {
+        width: 100%;
+    }
+
+    html:root .alert,
+    html:root[data-bs-theme] .alert {
+        padding: 0.8rem 0.85rem;
+        border-radius: var(--admin-radius);
+        font-size: 0.84rem;
+        line-height: 1.5;
+    }
+
+    html:root .alert-dismissible .btn-close {
+        padding: 0.9rem 0.85rem;
+    }
+
+    /* Tabel admin — tetap berbentuk tabel, fleksibel digeser ------------- */
+
+    html:root .admin-panel .table-responsive {
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+        scrollbar-width: thin;
+        scrollbar-color: var(--admin-line-strong) transparent;
+    }
+
+    html:root .admin-panel .table-responsive::-webkit-scrollbar {
+        height: 6px;
+    }
+
+    html:root .admin-panel .table-responsive::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    html:root .admin-panel .table-responsive::-webkit-scrollbar-thumb {
+        border-radius: 999px;
+        background: var(--admin-line-strong);
+    }
+
+    html:root .admin-panel .table-responsive::before {
+        position: sticky;
+        left: 0;
+        display: block;
+        width: 100%;
+        padding: 0.55rem 0.7rem;
+        border-bottom: 1px solid var(--admin-line);
+        background: var(--admin-paper-2);
+        color: var(--admin-muted);
+        content: "Geser tabel ke samping untuk melihat kolom lainnya";
+        font-size: 0.74rem;
+        font-weight: 500;
+        line-height: 1.4;
+        white-space: nowrap;
+    }
+
+    html:root .admin-panel .table:has(.admin-table-empty-row) {
+        width: 100%;
+        min-width: 0;
+        table-layout: fixed;
+    }
+
+    html:root .admin-panel .table:has(.admin-table-empty-row) thead {
+        display: none;
+    }
+
+    html:root .admin-panel .table-responsive:has(.admin-table-empty-row)::before {
+        display: none;
+        content: none;
+    }
+
+    html:root .admin-panel .table,
+    html:root .admin-panel__body--flush .table {
+        width: 100%;
+        min-width: 760px;
+        margin: 0;
+    }
+
+    html:root .admin-panel .table > :not(caption) > * > *,
+    html:root[data-bs-theme] .admin-panel .table > :not(caption) > * > * {
+        padding: 0.6rem 0.65rem;
+    }
+
+    html:root .admin-panel .table thead th {
+        background: var(--admin-paper-2);
+        font-size: 0.72rem;
+        letter-spacing: 0.06em;
+        line-height: 1.4;
+        white-space: nowrap;
+    }
+
+    html:root .admin-panel .table tbody td {
+        font-size: 0.84rem;
+        line-height: 1.45;
+        vertical-align: middle;
+    }
+
+    html:root .admin-panel .table tbody td.admin-cell-no {
+        font-size: 0.78rem;
+    }
+
+    html:root .admin-panel .table tbody td[data-primary] {
+        min-width: 190px;
+    }
+
+    html:root .admin-panel .table tbody td .admin-cell-name {
+        display: block;
+        font-size: 0.87rem;
+        line-height: 1.35;
+    }
+
+    html:root .admin-panel .table tbody td .admin-cell-sub {
+        display: block;
+        margin-top: 2px;
+        font-size: 0.75rem;
+        line-height: 1.45;
+    }
+
+    html:root .admin-panel .table tbody td .admin-price {
+        font-size: 0.86rem;
+    }
+
+    html:root .admin-panel .table tbody td .admin-price small {
+        font-size: 0.74rem;
+    }
+
+    html:root .admin-panel .table tbody td .admin-code {
+        font-size: 0.74rem;
+        white-space: nowrap;
+    }
+
+    html:root .admin-panel .table tbody td .admin-state {
+        padding: 0.2rem 0.45rem;
+        font-size: 0.73rem;
+    }
+
+    html:root .admin-panel .table tbody td .admin-item-cell {
+        gap: 0.6rem;
+    }
+
+    html:root .admin-panel .table tbody td .admin-thumb {
+        width: 42px;
+        height: 42px;
+        flex-basis: 42px;
+    }
+
+    html:root .admin-panel .table tbody td[data-actions] {
+        white-space: nowrap;
+    }
+
+    html:root .admin-panel .table tbody td[data-actions] .admin-row-actions {
+        flex-wrap: nowrap;
+        justify-content: flex-end;
+    }
+
+    html:root .admin-panel .table tbody tr.admin-table-empty-row td {
+        padding: 2.2rem 1rem;
+        white-space: normal;
+        text-align: center;
+    }
+
+    html:root .admin-table-empty__icon {
+        width: 46px;
+        height: 46px;
+        font-size: 1.2rem;
+    }
+
+    html:root .admin-table-empty h6 {
+        font-size: 0.98rem;
+    }
+
+    html:root .admin-table-empty p {
+        font-size: 0.82rem;
+    }
+
+    /* Pagination --------------------------------------------------------- */
+
+    html:root .admin-panel__body--flush .admin-table-pagination,
+    html:root .admin-table-pagination--flush {
+        padding: 0.8rem 0.9rem;
+        border-top: 1px solid var(--admin-line);
+    }
+
+    html:root .admin-table-pagination {
+        margin-top: 0.8rem;
+        justify-content: center;
+    }
+
+    html:root .admin-table-pagination .pagination {
+        justify-content: center;
+        gap: 0.2rem;
+    }
+
+    html:root .admin-table-pagination .page-link {
+        display: inline-flex;
+        min-width: 38px;
+        min-height: 38px;
+        align-items: center;
+        justify-content: center;
+        padding: 0.3rem 0.5rem;
+        font-size: 0.84rem;
+        line-height: 1;
+    }
+
+    /* Dashboard ---------------------------------------------------------- */
+
+    html:root .dash-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.6rem;
+    }
+
+    html:root .dash-stat,
+    html:root .dash-stat + .dash-stat {
+        padding: 0.8rem 0.85rem;
+        border: 1px solid var(--admin-line);
+        border-radius: var(--admin-radius);
+        background: var(--admin-paper);
+    }
+
+    html:root .dash-stat-label {
+        font-size: 0.72rem;
+        letter-spacing: 0.1em;
+        line-height: 1.4;
+    }
+
+    html:root .dash-stat-value {
+        margin: 0.28rem 0 0.15rem;
+        font-size: 1.55rem;
+    }
+
+    html:root .dash-stat-sub {
+        font-size: 0.76rem;
+        line-height: 1.4;
+    }
+
+    html:root .dash-grid,
+    html:root .dash-side {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.8rem;
+    }
+
+    html:root .dash-block {
+        padding: 0.9rem 0.95rem;
+        border-radius: var(--admin-radius);
+    }
+
+    html:root .dash-block-head {
+        gap: 0.55rem;
+        margin-bottom: 0.65rem;
+    }
+
+    html:root .dash-block-head h4 {
+        font-size: 1rem;
+    }
+
+    html:root .dash-block-head p {
+        font-size: 0.78rem;
+        line-height: 1.45;
+    }
+
+    html:root .dash-more {
+        min-height: 32px;
+        font-size: 0.78rem;
+    }
+
+    html:root .dash-row {
+        grid-template-columns: 44px minmax(0, 1fr) auto;
+        gap: 0.6rem;
+        padding: 0.55rem 0;
+    }
+
+    html:root .dash-row-compact {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    html:root .dash-row-thumb {
+        width: 44px;
+        height: 44px;
+        border-radius: var(--admin-radius);
+    }
+
+    html:root .dash-row-main strong {
+        font-size: 0.88rem;
+    }
+
+    html:root .dash-row-main small {
+        font-size: 0.76rem;
+    }
+
+    html:root .dash-row-price {
+        font-size: 0.84rem;
+    }
+
+    html:root .dash-status {
+        padding: 0.18rem 0.42rem;
+        font-size: 0.72rem;
+    }
+
+    html:root .dash-row-arrow {
+        display: none;
+    }
+
+    html:root .dash-bar-top {
+        font-size: 0.82rem;
+    }
+
+    html:root .dash-bar-top strong {
+        font-size: 0.78rem;
+    }
+
+    /* Navigasi pengaturan ------------------------------------------------ */
+
+    html:root .admin-settings-nav__card {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.3rem;
+        padding: 0.35rem;
+    }
+
+    html:root .admin-settings-nav__link {
+        min-height: 44px;
+        gap: 0.45rem;
+        padding: 0.5rem 0.55rem;
+        font-size: 0.8rem;
+        line-height: 1.3;
+    }
+
+    html:root .admin-settings-nav__link i {
+        width: 17px;
+        flex-basis: 17px;
+        font-size: 0.95rem;
+    }
+
+    html:root .admin-settings-nav__card .admin-settings-nav__link:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+
+    html:root .admin-setting-toggle {
+        font-size: 0.84rem;
+        line-height: 1.45;
+    }
+
+    /* Pemilih item (bundling) -------------------------------------------- */
+
+    html:root .admin-pick__toolbar {
+        gap: 0.55rem;
+    }
+
+    html:root .admin-pick__search {
+        max-width: none;
+    }
+
+    html:root .admin-pick__search .form-control,
+    html:root[data-bs-theme] .admin-pick__search .form-control {
+        min-height: 44px;
+        padding-left: 2.5rem;
+        font-size: 1rem;
+    }
+
+    html:root .admin-pick__search i {
+        left: 0.85rem;
+        font-size: 0.95rem;
+    }
+
+    html:root .admin-pick__row {
+        grid-template-columns: 24px minmax(0, 1fr);
+        gap: 0.4rem 0.65rem;
+        padding: 0.7rem 0.75rem;
+    }
+
+    html:root .admin-pick__row .admin-pick__price {
+        grid-column: 2;
+        justify-self: start;
+        font-size: 0.84rem;
+    }
+
+    html:root .admin-pick__qty {
+        grid-column: 2;
+        width: 96px;
+        min-height: 40px;
+        padding: 0.35rem 0.5rem;
+        font-size: 0.95rem;
+    }
+
+    html:root .admin-pick__item strong {
+        font-size: 0.88rem;
+    }
+
+    html:root .admin-pick__item small {
+        font-size: 0.76rem;
+    }
+
+    html:root .admin-pick__item img {
+        width: 40px;
+        height: 40px;
+        flex-basis: 40px;
+        border-radius: var(--admin-radius);
+    }
+
+    /* Footer ------------------------------------------------------------- */
+
+    html:root .footer {
+        font-size: 0.78rem;
+        line-height: 1.5;
+    }
+
+    html:root .footer-caption {
+        font-size: 0.74rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    html:root #main > header.admin-topbar {
+        min-height: 56px;
+        margin: -0.85rem -0.85rem 0.95rem !important;
+        padding: 0.45rem 0.85rem !important;
+    }
+
+    html:root .admin-topbar-overline {
+        display: none;
+    }
+
+    html:root .admin-topbar-crumb {
+        font-size: 1.02rem;
+    }
+
+    html:root .admin-topbar-user-copy {
+        display: none;
+    }
+
+    html:root .admin-topbar-user {
+        padding-left: 0.5rem;
+    }
+
+    html:root .admin-topbar-avatar {
+        width: 34px;
+        height: 34px;
+        flex-basis: 34px;
+        font-size: 0.95rem;
+    }
+
+    html:root .admin-page-head__title {
+        font-size: 1.35rem;
+    }
+
+    html:root .admin-page-head__desc {
+        font-size: 0.84rem;
+    }
+
+    html:root .admin-table-tools__more .admin-table-filter-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    html:root .dash-stat {
+        padding: 0.75rem 0.8rem;
+    }
+
+    html:root .dash-stat-value {
+        font-size: 1.45rem;
+    }
+
+    html:root .admin-settings-nav__link {
+        padding: 0.48rem 0.5rem;
+        font-size: 0.78rem;
+    }
+
+    html:root .admin-form-actions__buttons .btn {
         width: 100%;
     }
 }
 
-/* Mobile button/form stacking */
-@media (max-width: 767.98px) {
-    header.mb-3 {
-        position: sticky;
-        top: 0;
-        z-index: 100;
-        background: var(--bs-body-bg);
-        padding-top: 0.75rem;
-        padding-bottom: 0.75rem;
-    }
 
-    .page-heading h3,
-    .page-title h3 {
-        font-size: 1.35rem;
-    }
 
-    .page-heading p,
-    .page-title p {
-        font-size: 0.92rem;
-    }
-
-    .btn {
-        min-height: 42px;
-    }
-
-    .btn-group,
-    .d-flex.gap-2,
-    .d-flex.flex-wrap.gap-2 {
-        flex-wrap: wrap;
-    }
-
-    .d-flex.gap-2 > .btn,
-    .d-flex.flex-wrap.gap-2 > .btn {
-        flex: 1 1 auto;
-    }
-
-    .input-group {
-        flex-wrap: nowrap;
-    }
-
-    .card {
-        border-radius: 0.9rem;
-    }
-
-    .card-body {
-        padding: 1rem;
-    }
-
-    .pagination {
-        flex-wrap: wrap;
-        gap: 0.25rem;
-    }
-
-    .admin-table-tools__header {
-        padding: 0.8rem 0.9rem;
-    }
-
-    .admin-table-tools__summary {
-        gap: 0.55rem;
-    }
-
-    .admin-table-tools__summary .badge {
-        flex-basis: auto;
-    }
-
-    .admin-table-filter-actions .btn {
-        flex: 1 1 0;
-    }
-}
-
-/* Compact mobile tables for action-heavy pages */
-@media (max-width: 575.98px) {
-    #main {
-        padding-left: 0.85rem !important;
-        padding-right: 0.85rem !important;
-    }
-
-    .badge {
-        white-space: normal;
-        line-height: 1.35;
-    }
-
-    .dropdown-menu {
-        max-width: calc(100vw - 32px);
-    }
-
-    .modal-content {
-        border-radius: 1rem;
-    }
-
-    .admin-table-filter-fields {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .admin-table-filter-search,
-    .admin-table-filter-actions {
-        grid-column: auto;
-    }
-
-    .admin-table-tools__icon {
-        display: none;
-    }
-
-    .admin-table-tools__header .btn {
-        min-height: 38px;
-    }
-
-    .admin-table-inline-summary {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .admin-table-pagination .pagination {
-        justify-content: center;
-    }
-}

@@ -1,0 +1,411 @@
+/* ==========================================================================
+   QUIN SALON — DESIGN TOKENS
+   Sage Green Natural · fondasi tunggal untuk Customer, Admin, dan Auth.
+   --------------------------------------------------------------------------
+   ARSITEKTUR STYLING
+   1. public/assets/css/quin-design-tokens.css
+      Primitif desain: palet, typography, spacing, radius, border, elevation,
+      motion, z-index, kontrol, touch target, container, dan breakpoint.
+      Berkas ini TIDAK berisi selector komponen dan tidak boleh diubah per
+      halaman.
+   2. public/assets/customer/css/style.css
+      Alias semantik Customer (--qs-*), base element, dan utility global
+      Customer.
+   3. public/assets/customer/css/customer-modern.css
+      Komponen, layout, dan motion Customer. Tidak mendefinisikan ulang token
+      maupun utility yang sudah ada di style.css.
+   4. public/assets/customer/css/customer-responsive.css
+      Layer cetak Customer. Aturan breakpoint berada di customer-modern.css.
+   5. public/assets/admin/css/quin-admin.css
+      Alias semantik Admin (--admin-*, --bs-*), komponen, dark mode, motion.
+   6. public/assets/admin/css/admin-responsive.css
+      Hanya penyesuaian layout responsif Admin.
+   7. public/assets/auth/css/auth.css
+      Alias semantik Auth (--auth-*), halaman login dan reset password.
+
+   ATURAN TOKEN
+   - Nilai palet mentah (termasuk turunan tema gelap Admin) hanya boleh
+     didefinisikan di berkas ini.
+   - Area styling memakai alias semantik (--qs-*, --admin-*, --auth-*) atau
+     primitif --quin-* untuk kebutuhan fondasi baru.
+   - Jangan membuat token global baru di file komponen.
+   - Pemetaan tema gelap Admin berada di blok [data-bs-theme="dark"]
+     quin-admin.css dan hanya mengacu pada primitif --quin-*.
+   - Berkas ini dimuat sebelum stylesheet area (Customer, Admin, Auth).
+
+   TYPOGRAPHY
+   - Customer: editorial dan natural. Display Bricolage Grotesque untuk
+     headline/section title, body Plus Jakarta Sans. Ukuran display memakai
+     clamp agar tetap editorial dari 320px hingga 1440px.
+   - Admin: profesional dan mudah dibaca. Bricolage Grotesque hanya untuk
+     page title, judul kartu, dan angka utama; tabel/form memakai Plus Jakarta
+     Sans dengan ukuran 0.8–0.95rem.
+   - Auth: tenang dan premium. Display untuk judul, body untuk form.
+
+   IKON
+   - Customer: Font Awesome 6 Free/Brands. Ikon dekoratif wajib
+     aria-hidden="true"; tombol ikon wajib memiliki aria-label.
+   - Admin: Bootstrap Icons (bi bi-*) untuk aksi dan status. Iconly hanya
+     dipertahankan untuk kompatibilitas, jangan dipakai pada markup baru.
+   - Auth: Bootstrap Icons.
+   - Ukuran ikon memakai --quin-icon-*; jangan mencampur family ikon dalam
+     satu area.
+
+   KOMPONEN
+   - Button: satu aksi utama per grup. Customer/Auth memakai pill
+     (--quin-radius-full), Admin memakai --quin-radius-md. Tinggi kontrol
+     mengikuti --quin-control-sm/md/lg; ikon selalu sejajar teks.
+   - Input, select, textarea: border --quin-line-*, radius --quin-radius-md,
+     tinggi minimal 44–52px, surface --quin-white/--quin-ivory-100, focus
+     memakai --quin-focus-color.
+   - Card: surface putih/ivory, border --quin-line-200, radius
+     --quin-radius-lg–2xl, elevation 2–3.
+   - Badge: pill (--quin-radius-full), ukuran 0.7–0.78rem, weight 700,
+     memakai pasangan bg-subtle + text-emphasis semantik.
+   - Alert: aksen border kiri 4px warna semantik, radius 14px, surface
+     bg-subtle, teks text-emphasis.
+   - Modal: surface --admin-paper, radius 18px, elevation 4–5, backdrop gelap.
+   - Dropdown: surface paper, border line, radius 13px–1.3rem, item minimal
+     44px, elevation 3–4.
+   - Table: header uppercase muted, garis --quin-line-*, wrapper dapat
+     digeser horizontal di mobile.
+   - Pagination: target minimal 38–44px, radius 10px, halaman aktif memakai
+     warna brand; state disabled memakai opasitas 0.6.
+
+   STATE & MOTION
+   - Focus: outline 3px var(--quin-focus-color), offset 2–3px.
+   - Hover: perubahan warna/elevasi halus, tanpa menggeser layout.
+   - Active: tanpa translasi vertikal negatif.
+   - Disabled: opacity 0.55–0.65, cursor not-allowed, tanpa shadow/transform.
+   - Loading: pointer-events none, cursor progress; spinner mengikuti
+     --quin-duration-slow.
+   - Touch target minimal 44px untuk kontrol interaktif.
+   - Radius kontrol: --quin-radius-md (14px); kartu: --quin-radius-lg–2xl;
+     pill: --quin-radius-full.
+   - Shadow mengikuti elevation 1–4; jangan membuat bayangan ad-hoc baru bila
+     token yang sesuai tersedia.
+   - Animasi wajib menghormati prefers-reduced-motion.
+
+   BREAKPOINT
+   Media query memakai nilai literal karena custom property tidak valid di
+   dalam kondisi @media. Skala resmi:
+   320 (mobile minimum), 360, 375, 390, 430, 480 (xs), 576 (sm), 768 (md),
+   992 (lg), 1200 (xl), 1400 (2xl), 1440 (desktop maksimum desain).
+   ========================================================================== */
+
+:root {
+    color-scheme: light;
+
+    /* ---------------------------------------------------------------------
+       Palette — Sage Green Natural
+       --------------------------------------------------------------------- */
+
+    /* Sage */
+    --quin-sage-50: #f2f3ec;
+    --quin-sage-100: #e5e9e0;
+    --quin-sage-150: #cdd5c8;
+    --quin-sage-200: #d7e0d0;
+    --quin-sage-250: #c3d0bc;
+    --quin-sage-300: #7d8f73;
+    --quin-sage-400: #6d8063;
+    --quin-sage-500: #64765b;
+    --quin-sage-600: #52634b;
+    --quin-sage-650: #4a5b44;
+    --quin-sage-700: #45553f;
+    --quin-sage-750: #465741;
+    --quin-sage-800: #3f4e3c;
+    --quin-sage-850: #354232;
+    --quin-sage-900: #2f3a2d;
+    --quin-sage-950: #33402f;
+    --quin-sage-80: #d5dbd2;
+
+    /* Sand */
+    --quin-sand-100: #f7f1e6;
+    --quin-sand-200: #efe3cd;
+    --quin-sand-300: #d7c29f;
+    --quin-sand-400: #c6ad82;
+    --quin-sand-400-rgb: 198, 173, 130;
+
+    /* Warm ivory, cream, line */
+    --quin-white: #ffffff;
+    --quin-ivory-50: #faf9f4;
+    --quin-ivory-75: #f0f2ec;
+    --quin-ivory-100: #f8f7f0;
+    --quin-ivory-150: #f4f2ea;
+    --quin-ivory-200: #f3f1e8;
+    --quin-ivory-300: #f1f0e9;
+    --quin-ivory-400: #efece3;
+    --quin-ivory-500: #efebe0;
+    --quin-ivory-600: #e8e4d8;
+    --quin-line-200: #e4e7df;
+    --quin-line-300: #cdd3c8;
+    --quin-line-400: #bfc9ba;
+
+    /* Ink & charcoal */
+    --quin-ink-400: #7c857b;
+    --quin-ink-450: #667066;
+    --quin-ink-500: #7a8178;
+    --quin-ink-600: #626a60;
+    --quin-ink-700: #4c534d;
+    --quin-ink-900: #343a35;
+    --quin-ink-950: #262b27;
+    --quin-ink-975: #1f2620;
+    --quin-charcoal-800: #2b312c;
+    --quin-charcoal-900: #2a332b;
+
+    /* Semantik */
+    --quin-green-50: #e6f2ec;
+    --quin-green-100: #e8f1ec;
+    --quin-green-200: #bfdccd;
+    --quin-green-400: #57c291;
+    --quin-green-500: #23865b;
+    --quin-green-600: #1f7a4d;
+    --quin-green-650: #1c7249;
+    --quin-green-700: #186540;
+    --quin-green-750: #165e39;
+    --quin-green-800: #17603f;
+    --quin-green-550: #167f4d;
+    --quin-whatsapp: #1f7a4d;
+    --quin-whatsapp-bright: #1c7249;
+    --quin-whatsapp-dark: #186540;
+    --quin-whatsapp-deep: #165e39;
+
+    --quin-amber-50: #fbf1df;
+    --quin-amber-100: #f6ecd6;
+    --quin-amber-200: #ecd5a8;
+    --quin-amber-500: #d49a39;
+    --quin-amber-600: #c28b2f;
+    --quin-amber-650: #b9832c;
+    --quin-amber-700: #7c571a;
+    --quin-amber-800: #5f3f00;
+    --quin-amber-900: #3a2a08;
+
+    --quin-red-100: #fbeaea;
+    --quin-red-200: #f0c8c8;
+    --quin-red-300: #d98a86;
+    --quin-red-500: #c24a4a;
+    --quin-red-600: #a83232;
+    --quin-red-700: #8e2f2f;
+    --quin-red-800: #933030;
+
+    --quin-blue-100: #e7f0f7;
+    --quin-blue-200: #c2d8e8;
+    --quin-blue-500: #3478a5;
+    --quin-blue-700: #245b80;
+
+    /* ---------------------------------------------------------------------
+       Tema gelap Admin — turunan semantik Sage Green Natural
+       --------------------------------------------------------------------- */
+    --quin-dark-bg: #1b201c;
+    --quin-dark-paper: #252b26;
+    --quin-dark-paper-2: #2b312c;
+    --quin-dark-ink: #eef0ea;
+    --quin-dark-muted: #aeb5ac;
+    --quin-dark-line: #3a433c;
+    --quin-dark-line-strong: #4c564d;
+    --quin-dark-sage: #9bad91;
+    --quin-dark-sage-soft: #c3d0bc;
+    --quin-dark-sage-border: #3e4b40;
+    --quin-dark-green: #57c291;
+    --quin-dark-green-ink: #a7e8c4;
+    --quin-dark-green-bg: #1c3228;
+    --quin-dark-green-border: #2c4c3b;
+    --quin-dark-blue: #6fb4dd;
+    --quin-dark-blue-ink: #a9d6ef;
+    --quin-dark-blue-bg: #1a2c38;
+    --quin-dark-blue-border: #2a4658;
+    --quin-dark-amber: #e0b25c;
+    --quin-dark-amber-ink: #f0d29a;
+    --quin-dark-amber-bg: #332a1c;
+    --quin-dark-amber-border: #54452c;
+    --quin-dark-red: #e68a8a;
+    --quin-dark-red-ink: #f2b8b8;
+    --quin-dark-red-bg: #3a2424;
+    --quin-dark-red-border: #5c3838;
+    --quin-dark-red-hover: #f0a0a0;
+    --quin-dark-red-active: #f2b0b0;
+    --quin-dark-secondary: #a8b0a5;
+    --quin-dark-link-hover: #e2d3b6;
+
+    /* RGB triplet — kompatibilitas Bootstrap (--bs-*-rgb) & alpha compositing */
+    --quin-white-rgb: 255, 255, 255;
+    --quin-sage-50-rgb: 242, 243, 236;
+    --quin-sage-100-rgb: 229, 233, 224;
+    --quin-sage-300-rgb: 125, 143, 115;
+    --quin-sage-500-rgb: 100, 118, 91;
+    --quin-sage-600-rgb: 82, 99, 75;
+    --quin-sage-650-rgb: 74, 91, 68;
+    --quin-sage-800-rgb: 63, 78, 60;
+    --quin-ink-600-rgb: 98, 106, 96;
+    --quin-ink-900-rgb: 52, 58, 53;
+    --quin-ivory-100-rgb: 248, 247, 240;
+    --quin-line-200-rgb: 228, 231, 223;
+    --quin-green-500-rgb: 35, 134, 91;
+    --quin-amber-500-rgb: 212, 154, 57;
+    --quin-red-500-rgb: 194, 74, 74;
+    --quin-blue-500-rgb: 52, 120, 165;
+    --quin-ink-975-rgb: 31, 38, 32;
+    --quin-dark-bg-rgb: 27, 32, 28;
+    --quin-dark-ink-rgb: 238, 240, 234;
+    --quin-dark-sage-rgb: 155, 173, 145;
+    --quin-dark-secondary-rgb: 168, 176, 165;
+    --quin-dark-green-rgb: 87, 194, 145;
+    --quin-dark-blue-rgb: 111, 180, 221;
+    --quin-dark-amber-rgb: 224, 178, 92;
+    --quin-dark-red-rgb: 230, 138, 138;
+
+    /* Fokus */
+    --quin-focus-color: rgba(100, 118, 91, 0.6);
+    --quin-focus-color-strong: rgba(100, 118, 91, 0.65);
+    --quin-focus-shadow: 0 0 0 0.24rem rgba(100, 118, 91, 0.28);
+    --quin-focus-shadow-soft: 0 0 0 0.22rem rgba(100, 118, 91, 0.13);
+    --quin-focus-width: 3px;
+
+    /* ---------------------------------------------------------------------
+       Typography
+       --------------------------------------------------------------------- */
+
+    --quin-font-display: "Bricolage Grotesque", "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+    --quin-font-body: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --quin-font-monospace: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+    --quin-font-size-2xs: 0.6875rem;
+    --quin-font-size-xs: 0.75rem;
+    --quin-font-size-sm: 0.875rem;
+    --quin-font-size-md: 1rem;
+    --quin-font-size-lg: 1.125rem;
+    --quin-font-size-xl: 1.25rem;
+    --quin-font-size-2xl: 1.5rem;
+    --quin-font-size-3xl: 1.875rem;
+    --quin-font-size-4xl: 2.25rem;
+    --quin-font-size-5xl: 3rem;
+
+    --quin-display-sm: clamp(1.6rem, 4vw, 2.2rem);
+    --quin-display-md: clamp(2rem, 5vw, 3.2rem);
+    --quin-display-lg: clamp(2.4rem, 6vw, 4rem);
+
+    --quin-line-tight: 1.15;
+    --quin-line-snug: 1.35;
+    --quin-line-normal: 1.5;
+    --quin-line-relaxed: 1.65;
+    --quin-line-loose: 1.8;
+
+    --quin-tracking-tight: -0.03em;
+    --quin-tracking-snug: -0.015em;
+    --quin-tracking-normal: 0;
+    --quin-tracking-wide: 0.08em;
+    --quin-tracking-wider: 0.14em;
+    --quin-tracking-widest: 0.18em;
+
+    --quin-weight-regular: 400;
+    --quin-weight-medium: 500;
+    --quin-weight-semibold: 600;
+    --quin-weight-bold: 700;
+    --quin-weight-extrabold: 800;
+
+    /* ---------------------------------------------------------------------
+       Spacing — skala 4px
+       --------------------------------------------------------------------- */
+
+    --quin-space-0: 0;
+    --quin-space-1: 0.25rem;
+    --quin-space-2: 0.5rem;
+    --quin-space-3: 0.75rem;
+    --quin-space-4: 1rem;
+    --quin-space-5: 1.25rem;
+    --quin-space-6: 1.5rem;
+    --quin-space-7: 1.75rem;
+    --quin-space-8: 2rem;
+    --quin-space-10: 2.5rem;
+    --quin-space-12: 3rem;
+    --quin-space-14: 3.5rem;
+    --quin-space-16: 4rem;
+    --quin-space-20: 5rem;
+    --quin-space-24: 6rem;
+    --quin-space-32: 8rem;
+
+    /* ---------------------------------------------------------------------
+       Radius, border, elevation
+       --------------------------------------------------------------------- */
+
+    --quin-radius-xs: 0.375rem;
+    --quin-radius-sm: 0.625rem;
+    --quin-radius-md: 0.875rem;
+    --quin-radius-lg: 1.125rem;
+    --quin-radius-xl: 1.5rem;
+    --quin-radius-2xl: 1.75rem;
+    --quin-radius-3xl: 2rem;
+    --quin-radius-4xl: 2.5rem;
+    --quin-radius-full: 9999px;
+
+    --quin-border-thin: 1px;
+    --quin-border-base: 1.5px;
+    --quin-border-thick: 2px;
+
+    --quin-shadow-xs: 0 4px 12px -8px rgba(52, 58, 53, 0.18);
+    --quin-shadow-sm: 0 16px 40px -26px rgba(52, 58, 53, 0.28);
+    --quin-shadow-md: 0 18px 40px -26px rgba(52, 58, 53, 0.32);
+    --quin-shadow-lg: 0 34px 80px -34px rgba(52, 58, 53, 0.44);
+    --quin-shadow-xl: 0 44px 90px -52px rgba(52, 58, 53, 0.6);
+
+    --quin-elevation-0: none;
+    --quin-elevation-1: var(--quin-shadow-xs);
+    --quin-elevation-2: var(--quin-shadow-sm);
+    --quin-elevation-3: var(--quin-shadow-md);
+    --quin-elevation-4: var(--quin-shadow-lg);
+    --quin-elevation-5: var(--quin-shadow-xl);
+
+    /* ---------------------------------------------------------------------
+       Motion
+       --------------------------------------------------------------------- */
+
+    --quin-duration-instant: 120ms;
+    --quin-duration-fast: 180ms;
+    --quin-duration-base: 240ms;
+    --quin-duration-slow: 320ms;
+    --quin-duration-slower: 550ms;
+    --quin-ease-standard: cubic-bezier(0.22, 0.61, 0.36, 1);
+    --quin-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --quin-ease-in-out: ease-in-out;
+
+    /* ---------------------------------------------------------------------
+       Kontrol, touch target, ikon, layout, z-index
+       --------------------------------------------------------------------- */
+
+    --quin-control-sm: 36px;
+    --quin-control-md: 44px;
+    --quin-control-lg: 52px;
+    --quin-touch-target: 44px;
+    --quin-icon-sm: 0.875rem;
+    --quin-icon-md: 1rem;
+    --quin-icon-lg: 1.25rem;
+    --quin-icon-xl: 1.5rem;
+
+    --quin-container-max: 1280px;
+    --quin-container-gutter: 1rem;
+    --quin-container-gutter-lg: 1.5rem;
+    --quin-prose-max: 760px;
+    --quin-nav-height: 80px;
+    --quin-mobile-nav-height: 70px;
+    --quin-announcement-height: 34px;
+
+    --quin-z-dropdown: 1000;
+    --quin-z-sticky: 1020;
+    --quin-z-fixed: 1030;
+    --quin-z-modal-backdrop: 1050;
+    --quin-z-modal: 1055;
+    --quin-z-toast: 1090;
+    --quin-z-skip-link: 2000;
+
+    /* ---------------------------------------------------------------------
+       Breakpoint — referensi; gunakan nilai literal di @media
+       --------------------------------------------------------------------- */
+
+    --quin-bp-xs: 480px;
+    --quin-bp-sm: 576px;
+    --quin-bp-md: 768px;
+    --quin-bp-lg: 992px;
+    --quin-bp-xl: 1200px;
+    --quin-bp-2xl: 1400px;
+    --quin-bp-3xl: 1440px;
+}

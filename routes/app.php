@@ -19,9 +19,13 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [IndexController::class, 'index'])->name('home');
 Route::get('/katalog', [IndexController::class, 'catalog'])->name('catalog');
+Route::get('/katalog/pakaian', [IndexController::class, 'catalogGroup'])->defaults('group', 'pakaian')->name('catalog.pakaian');
+Route::get('/katalog/aksesoris', [IndexController::class, 'catalogGroup'])->defaults('group', 'aksesoris')->name('catalog.aksesoris');
+Route::get('/katalog/rias', [IndexController::class, 'catalogGroup'])->defaults('group', 'rias')->name('catalog.rias');
 Route::get('/kategori/{category:slug}', [IndexController::class, 'category'])->name('catalog.category');
 Route::get('/katalog/{item}', [IndexController::class, 'showItem'])->name('catalog.item');
 Route::get('/paket/{bundle:bundle_code}', [IndexController::class, 'showBundle'])->name('catalog.bundle');
+Route::get('/kontak', [IndexController::class, 'contact'])->name('contact');
 
 /*
 |--------------------------------------------------------------------------

@@ -2,119 +2,147 @@
 @section('title', 'Kategori')
 
 @section('content')
-<div class="page-heading">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <div>
-            <h3>Data Kategori</h3>
-            <p class="text-muted mb-0">
-                Kategori menentukan menu navigasi dan pengelompokan katalog seperti baju adat, baju karnaval, aksesoris, jasa rias, dan jasa lainnya.
-            </p>
-        </div>
-        <div>
-            <a href="{{ route('categories.create') }}" class="btn btn-primary">
-                <i class="bi bi-plus-circle me-1"></i>Tambah Kategori
-            </a>
-        </div>
-    </div>
-</div>
-
 <div class="page-content">
-    <section class="section">
-        <div class="card">
-            <div class="card-header">
-                <h4 class="card-title">Daftar Kategori</h4>
+    <x-admin.page-header
+        eyebrow="Katalog · Kategori"
+        title="Data Kategori"
+        description="Kategori menentukan menu navigasi dan pengelompokan katalog seperti baju adat, karnaval, aksesoris, dan jasa."
+    >
+        <a href="{{ route('catalog') }}" class="btn btn-light border" target="_blank" rel="noopener">
+            <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+            Lihat katalog
+        </a>
+        <a href="{{ route('categories.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            Tambah Kategori
+        </a>
+    </x-admin.page-header>
+
+    <section class="admin-panel" aria-labelledby="category-list-title">
+        <header class="admin-panel__head">
+            <div>
+                <h2 class="admin-panel__title" id="category-list-title">Daftar kategori</h2>
+                <p class="admin-panel__sub">Urutan, jumlah item, dan tampilan navigasi tiap kategori.</p>
             </div>
-            <div class="card-body">
-                @if(session('success'))
-                    <div class="alert alert-success alert-dismissible fade show">
-                        {{ session('success') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                @endif
-                @if(session('error'))
-                    <div class="alert alert-danger alert-dismissible fade show">
-                        {{ session('error') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                @endif
+        </header>
 
-                <x-admin.table-controls
-                    :action="route('categories.index')"
-                    :paginator="$categories"
-                    search-placeholder="Nama, slug, atau deskripsi"
-                    search-id="categories-search"
-                    per-page-id="categories-per-page"
-                    filter-id="categories-filters"
-                >
-                    <div class="admin-table-filter-field">
-                        <label for="categories-status" class="form-label">Status</label>
-                        <select id="categories-status" name="is_active" class="form-select">
-                            <option value="">Semua status</option>
-                            <option value="1" @selected(request('is_active') === '1')>Aktif</option>
-                            <option value="0" @selected(request('is_active') === '0')>Tidak Aktif</option>
-                        </select>
-                    </div>
-                </x-admin.table-controls>
-
-                <div class="table-responsive">
-                    <table class="table table-striped table-hover mb-0">
-                        <thead>
-                            <tr>
-                                <th>Urutan</th>
-                                <th>Nama Kategori</th>
-                                <th>Slug</th>
-                                <th>Item</th>
-                                <th>Navbar</th>
-                                <th>Status</th>
-                                <th style="width: 170px;">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($categories as $category)
-                                <tr>
-                                    <td>{{ $category->sort_order }}</td>
-                                    <td>
-                                        <span class="fw-semibold">{{ $category->cat_name }}</span>
-                                        @if($category->description)
-                                            <small class="text-muted d-block">{{ \Illuminate\Support\Str::limit($category->description, 70) }}</small>
-                                        @endif
-                                    </td>
-                                    <td><code>{{ $category->slug }}</code></td>
-                                    <td>{{ $category->items_count }}</td>
-                                    <td>
-                                        <span class="badge bg-{{ $category->show_in_navbar ? 'info' : 'secondary' }}">{{ $category->show_in_navbar ? 'Tampil' : 'Tidak' }}</span>
-                                    </td>
-                                    <td>
-                                        <x-admin.active-status
-                                            :active="$category->is_active"
-                                            active-description="Ditampilkan di situs."
-                                            inactive-description="Disembunyikan dari situs."
-                                        />
-                                    </td>
-                                    <td>
-                                        <div class="d-flex flex-wrap gap-2">
-                                            <a href="{{ route('categories.edit', $category) }}" class="btn btn-sm btn-warning">
-                                                <i class="bi bi-pencil-square"></i>
-                                            </a>
-                                            <form action="{{ route('categories.destroy', $category) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus kategori ini?')">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn btn-sm btn-danger">
-                                                    <i class="bi bi-trash"></i>
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @empty
-                                <x-admin.table-empty colspan="7" message="Belum ada data kategori." />
-                            @endforelse
-                        </tbody>
-                    </table>
+        <div class="admin-panel__body">
+            @if(session('success'))
+                <div class="alert alert-success alert-dismissible fade show" role="status">
+                    <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
+                    {{ session('success') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
                 </div>
+            @endif
 
-                <x-admin.table-pagination :paginator="$categories" />
+            @if(session('error'))
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
+                    {{ session('error') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+                </div>
+            @endif
+
+            <x-admin.table-controls
+                :action="route('categories.index')"
+                :paginator="$categories"
+                search-placeholder="Nama, slug, atau deskripsi"
+                search-id="categories-search"
+                per-page-id="categories-per-page"
+                filter-id="categories-filters"
+            >
+                <div class="admin-table-filter-field">
+                    <label for="categories-status" class="form-label">Status</label>
+                    <select id="categories-status" name="is_active" class="form-select">
+                        <option value="">Semua status</option>
+                        <option value="1" @selected(request('is_active') === '1')>Aktif</option>
+                        <option value="0" @selected(request('is_active') === '0')>Tidak Aktif</option>
+                    </select>
+                </div>
+            </x-admin.table-controls>
+
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th scope="col" style="width: 80px;">Urutan</th>
+                            <th scope="col">Nama kategori</th>
+                            <th scope="col">Slug</th>
+                            <th scope="col">Item</th>
+                            <th scope="col">Navbar</th>
+                            <th scope="col" style="width: 150px;">Status</th>
+                            <th scope="col" style="width: 120px;" class="text-end">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($categories as $category)
+                            <tr>
+                                <td class="admin-cell-no">
+                                    <span class="admin-code">{{ $category->sort_order }}</span>
+                                </td>
+                                <td data-primary>
+                                    <span class="admin-cell-name">{{ $category->cat_name }}</span>
+                                    @if($category->description)
+                                        <span class="admin-cell-sub">{{ \Illuminate\Support\Str::limit($category->description, 70) }}</span>
+                                    @endif
+                                </td>
+                                <td data-label="Slug"><span class="admin-code">{{ $category->slug }}</span></td>
+                                <td data-label="Item">
+                                    <span class="admin-cell-name">{{ $category->items_count }}</span>
+                                    <span class="admin-cell-sub">item terdaftar</span>
+                                </td>
+                                <td data-label="Navbar">
+                                    <span class="admin-state {{ $category->show_in_navbar ? 'is-info' : 'is-inactive' }}">
+                                        <span class="admin-state__dot" aria-hidden="true"></span>
+                                        {{ $category->show_in_navbar ? 'Tampil' : 'Tidak' }}
+                                    </span>
+                                </td>
+                                <td data-label="Status">
+                                    <x-admin.active-status
+                                        :active="$category->is_active"
+                                        active-description="Ditampilkan di situs."
+                                        inactive-description="Disembunyikan dari situs."
+                                    />
+                                </td>
+                                <td data-label="Aksi" data-actions>
+                                    <div class="admin-row-actions">
+                                        <a
+                                            href="{{ route('categories.edit', $category) }}"
+                                            class="admin-icon-btn is-edit"
+                                            title="Edit {{ $category->cat_name }}"
+                                            aria-label="Edit {{ $category->cat_name }}"
+                                        >
+                                            <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                                        </a>
+
+                                        <form action="{{ route('categories.destroy', $category) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus kategori ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button
+                                                type="submit"
+                                                class="admin-icon-btn is-delete"
+                                                title="Hapus {{ $category->cat_name }}"
+                                                aria-label="Hapus {{ $category->cat_name }}"
+                                            >
+                                                <i class="bi bi-trash3" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <x-admin.table-empty colspan="7" message="Belum ada data kategori.">
+                                <a href="{{ route('categories.create') }}" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+                                    Tambah kategori pertama
+                                </a>
+                            </x-admin.table-empty>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
+
+            <x-admin.table-pagination :paginator="$categories" />
         </div>
     </section>
 </div>

@@ -14,7 +14,7 @@
         ->contains(fn ($value) => filled($value));
 @endphp
 
-<tr>
+<tr class="admin-table-empty-row">
     <td colspan="{{ $colspan }}" class="text-center py-5">
         <div class="admin-table-empty">
             <span class="admin-table-empty__icon" aria-hidden="true">

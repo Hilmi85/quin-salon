@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="@yield('description', $site['about_text'] ?? 'Quin Salon menyediakan persewaan pakaian adat, karnaval, aksesoris, serta jasa rias.')">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#153b36">
+    <meta name="theme-color" content="#f8f7f0">
 
     <link rel="canonical" href="{{ url()->current() }}">
 
@@ -23,13 +23,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;600;700;800&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
         rel="stylesheet"
         media="print"
         onload="this.media='all'"
     >
     <noscript>
-        <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     </noscript>
 
     <link
@@ -92,6 +92,7 @@
             ? 'assets/customer/css/customer.home.min.css'
             : 'assets/customer/css/customer.bundle.min.css';
     @endphp
+    <link href="{{ asset('assets/css/quin-design-tokens.css') }}" rel="stylesheet">
     <link href="{{ asset($customerStylesheet) }}?v={{ filemtime(public_path($customerStylesheet)) }}" rel="stylesheet">
 
     @stack('styles')

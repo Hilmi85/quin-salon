@@ -91,14 +91,6 @@ class Sidebar {
       })
     }
 
-    // Perfect Scrollbar Init
-    if (typeof PerfectScrollbar == "function") {
-      const container = document.querySelector(".sidebar-wrapper")
-      const ps = new PerfectScrollbar(container, {
-        wheelPropagation: true,
-      })
-    }
-
     // Scroll into active sidebar
     setTimeout(() => {
       const activeSidebarItem = document.querySelector(".sidebar-item.active");

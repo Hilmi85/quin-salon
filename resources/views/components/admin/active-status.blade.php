@@ -7,24 +7,14 @@
 @php
     $isActive = (bool) $active;
     $label = $isActive ? 'Aktif' : 'Tidak Aktif';
-    $description = $isActive
-        ? $activeDescription
-        : $inactiveDescription;
+    $description = $isActive ? $activeDescription : $inactiveDescription;
 @endphp
 
-<div class="d-flex flex-column align-items-start gap-1">
-    <span
-        {{ $attributes->class([
-            'badge',
-            'bg-success' => $isActive,
-            'bg-secondary' => ! $isActive,
-        ]) }}
-    >
-        <i class="bi {{ $isActive ? 'bi-check-circle' : 'bi-x-circle' }} me-1"></i>
-        {{ $label }}
-    </span>
-
-    <small class="text-muted">
-        {{ $description }}
-    </small>
-</div>
+<span
+    {{ $attributes->class(['admin-state', 'is-active' => $isActive, 'is-inactive' => ! $isActive]) }}
+    title="{{ $description }}"
+>
+    <span class="admin-state__dot" aria-hidden="true"></span>
+    {{ $label }}
+    <span class="visually-hidden">— {{ $description }}</span>
+</span>

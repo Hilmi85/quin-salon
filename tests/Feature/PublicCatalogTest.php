@@ -49,9 +49,27 @@ test('navbar only lists active categories marked for navbar ordered by sort orde
 
     $response = $this->get(route('catalog.item', $this->item))->assertOk();
 
-    $response->assertSeeInOrder(['Beranda', 'Katalog', 'Pakaian Adat', 'Pakaian Karnaval', 'Aksesoris', 'Jasa Rias', 'Jasa Lainnya']);
+    $response->assertSeeInOrder(['Beranda', 'Katalog', 'Pakaian Adat', 'Pakaian Karnaval', 'Aksesoris', 'Jasa Rias', 'Kontak']);
+    $response->assertDontSee('Semua Katalog');
     $response->assertDontSee('Kategori Tersembunyi');
     $response->assertDontSee('Kategori Nonaktif');
+    $response->assertDontSee('Jasa Lainnya');
+});
+
+test('contact page shows address, map, whatsapp, and social channels', function () {
+    Setting::set('instagram_url', 'https://www.instagram.com/quinsalon');
+    Setting::set('tiktok_url', 'https://www.tiktok.com/@quinsalon');
+
+    $this->get(route('contact'))
+        ->assertOk()
+        ->assertSee('Kontak & Lokasi')
+        ->assertSee('Jombang, Jawa Timur')
+        ->assertSee('google.com/maps', false)
+        ->assertSee('wa.me/6281234567890', false)
+        ->assertSee('instagram.com/quinsalon', false)
+        ->assertSee('tiktok.com/@quinsalon', false)
+        ->assertSee('Buka rute')
+        ->assertSee('Jam operasional');
 });
 
 test('catalog lists active items and can filter by keyword, category, and type', function () {
@@ -113,7 +131,7 @@ test('inactive category and item detail pages return 404', function () {
     $this->get(route('catalog.item', $item))->assertNotFound();
 });
 
-test('item detail shows price, variants, related items, and a whatsapp rental button', function () {
+test('item detail shows price, related items, and a whatsapp rental button', function () {
     ItemVariant::create([
         'item_id' => $this->item->id,
         'sku_code' => 'KJP-TEST-XL',
@@ -128,8 +146,8 @@ test('item detail shows price, variants, related items, and a whatsapp rental bu
         ->assertOk()
         ->assertSee('Kebaya Jawa Putri')
         ->assertSee('Rp250.000 per 3 hari')
-        ->assertSee('XL')
-        ->assertSee('Emas')
+        ->assertDontSee('Ukuran yang tersedia')
+        ->assertDontSee('Ketersediaan varian dapat berubah')
         ->assertSee('Beskap Jawa Putra')
         ->assertSee('og:image', false)
         ->assertSee('property="og:type" content="product"', false);

@@ -28,76 +28,57 @@
     $selectedPerPage = \App\Support\AdminTable::perPage(request());
 @endphp
 
-<div class="admin-table-tools mb-3">
-    <div class="admin-table-tools__header">
-        <div class="admin-table-tools__summary">
-            <span class="admin-table-tools__icon" aria-hidden="true">
-                <i class="bi bi-table"></i>
-            </span>
-
-            <div>
-                <div class="fw-semibold text-body">
-                    {{ number_format($total, 0, ',', '.') }} data
+<div class="admin-table-tools">
+    <form action="{{ $action }}" method="GET" class="admin-table-tools__form">
+        <div class="admin-table-tools__bar">
+            @if($showSearch)
+                <div class="admin-table-tools__search">
+                    <i class="bi bi-search admin-table-tools__search-icon" aria-hidden="true"></i>
+                    <label for="{{ $attributes->get('search-id', 'table-search') }}" class="visually-hidden">
+                        Pencarian
+                    </label>
+                    <input
+                        type="search"
+                        id="{{ $attributes->get('search-id', 'table-search') }}"
+                        name="search"
+                        class="form-control"
+                        value="{{ request('search') }}"
+                        placeholder="{{ $searchPlaceholder }}"
+                    >
                 </div>
-                <div class="text-muted small">
-                    Menampilkan {{ $firstItem ?: 0 }}-{{ $lastItem ?: 0 }}
-                    dari {{ number_format($total, 0, ',', '.') }}
-                </div>
-            </div>
-
-            @if($hasActiveFilter)
-                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
-                    <i class="bi bi-funnel-fill me-1"></i>
-                    {{ $activeFilterCount }} filter aktif
-                </span>
             @endif
+
+            <button
+                type="button"
+                class="admin-table-tools__toggle"
+                data-bs-toggle="collapse"
+                data-bs-target="#{{ $filterId }}"
+                aria-expanded="{{ $hasActiveFilter ? 'true' : 'false' }}"
+                aria-controls="{{ $filterId }}"
+            >
+                <i class="bi bi-funnel" aria-hidden="true"></i>
+                <span>Filter</span>
+                @if($hasActiveFilter)
+                    <span class="admin-table-tools__toggle-count">{{ $activeFilterCount }}</span>
+                @endif
+            </button>
+
+            <div class="admin-table-tools__meta">
+                <span class="admin-table-tools__count">{{ number_format($total, 0, ',', '.') }} data</span>
+                <span class="admin-table-tools__range">
+                    Menampilkan {{ $firstItem ?: 0 }}&ndash;{{ $lastItem ?: 0 }} dari {{ number_format($total, 0, ',', '.') }}
+                </span>
+                @if($hasActiveFilter)
+                    <span class="admin-table-tools__badge">{{ $activeFilterCount }} filter aktif</span>
+                @endif
+            </div>
         </div>
 
-        <button
-            type="button"
-            class="btn btn-outline-primary btn-sm d-lg-none"
-            data-bs-toggle="collapse"
-            data-bs-target="#{{ $filterId }}"
-            aria-expanded="{{ $hasActiveFilter ? 'true' : 'false' }}"
-            aria-controls="{{ $filterId }}"
+        <div
+            id="{{ $filterId }}"
+            class="collapse admin-table-tools__more {{ $hasActiveFilter ? 'show' : '' }}"
         >
-            <i class="bi bi-funnel me-1"></i>
-            Filter
-            <i class="bi bi-chevron-down ms-1"></i>
-        </button>
-    </div>
-
-    <div
-        id="{{ $filterId }}"
-        class="collapse d-lg-block admin-table-tools__body {{ $hasActiveFilter ? 'show' : '' }}"
-    >
-        <form action="{{ $action }}" method="GET">
             <div class="admin-table-filter-fields">
-                @if($showSearch)
-                    <div class="admin-table-filter-field admin-table-filter-search">
-                        <label
-                            for="{{ $attributes->get('search-id', 'table-search') }}"
-                            class="form-label"
-                        >
-                            Pencarian
-                        </label>
-
-                        <div class="input-group">
-                            <span class="input-group-text" aria-hidden="true">
-                                <i class="bi bi-search"></i>
-                            </span>
-                            <input
-                                type="search"
-                                id="{{ $attributes->get('search-id', 'table-search') }}"
-                                name="search"
-                                class="form-control"
-                                value="{{ request('search') }}"
-                                placeholder="{{ $searchPlaceholder }}"
-                            >
-                        </div>
-                    </div>
-                @endif
-
                 {{ $slot }}
 
                 <div class="admin-table-filter-field admin-table-filter-per-page">
@@ -125,18 +106,16 @@
 
                 <div class="admin-table-filter-actions">
                     <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-funnel me-1"></i>
                         Terapkan
                     </button>
 
                     @if($hasActiveFilter || request()->has('per_page'))
                         <a href="{{ $action }}" class="btn btn-light border">
-                            <i class="bi bi-arrow-counterclockwise me-1"></i>
                             Reset
                         </a>
                     @endif
                 </div>
             </div>
-        </form>
-    </div>
+        </div>
+    </form>
 </div>

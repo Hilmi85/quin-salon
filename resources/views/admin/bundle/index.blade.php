@@ -2,124 +2,166 @@
 @section('title', 'Data Paket Bundling')
 
 @section('content')
-<div class="page-heading">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-        <div>
-            <h3>Data Paket Bundling</h3>
-            <p class="text-muted mb-0">Kelola paket berisi beberapa item yang ditampilkan di halaman publik dengan tombol Sewa via WhatsApp.</p>
-        </div>
-        <a href="{{ route('bundles.create') }}" class="btn btn-primary">
-            <i class="bi bi-plus-circle me-1"></i>Tambah Paket
-        </a>
-    </div>
-</div>
 
 <div class="page-content">
-    <section class="section">
-        @if(session('success'))
-            <div class="alert alert-success alert-dismissible fade show">
-                <i class="bi bi-check-circle me-1"></i>{{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        @endif
-        @if(session('error'))
-            <div class="alert alert-danger alert-dismissible fade show">
-                <i class="bi bi-exclamation-triangle me-1"></i>{{ session('error') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        @endif
+    <x-admin.page-header
+        eyebrow="Katalog · Paket"
+        title="Data Paket Bundling"
+        description="Kelola paket berisi beberapa item yang ditampilkan di halaman publik dengan tombol Sewa via WhatsApp."
+    >
+        <a href="{{ route('catalog') }}" class="btn btn-light border" target="_blank" rel="noopener">
+            <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+            Lihat katalog
+        </a>
+        <a href="{{ route('bundles.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            Tambah Paket
+        </a>
+    </x-admin.page-header>
 
-        <div class="card">
-            <div class="card-header">
-                <h4 class="card-title">Daftar Paket</h4>
-            </div>
-            <div class="card-body">
-                <x-admin.table-controls
-                    :action="route('bundles.index')"
-                    :paginator="$bundles"
-                    search-placeholder="Kode, nama, kategori, atau deskripsi"
-                    search-id="bundles-search"
-                    per-page-id="bundles-per-page"
-                    filter-id="bundles-filters"
-                >
-                    <div class="admin-table-filter-field">
-                        <label for="bundles-status" class="form-label">Status</label>
-                        <select id="bundles-status" name="is_active" class="form-select">
-                            <option value="">Semua status</option>
-                            <option value="1" @selected(request('is_active') === '1')>Aktif</option>
-                            <option value="0" @selected(request('is_active') === '0')>Tidak Aktif</option>
-                        </select>
-                    </div>
-                </x-admin.table-controls>
 
-                <div class="table-responsive">
-                    <table class="table table-striped table-hover align-middle mb-0">
-                        <thead>
-                            <tr>
-                                <th>No</th>
-                                <th>Gambar</th>
-                                <th>Paket</th>
-                                <th>Kategori</th>
-                                <th>Isi</th>
-                                <th>Harga</th>
-                                <th>Durasi</th>
-                                <th>Status</th>
-                                <th style="width: 150px;">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($bundles as $index => $bundle)
-                                <tr>
-                                    <td>{{ $bundles->firstItem() + $index }}</td>
-                                    <td>
-                                        <img src="{{ $bundle->image_url }}" alt="{{ $bundle->bundle_name }}" width="60" height="60" class="rounded object-fit-cover" loading="lazy">
-                                    </td>
-                                    <td>
-                                        <span class="fw-semibold d-block">{{ $bundle->bundle_name }}</span>
-                                        <code class="small">{{ $bundle->bundle_code }}</code>
-                                    </td>
-                                    <td>{{ $bundle->package_category ?: '-' }}</td>
-                                    <td>
-                                        <span class="badge bg-light text-dark border">{{ $bundle->bundle_items_count }} item</span>
-                                        @if($bundle->bundleItems->take(3)->isNotEmpty())
-                                            <small class="text-muted d-block mt-1">
-                                                {{ $bundle->bundleItems->take(3)->map(fn ($bi) => $bi->item?->name)->filter()->implode(', ') }}
-                                            </small>
-                                        @endif
-                                    </td>
-                                    <td>Rp{{ number_format($bundle->price, 0, ',', '.') }}</td>
-                                    <td>{{ $bundle->rental_duration_days ? $bundle->rental_duration_days . ' hari' : '-' }}</td>
-                                    <td>
-                                        <x-admin.active-status
-                                            :active="$bundle->is_active"
-                                            active-description="Tampil di halaman publik."
-                                            inactive-description="Disembunyikan dari publik."
-                                        />
-                                    </td>
-                                    <td>
-                                        <div class="d-flex flex-wrap gap-2">
-                                            <a href="{{ route('bundles.edit', $bundle) }}" class="btn btn-sm btn-warning">
-                                                <i class="bi bi-pencil-square"></i>
-                                            </a>
-                                            <form action="{{ route('bundles.destroy', $bundle) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus paket ini?')">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn btn-sm btn-danger">
-                                                    <i class="bi bi-trash"></i>
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @empty
-                                <x-admin.table-empty colspan="9" message="Belum ada paket bundling." />
-                            @endforelse
-                        </tbody>
-                    </table>
+    <section class="admin-panel" aria-labelledby="bundle-list-title">
+        <header class="admin-panel__head">
+            <div>
+                <h2 class="admin-panel__title" id="bundle-list-title">Daftar paket</h2>
+                <p class="admin-panel__sub">Gambar, isi, harga, dan durasi sewa tiap paket.</p>
+            </div>
+        </header>
+
+        <div class="admin-panel__body">
+            @if(session('success'))
+                <div class="alert alert-success alert-dismissible fade show" role="status">
+                    <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
+                    {{ session('success') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
                 </div>
+            @endif
 
-                <x-admin.table-pagination :paginator="$bundles" />
+            @if(session('error'))
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
+                    {{ session('error') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+                </div>
+            @endif
+
+            <x-admin.table-controls
+                :action="route('bundles.index')"
+                :paginator="$bundles"
+                search-placeholder="Kode, nama, kategori, atau deskripsi"
+                search-id="bundles-search"
+                per-page-id="bundles-per-page"
+                filter-id="bundles-filters"
+            >
+                <div class="admin-table-filter-field">
+                    <label for="bundles-status" class="form-label">Status</label>
+                    <select id="bundles-status" name="is_active" class="form-select">
+                        <option value="">Semua status</option>
+                        <option value="1" @selected(request('is_active') === '1')>Aktif</option>
+                        <option value="0" @selected(request('is_active') === '0')>Tidak Aktif</option>
+                    </select>
+                </div>
+            </x-admin.table-controls>
+
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th scope="col" style="width: 56px;">No</th>
+                            <th scope="col" style="width: 72px;">Gambar</th>
+                            <th scope="col">Paket</th>
+                            <th scope="col">Kategori</th>
+                            <th scope="col">Isi</th>
+                            <th scope="col">Harga</th>
+                            <th scope="col">Durasi</th>
+                            <th scope="col" style="width: 140px;">Status</th>
+                            <th scope="col" style="width: 120px;" class="text-end">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($bundles as $index => $bundle)
+                            <tr>
+                                <td class="admin-cell-no">{{ $bundles->firstItem() + $index }}</td>
+                                <td data-thumb>
+                                    <img
+                                        src="{{ $bundle->image_url }}"
+                                        alt="{{ $bundle->bundle_name }}"
+                                        width="52"
+                                        height="52"
+                                        class="admin-thumb"
+                                        loading="lazy"
+                                        decoding="async"
+                                        onerror="this.onerror=null;this.src='{{ asset('img_item_upload/default.jpg') }}';"
+                                    >
+                                </td>
+                                <td data-primary>
+                                    <span class="admin-cell-name">{{ $bundle->bundle_name }}</span>
+                                    <span class="admin-cell-sub"><span class="admin-code">{{ $bundle->bundle_code }}</span></span>
+                                </td>
+                                <td data-label="Kategori">
+                                    <span class="admin-cell-name">{{ $bundle->package_category ?: '-' }}</span>
+                                </td>
+                                <td data-label="Isi">
+                                    <span class="admin-state is-info">
+                                        <span class="admin-state__dot" aria-hidden="true"></span>
+                                        {{ $bundle->bundle_items_count }} item
+                                    </span>
+                                    @if($bundle->bundleItems->take(2)->isNotEmpty())
+                                        <span class="admin-cell-sub">{{ $bundle->bundleItems->take(2)->map(fn ($bi) => $bi->item?->name)->filter()->implode(', ') }}</span>
+                                    @endif
+                                </td>
+                                <td data-label="Harga">
+                                    <span class="admin-price">Rp{{ number_format($bundle->price, 0, ',', '.') }}</span>
+                                </td>
+                                <td data-label="Durasi">
+                                    <span class="admin-cell-name">{{ $bundle->rental_duration_days ? $bundle->rental_duration_days . ' hari' : '-' }}</span>
+                                </td>
+                                <td data-label="Status">
+                                    <x-admin.active-status
+                                        :active="$bundle->is_active"
+                                        active-description="Tampil di halaman publik."
+                                        inactive-description="Disembunyikan dari publik."
+                                    />
+                                </td>
+                                <td data-label="Aksi" data-actions>
+                                    <div class="admin-row-actions">
+                                        <a
+                                            href="{{ route('bundles.edit', $bundle) }}"
+                                            class="admin-icon-btn is-edit"
+                                            title="Edit {{ $bundle->bundle_name }}"
+                                            aria-label="Edit {{ $bundle->bundle_name }}"
+                                        >
+                                            <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                                        </a>
+
+                                        <form action="{{ route('bundles.destroy', $bundle) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus paket ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button
+                                                type="submit"
+                                                class="admin-icon-btn is-delete"
+                                                title="Hapus {{ $bundle->bundle_name }}"
+                                                aria-label="Hapus {{ $bundle->bundle_name }}"
+                                            >
+                                                <i class="bi bi-trash3" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <x-admin.table-empty colspan="9" message="Belum ada paket bundling." description="Buat paket berisi beberapa item untuk memudahkan pelanggan menyewa sekaligus.">
+                                <a href="{{ route('bundles.create') }}" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+                                    Tambah paket pertama
+                                </a>
+                            </x-admin.table-empty>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
+
+            <x-admin.table-pagination :paginator="$bundles" />
         </div>
     </section>
 </div>

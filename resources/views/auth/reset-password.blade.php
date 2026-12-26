@@ -3,22 +3,41 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f7f0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Atur Ulang Password - Quin Salon</title>
-    <link rel="stylesheet" href="{{ asset('assets/admin/compiled/css/app.css') }}">
-    <link rel="icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
-    <style>
-        body { min-height: 100vh; display: grid; place-items: center; background: #f6f4f0; color: #302a25; padding: 24px; }
-        .qs-reset-card { width: min(460px, 100%); background: #fffefd; border: 1px solid #e8e2da; border-radius: 18px; padding: 32px; box-shadow: 0 14px 40px rgba(48, 42, 37, .08); }
-        .qs-reset-card h1 { font-size: 1.5rem; margin-bottom: 8px; }
-    </style>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/quin-design-tokens.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/admin/extensions/bootstrap-icons/font/bootstrap-icons.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/auth/css/auth.css') }}?v={{ filemtime(public_path('assets/auth/css/auth.css')) }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
-<body>
-    <main class="qs-reset-card">
+<body class="auth-body auth-reset">
+    <main class="auth-sheet">
+        <span class="auth-sheet-mark" aria-hidden="true">Q</span>
+
+        <a class="reset-brand" href="{{ route('admin.login') }}" aria-label="Quin Salon">
+            <span class="reset-brand-mark" aria-hidden="true">Q</span>
+            <span>
+                <span class="reset-brand-name">Quin Salon</span>
+                <span class="reset-brand-caption">Panel administrasi</span>
+            </span>
+        </a>
+
+        <div class="auth-meta">
+            <span class="auth-meta-index">03</span>
+            <span>Keamanan akun</span>
+        </div>
+
         <h1>Atur Ulang Password</h1>
+        <p>Buat password baru yang mudah kamu ingat namun tetap kuat.</p>
 
         @if($errors->any())
-            <div class="alert alert-danger">
-                <ul class="mb-0 ps-3">
+            <div class="auth-alert" role="alert">
+                <ul class="auth-alert-list">
                     @foreach($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
@@ -30,23 +49,82 @@
             @csrf
             <input type="hidden" name="token" value="{{ $request->route('token') }}">
 
-            <div class="mb-3">
+            <div class="field">
                 <label for="email" class="form-label">Email</label>
-                <input type="email" id="email" name="email" class="form-control" value="{{ old('email', $request->email) }}" required autofocus>
+                <div class="input-wrap">
+                    <i class="bi bi-envelope input-icon" aria-hidden="true"></i>
+                    <input type="email" id="email" name="email" class="form-control-custom" value="{{ old('email', $request->email) }}" required autofocus autocomplete="email">
+                </div>
             </div>
 
-            <div class="mb-3">
+            <div class="field">
                 <label for="password" class="form-label">Password Baru</label>
-                <input type="password" id="password" name="password" class="form-control" required autocomplete="new-password">
+                <div class="input-wrap has-toggle">
+                    <i class="bi bi-shield-lock input-icon" aria-hidden="true"></i>
+                    <input type="password" id="password" name="password" class="form-control-custom @error('password') is-invalid @enderror" placeholder="Minimal 8 karakter" required autocomplete="new-password" @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
+                    <button
+                        class="password-toggle"
+                        type="button"
+                        aria-label="Tampilkan password"
+                        aria-controls="password"
+                        aria-pressed="false"
+                        onclick="togglePasswordField('password', this)">
+                        <i class="bi bi-eye" aria-hidden="true"></i>
+                    </button>
+                </div>
+                @error('password')
+                    <span id="password-error" class="invalid-feedback-custom">{{ $message }}</span>
+                @else
+                    <span class="field-hint">Gunakan minimal 8 karakter agar akun tetap aman.</span>
+                @enderror
             </div>
 
-            <div class="mb-3">
+            <div class="field">
                 <label for="password_confirmation" class="form-label">Konfirmasi Password</label>
-                <input type="password" id="password_confirmation" name="password_confirmation" class="form-control" required autocomplete="new-password">
+                <div class="input-wrap has-toggle">
+                    <i class="bi bi-shield-check input-icon" aria-hidden="true"></i>
+                    <input type="password" id="password_confirmation" name="password_confirmation" class="form-control-custom" placeholder="Ulangi password baru" required autocomplete="new-password">
+                    <button
+                        class="password-toggle"
+                        type="button"
+                        aria-label="Tampilkan konfirmasi password"
+                        aria-controls="password_confirmation"
+                        aria-pressed="false"
+                        onclick="togglePasswordField('password_confirmation', this)">
+                        <i class="bi bi-eye" aria-hidden="true"></i>
+                    </button>
+                </div>
             </div>
 
-            <button type="submit" class="btn btn-primary w-100">Simpan Password</button>
+            <button type="submit" class="btn-auth">
+                <span>Simpan Password</span>
+                <i class="bi bi-check2-circle" aria-hidden="true"></i>
+            </button>
         </form>
+
+        <div class="reset-back">
+            <a href="{{ route('admin.login') }}">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                Kembali ke halaman login
+            </a>
+        </div>
     </main>
+
+    <script>
+        function togglePasswordField(inputId, button) {
+            const input = document.getElementById(inputId);
+            const icon = button.querySelector('i');
+            const isVisible = input.type === 'password';
+
+            input.type = isVisible ? 'text' : 'password';
+            button.setAttribute('aria-pressed', String(isVisible));
+            button.setAttribute('aria-label', isVisible ? 'Sembunyikan password' : 'Tampilkan password');
+
+            if (icon) {
+                icon.classList.toggle('bi-eye', !isVisible);
+                icon.classList.toggle('bi-eye-slash', isVisible);
+            }
+        }
+    </script>
 </body>
 </html>

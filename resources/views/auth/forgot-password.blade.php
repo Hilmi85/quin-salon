@@ -3,28 +3,45 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f7f0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Lupa Password - Quin Salon</title>
-    <link rel="stylesheet" href="{{ asset('assets/admin/compiled/css/app.css') }}">
-    <link rel="icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
-    <style>
-        body { min-height: 100vh; display: grid; place-items: center; background: #f6f4f0; color: #302a25; padding: 24px; }
-        .qs-reset-card { width: min(460px, 100%); background: #fffefd; border: 1px solid #e8e2da; border-radius: 18px; padding: 32px; box-shadow: 0 14px 40px rgba(48, 42, 37, .08); }
-        .qs-reset-card h1 { font-size: 1.5rem; margin-bottom: 8px; }
-        .qs-reset-card p { color: #81786f; font-size: .925rem; }
-    </style>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/quin-design-tokens.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/admin/extensions/bootstrap-icons/font/bootstrap-icons.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/auth/css/auth.css') }}?v={{ filemtime(public_path('assets/auth/css/auth.css')) }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
-<body>
-    <main class="qs-reset-card">
+<body class="auth-body auth-reset">
+    <main class="auth-sheet">
+        <span class="auth-sheet-mark" aria-hidden="true">Q</span>
+
+        <a class="reset-brand" href="{{ route('admin.login') }}" aria-label="Quin Salon">
+            <span class="reset-brand-mark" aria-hidden="true">Q</span>
+            <span>
+                <span class="reset-brand-name">Quin Salon</span>
+                <span class="reset-brand-caption">Panel administrasi</span>
+            </span>
+        </a>
+
+        <div class="auth-meta">
+            <span class="auth-meta-index">02</span>
+            <span>Bantuan akses</span>
+        </div>
+
         <h1>Lupa Password</h1>
         <p>Masukkan email akun admin. Kami akan mengirimkan tautan untuk mengatur ulang password.</p>
 
         @if(session('status'))
-            <div class="alert alert-success">{{ session('status') }}</div>
+            <div class="auth-alert is-success" role="status">{{ session('status') }}</div>
         @endif
 
         @if($errors->any())
-            <div class="alert alert-danger">
-                <ul class="mb-0 ps-3">
+            <div class="auth-alert" role="alert">
+                <ul class="auth-alert-list">
                     @foreach($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
@@ -34,15 +51,24 @@
 
         <form method="POST" action="{{ route('password.email') }}">
             @csrf
-            <div class="mb-3">
+            <div class="field">
                 <label for="email" class="form-label">Email</label>
-                <input type="email" id="email" name="email" class="form-control" value="{{ old('email') }}" required autofocus>
+                <div class="input-wrap">
+                    <i class="bi bi-envelope input-icon" aria-hidden="true"></i>
+                    <input type="email" id="email" name="email" class="form-control-custom" value="{{ old('email') }}" placeholder="nama@quinsalon.id" required autofocus autocomplete="email">
+                </div>
             </div>
-            <button type="submit" class="btn btn-primary w-100">Kirim Tautan Reset</button>
+            <button type="submit" class="btn-auth">
+                <span>Kirim Tautan Reset</span>
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </button>
         </form>
 
-        <div class="text-center mt-3">
-            <a href="{{ route('admin.login') }}" class="small text-decoration-none">Kembali ke halaman login</a>
+        <div class="reset-back">
+            <a href="{{ route('admin.login') }}">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                Kembali ke halaman login
+            </a>
         </div>
     </main>
 </body>

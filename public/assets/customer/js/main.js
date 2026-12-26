@@ -1,6 +1,8 @@
 (function () {
     "use strict";
 
+    document.documentElement.classList.add("js");
+
     const qs = (selector, root = document) => root.querySelector(selector);
     const qsa = (selector, root = document) => Array.from(root.querySelectorAll(selector));
     const getBootstrapInstance = (Component, element) => {
@@ -13,6 +15,8 @@
         return Component.getInstance?.(element) || new Component(element);
     };
 
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
     const QuinUI = {
         setTheme(themeName) {
             if (!themeName) return;
@@ -20,7 +24,7 @@
             document.body.setAttribute("data-qs-theme", themeName);
             localStorage.setItem("quin_theme", themeName);
 
-            qsa("[data-qs-theme]").forEach((button) => {
+            qsa("[data-qs-theme]:not(body)").forEach((button) => {
                 button.classList.toggle("active", button.getAttribute("data-qs-theme") === themeName);
             });
         },
@@ -38,7 +42,7 @@
         scrollTop() {
             window.scrollTo({
                 top: 0,
-                behavior: "smooth"
+                behavior: prefersReducedMotion ? "auto" : "smooth"
             });
         }
     };
@@ -50,11 +54,6 @@
         const backToTop = qs(".back-to-top");
         const year = qs("#currentYear");
         const sessionToast = qs("#sessionToast");
-
-        const savedTheme = localStorage.getItem("quin_theme");
-        if (savedTheme) {
-            document.body.setAttribute("data-qs-theme", savedTheme);
-        }
 
         if (year) {
             year.textContent = new Date().getFullYear();
@@ -87,7 +86,7 @@
             });
         }
 
-        qsa("[data-qs-theme]").forEach((button) => {
+        qsa("[data-qs-theme]:not(body)").forEach((button) => {
             button.addEventListener("click", function () {
                 QuinUI.setTheme(this.getAttribute("data-qs-theme"));
             });
@@ -134,13 +133,13 @@
 
                 event.preventDefault();
                 target.scrollIntoView({
-                    behavior: "smooth",
+                    behavior: prefersReducedMotion ? "auto" : "smooth",
                     block: "start"
                 });
             });
         });
 
-        qsa(".navbar-collapse .nav-link, .navbar-collapse .dropdown-item").forEach((link) => {
+        qsa(".navbar-collapse .nav-link:not(.dropdown-toggle), .navbar-collapse .dropdown-item").forEach((link) => {
             link.addEventListener("click", function () {
                 const navbarCollapse = qs("#navbarCollapse");
 
@@ -148,6 +147,76 @@
                     getBootstrapInstance(bootstrap.Collapse, navbarCollapse)?.hide();
                 }
             });
+        });
+
+        const hoverDropdown = qs(".brand-navbar .qs-nav-dropdown");
+        if (hoverDropdown && window.bootstrap?.Dropdown) {
+            const hoverToggle = qs('[data-bs-toggle="dropdown"]', hoverDropdown);
+            const canHover = () =>
+                window.matchMedia("(hover: hover) and (pointer: fine)").matches && window.innerWidth >= 1200;
+
+            if (hoverToggle) {
+                const dropdown = getBootstrapInstance(bootstrap.Dropdown, hoverToggle);
+
+                if (dropdown) {
+                    let closeTimer = null;
+
+                    const openDropdown = function () {
+                        if (!canHover()) return;
+
+                        window.clearTimeout(closeTimer);
+                        dropdown.show();
+                    };
+
+                    const closeDropdown = function () {
+                        if (!canHover()) return;
+
+                        window.clearTimeout(closeTimer);
+                        closeTimer = window.setTimeout(function () {
+                            dropdown.hide();
+                        }, 160);
+                    };
+
+                    hoverDropdown.addEventListener("mouseenter", openDropdown);
+                    hoverDropdown.addEventListener("mouseleave", closeDropdown);
+                    hoverDropdown.addEventListener("focusin", openDropdown);
+                    hoverDropdown.addEventListener("focusout", function (event) {
+                        if (!hoverDropdown.contains(event.relatedTarget)) {
+                            closeDropdown();
+                        }
+                    });
+
+                    document.addEventListener("keydown", function (event) {
+                        if (event.key === "Escape") {
+                            dropdown.hide();
+                        }
+                    });
+                }
+            }
+        }
+
+        const navbarCollapse = qs("#navbarCollapse");
+        if (navbar && navbarCollapse && window.bootstrap?.Collapse) {
+            navbarCollapse.addEventListener("show.bs.collapse", function () {
+                navbar.classList.add("is-open");
+            });
+            navbarCollapse.addEventListener("hidden.bs.collapse", function () {
+                navbar.classList.remove("is-open");
+            });
+        }
+
+        qsa(".pagination .page-item").forEach((item) => {
+            const link = qs(".page-link", item);
+
+            if (!link) return;
+
+            if (item.classList.contains("active")) {
+                link.setAttribute("aria-current", "page");
+            }
+
+            if (item.classList.contains("disabled")) {
+                link.setAttribute("aria-disabled", "true");
+            }
         });
 
         qsa("form").forEach((form) => {
@@ -173,6 +242,11 @@
             const target = parseInt(counter.getAttribute("data-count-to"), 10) || 0;
             const duration = parseInt(counter.getAttribute("data-duration"), 10) || 900;
             const startTime = performance.now();
+
+            if (prefersReducedMotion) {
+                counter.textContent = target.toLocaleString("id-ID");
+                return;
+            }
 
             function updateCounter(currentTime) {
                 const progress = Math.min((currentTime - startTime) / duration, 1);

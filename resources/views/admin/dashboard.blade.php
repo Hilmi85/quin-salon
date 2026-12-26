@@ -2,157 +2,137 @@
 @section('title', 'Dashboard')
 
 @section('content')
-<div class="page-heading">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <div>
-            <h3>Dashboard</h3>
-            <p class="text-muted mb-0">
-                Ringkasan katalog dan informasi persewaan Quin Salon.
-            </p>
-        </div>
-        <div class="d-flex gap-2">
-            <a href="{{ route('home') }}" class="btn btn-outline-primary" target="_blank" rel="noopener">
-                <i class="bi bi-box-arrow-up-right me-1"></i>Lihat Situs
-            </a>
-            <a href="{{ route('items.create') }}" class="btn btn-primary">
-                <i class="bi bi-plus-circle me-1"></i>Tambah Item
-            </a>
-        </div>
-    </div>
-</div>
-
 <div class="page-content">
+    <x-admin.page-header
+        eyebrow="Ikhtisar katalog"
+        title="Dashboard"
+        description="Ringkasan katalog dan informasi persewaan Quin Salon."
+    >
+        <a href="{{ route('home') }}" class="btn btn-light border" target="_blank" rel="noopener">
+            <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+            Lihat situs
+        </a>
+        <a href="{{ route('items.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            Tambah Item
+        </a>
+    </x-admin.page-header>
+
     @if(! filled($whatsappNumber))
-        <div class="alert alert-warning">
+        <div class="alert alert-warning mb-4">
             <i class="bi bi-exclamation-triangle me-1"></i>
             Nomor WhatsApp admin belum diatur. Tombol Sewa tidak akan tampil di halaman publik.
             <a href="{{ route('settings.edit') }}" class="alert-link ms-1">Atur sekarang</a>.
         </div>
     @endif
 
-    <section class="section">
-        <div class="row g-3">
-            @foreach([
-                ['label' => 'Kategori Aktif', 'value' => $stats['categories_active'], 'sub' => 'dari ' . $stats['categories_total'] . ' kategori', 'icon' => 'bi-tags-fill', 'color' => 'primary'],
-                ['label' => 'Item Aktif', 'value' => $stats['items_active'], 'sub' => 'dari ' . $stats['items_total'] . ' item', 'icon' => 'bi-bag-fill', 'color' => 'success'],
-                ['label' => 'Paket Aktif', 'value' => $stats['bundles_active'], 'sub' => 'dari ' . $stats['bundles_total'] . ' paket', 'icon' => 'bi-box2-heart-fill', 'color' => 'info'],
-                ['label' => 'Varian & Stok', 'value' => $stats['variants_total'], 'sub' => number_format($stats['variants_stock'], 0, ',', '.') . ' total stok', 'icon' => 'bi-grid-3x3-gap-fill', 'color' => 'warning'],
-            ] as $card)
-                <div class="col-sm-6 col-xl-3">
-                    <div class="card border-0 shadow-sm h-100">
-                        <div class="card-body d-flex align-items-start justify-content-between gap-3">
-                            <div>
-                                <span class="text-muted small d-block mb-1">{{ $card['label'] }}</span>
-                                <h3 class="fw-bold mb-1">{{ number_format($card['value'], 0, ',', '.') }}</h3>
-                                <small class="text-muted">{{ $card['sub'] }}</small>
-                            </div>
-                            <span class="btn btn-icon-soft rounded-circle bg-{{ $card['color'] }}-subtle text-{{ $card['color'] }}">
-                                <i class="bi {{ $card['icon'] }}"></i>
+    <section class="dash-stats" aria-label="Statistik katalog">
+        @foreach([
+            ['label' => 'Kategori aktif', 'value' => $stats['categories_active'], 'sub' => 'dari ' . $stats['categories_total'] . ' kategori'],
+            ['label' => 'Item aktif', 'value' => $stats['items_active'], 'sub' => 'dari ' . $stats['items_total'] . ' item'],
+            ['label' => 'Paket aktif', 'value' => $stats['bundles_active'], 'sub' => 'dari ' . $stats['bundles_total'] . ' paket'],
+            ['label' => 'Varian & stok', 'value' => $stats['variants_total'], 'sub' => number_format($stats['variants_stock'], 0, ',', '.') . ' total stok'],
+        ] as $stat)
+            <div class="dash-stat">
+                <span class="dash-stat-label">{{ $stat['label'] }}</span>
+                <strong class="dash-stat-value">{{ number_format($stat['value'], 0, ',', '.') }}</strong>
+                <span class="dash-stat-sub">{{ $stat['sub'] }}</span>
+            </div>
+        @endforeach
+    </section>
+
+    <div class="dash-grid">
+        <section class="dash-block">
+            <header class="dash-block-head">
+                <div>
+                    <h4>Item terbaru</h4>
+                    <p>Baru ditambahkan atau diperbarui.</p>
+                </div>
+                <a href="{{ route('items.index') }}" class="dash-more">
+                    Semua item <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
+            </header>
+
+            <ul class="dash-list">
+                @forelse($recentItems as $item)
+                    <li>
+                        <a href="{{ route('items.edit', $item) }}" class="dash-row">
+                            <img src="{{ $item->image_url }}" alt="{{ $item->name }}" width="48" height="48" class="dash-row-thumb" loading="lazy">
+                            <span class="dash-row-main">
+                                <strong>{{ $item->name }}</strong>
+                                <small>{{ $item->category->cat_name ?? '-' }} &middot; {{ \App\Support\ItemOptions::label($item->item_type) }}</small>
                             </span>
-                        </div>
-                    </div>
-                </div>
-            @endforeach
-        </div>
-    </section>
+                            <span class="dash-row-price">
+                                Rp{{ number_format($item->price, 0, ',', '.') }}
+                                @if($item->price_unit)<small>{{ $item->price_unit }}</small>@endif
+                            </span>
+                            <span class="dash-status {{ $item->is_active ? 'is-on' : 'is-off' }}">{{ $item->is_active ? 'Aktif' : 'Nonaktif' }}</span>
+                            <i class="bi bi-chevron-right dash-row-arrow" aria-hidden="true"></i>
+                        </a>
+                    </li>
+                @empty
+                    <li class="dash-empty">Belum ada item.</li>
+                @endforelse
+            </ul>
+        </section>
 
-    <section class="section">
-        <div class="row g-4">
-            <div class="col-xl-8">
-                <div class="card">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <h4 class="card-title mb-0">Item Terbaru</h4>
-                        <a href="{{ route('items.index') }}" class="btn btn-sm btn-outline-primary">Semua item</a>
+        <div class="dash-side">
+            <section class="dash-block">
+                <header class="dash-block-head">
+                    <div>
+                        <h4>Sebaran kategori</h4>
                     </div>
-                    <div class="card-body">
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0">
-                                <thead>
-                                    <tr>
-                                        <th>Item</th>
-                                        <th>Kategori</th>
-                                        <th>Harga</th>
-                                        <th>Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @forelse($recentItems as $item)
-                                        <tr>
-                                            <td>
-                                                <div class="d-flex align-items-center gap-2">
-                                                    <img src="{{ $item->image_url }}" alt="{{ $item->name }}" width="44" height="44" class="rounded object-fit-cover" loading="lazy">
-                                                    <div>
-                                                        <a href="{{ route('items.edit', $item) }}" class="fw-semibold text-decoration-none">{{ $item->name }}</a>
-                                                        <small class="text-muted d-block">{{ \App\Support\ItemOptions::label($item->item_type) }}</small>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td>{{ $item->category->cat_name ?? '-' }}</td>
-                                            <td>
-                                                Rp{{ number_format($item->price, 0, ',', '.') }}
-                                                @if($item->price_unit)<small class="text-muted d-block">{{ $item->price_unit }}</small>@endif
-                                            </td>
-                                            <td>
-                                                <span class="badge bg-{{ $item->is_active ? 'success' : 'secondary' }}">
-                                                    {{ $item->is_active ? 'Aktif' : 'Nonaktif' }}
-                                                </span>
-                                            </td>
-                                        </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="4" class="text-center text-muted py-4">Belum ada item.</td>
-                                        </tr>
-                                    @endforelse
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                    <a href="{{ route('categories.index') }}" class="dash-more">
+                        Kelola <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </header>
 
-            <div class="col-xl-4">
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <h4 class="card-title mb-0">Sebaran Kategori</h4>
-                    </div>
-                    <div class="card-body">
-                        @forelse($categoryBreakdown as $category)
-                            <div class="d-flex justify-content-between align-items-center py-2 {{ $loop->last ? '' : 'border-bottom' }}">
-                                <div>
-                                    <span class="fw-semibold">{{ $category->cat_name }}</span>
-                                    <small class="text-muted d-block">{{ $category->slug }}</small>
-                                </div>
-                                <span class="badge bg-light text-dark border">{{ $category->items_count }} item</span>
-                            </div>
-                        @empty
-                            <p class="text-muted mb-0">Belum ada kategori.</p>
-                        @endforelse
-                    </div>
-                </div>
+                @php $maxCategoryCount = max(1, (int) ($categoryBreakdown->max('items_count') ?? 0)); @endphp
+                <ul class="dash-bars">
+                    @forelse($categoryBreakdown as $category)
+                        <li class="dash-bar-row">
+                            <span class="dash-bar-top">
+                                <span>{{ $category->cat_name }}</span>
+                                <strong>{{ $category->items_count }} item</strong>
+                            </span>
+                            <span class="dash-bar" aria-hidden="true">
+                                <span style="width: {{ max(6, (int) round(($category->items_count / $maxCategoryCount) * 100)) }}%"></span>
+                            </span>
+                        </li>
+                    @empty
+                        <li class="dash-empty">Belum ada kategori.</li>
+                    @endforelse
+                </ul>
+            </section>
 
-                <div class="card">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <h4 class="card-title mb-0">Paket Terbaru</h4>
-                        <a href="{{ route('bundles.index') }}" class="btn btn-sm btn-outline-primary">Semua paket</a>
+            <section class="dash-block">
+                <header class="dash-block-head">
+                    <div>
+                        <h4>Paket terbaru</h4>
                     </div>
-                    <div class="card-body">
-                        @forelse($recentBundles as $bundle)
-                            <div class="d-flex justify-content-between align-items-center py-2 {{ $loop->last ? '' : 'border-bottom' }}">
-                                <div>
-                                    <a href="{{ route('bundles.edit', $bundle) }}" class="fw-semibold text-decoration-none">{{ $bundle->bundle_name }}</a>
-                                    <small class="text-muted d-block">{{ $bundle->bundle_items_count }} komponen</small>
-                                </div>
-                                <span class="badge bg-{{ $bundle->is_active ? 'success' : 'secondary' }}">
-                                    {{ $bundle->is_active ? 'Aktif' : 'Nonaktif' }}
+                    <a href="{{ route('bundles.index') }}" class="dash-more">
+                        Semua paket <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </header>
+
+                <ul class="dash-list">
+                    @forelse($recentBundles as $bundle)
+                        <li>
+                            <a href="{{ route('bundles.edit', $bundle) }}" class="dash-row dash-row-compact">
+                                <span class="dash-row-main">
+                                    <strong>{{ $bundle->bundle_name }}</strong>
+                                    <small>{{ $bundle->bundle_items_count }} komponen</small>
                                 </span>
-                            </div>
-                        @empty
-                            <p class="text-muted mb-0">Belum ada paket.</p>
-                        @endforelse
-                    </div>
-                </div>
-            </div>
+                                <span class="dash-status {{ $bundle->is_active ? 'is-on' : 'is-off' }}">{{ $bundle->is_active ? 'Aktif' : 'Nonaktif' }}</span>
+                                <i class="bi bi-chevron-right dash-row-arrow" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                    @empty
+                        <li class="dash-empty">Belum ada paket.</li>
+                    @endforelse
+                </ul>
+            </section>
         </div>
-    </section>
+    </div>
 </div>
 @endsection

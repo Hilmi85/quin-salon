@@ -11,6 +11,27 @@ use Illuminate\View\View;
 
 class IndexController extends Controller
 {
+    /**
+     * Halaman katalog per kelompok: pakaian (adat + karnaval), aksesoris, dan rias.
+     */
+    public const CATALOG_GROUPS = [
+        'pakaian' => [
+            'label' => 'Pakaian Adat & Karnaval',
+            'description' => 'Koleksi pakaian adat dan kostum karnaval untuk pernikahan, lamaran, wisuda, acara budaya, panggung, parade, dan lomba.',
+            'slugs' => ['baju-adat', 'baju-karnaval'],
+        ],
+        'aksesoris' => [
+            'label' => 'Aksesoris',
+            'description' => 'Siger, selendang, bros, dan pelengkap penampilan lainnya.',
+            'slugs' => ['aksesoris'],
+        ],
+        'rias' => [
+            'label' => 'Jasa Rias',
+            'description' => 'Layanan rias pengantin, wisuda, dan acara spesial.',
+            'slugs' => ['jasa-rias'],
+        ],
+    ];
+
     public function index(): View
     {
         $categories = Category::active()
@@ -54,6 +75,13 @@ class IndexController extends Controller
         return $this->listing($request, $category);
     }
 
+    public function catalogGroup(Request $request, string $group): View
+    {
+        abort_unless(array_key_exists($group, self::CATALOG_GROUPS), 404);
+
+        return $this->listing($request, null, $group);
+    }
+
     public function showItem(Item $item): View
     {
         abort_if(! $item->is_active, 404);
@@ -93,12 +121,27 @@ class IndexController extends Controller
         return view('customer.bundle-detail', compact('bundle', 'relatedItems'));
     }
 
-    private function listing(Request $request, ?Category $activeCategory = null): View
+    public function contact(): View
+    {
+        return view('customer.contact');
+    }
+
+    private function listing(Request $request, ?Category $activeCategory = null, ?string $catalogGroup = null): View
     {
         $categories = Category::active()
             ->withCount(['items' => fn ($query) => $query->where('is_active', true)])
             ->ordered()
             ->get();
+
+        $catalogGroups = collect(self::CATALOG_GROUPS)->map(function (array $group, string $key) use ($categories): array {
+            return [
+                'key' => $key,
+                'label' => $group['label'],
+                'description' => $group['description'],
+                'route' => 'catalog.' . $key,
+                'count' => (int) $categories->whereIn('slug', $group['slugs'])->sum('items_count'),
+            ];
+        })->values();
 
         $typeOptions = ItemOptions::types();
         $type = ItemOptions::canonicalType($request->query('type'), true);
@@ -108,6 +151,12 @@ class IndexController extends Controller
             ->with('category')
             ->where('is_active', true)
             ->when($activeCategory, fn ($builder) => $builder->where('category_id', $activeCategory->id))
+            ->when($catalogGroup, fn ($builder) => $builder->whereHas(
+                'category',
+                fn ($categoryQuery) => $categoryQuery
+                    ->whereIn('slug', self::CATALOG_GROUPS[$catalogGroup]['slugs'])
+                    ->where('is_active', true)
+            ))
             ->when($type, fn ($builder) => $builder->where('item_type', $type))
             ->when($keyword !== '', function ($builder) use ($keyword): void {
                 $builder->where(function ($sub) use ($keyword): void {
@@ -129,6 +178,8 @@ class IndexController extends Controller
         return view('customer.catalog', [
             'items' => $items,
             'categories' => $categories,
+            'catalogGroups' => $catalogGroups,
+            'catalogGroup' => $catalogGroup,
             'activeCategory' => $activeCategory,
             'typeOptions' => $typeOptions,
             'totalItems' => $items->total(),

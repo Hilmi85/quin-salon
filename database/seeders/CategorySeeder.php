@@ -42,7 +42,7 @@ class CategorySeeder extends Seeder
                 'cat_name' => 'Jasa Lainnya',
                 'slug' => 'jasa-lainnya',
                 'description' => 'Dekorasi, dokumentasi, dan layanan pendukung acara.',
-                'show_in_navbar' => true,
+                'show_in_navbar' => false,
                 'sort_order' => 5,
             ],
         ];
