@@ -34,6 +34,16 @@ class Bundle extends Model
         return ItemImage::url($this->image_path);
     }
 
+    public function getImageSrcsetAttribute(): ?string
+    {
+        return ItemImage::srcset($this->image_path);
+    }
+
+    public function getImageDimensionsAttribute(): array
+    {
+        return ItemImage::dimensions($this->image_path);
+    }
+
     public function bundleItems()
     {
         return $this->hasMany(BundleItem::class);

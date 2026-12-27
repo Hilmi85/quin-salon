@@ -193,4 +193,26 @@ await writeFile(
     `${bootstrapBundle.outputFiles[0].text}\n${optimizedJavascript.code}`,
 );
 
+// Gabungkan stylesheet head (design tokens + ikon + stylesheet halaman) menjadi
+// satu berkas agar hanya ada satu request CSS yang memblokir render.
+const tokensCssPath = resolve(root, 'public/assets/css/quin-design-tokens.css');
+const iconsCssPath = resolve(cssDirectory, 'customer-icons.css');
+for (const [outputName, pageCssName] of [
+    ['customer.home.head.min.css', 'customer.home.min.css'],
+    ['customer.bundle.head.min.css', 'customer.bundle.min.css'],
+]) {
+    const combined = await Promise.all([
+        readFile(tokensCssPath, 'utf8'),
+        readFile(iconsCssPath, 'utf8'),
+        readFile(resolve(cssDirectory, pageCssName), 'utf8'),
+    ]);
+    const minified = await transform(combined.join('\n'), {
+        loader: 'css',
+        minify: true,
+        legalComments: 'eof',
+    });
+
+    await writeFile(resolve(cssDirectory, outputName), minified.code);
+}
+
 console.log(`Customer CSS/JavaScript optimized; removed ${globalCssRemoved} global and ${homeCssRemoved} home-only CSS selector groups.`);

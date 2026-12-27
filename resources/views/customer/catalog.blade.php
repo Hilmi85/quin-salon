@@ -42,7 +42,7 @@
         </nav>
 
         <div class="qs-catalog-hero-grid">
-            <div class="qs-catalog-hero-copy qs-reveal">
+            <div class="qs-catalog-hero-copy qs-reveal is-visible">
                 <div class="qs-catalog-kicker">
                     <span class="qs-catalog-kicker-line" aria-hidden="true"></span>
                     <span class="qs-catalog-eyebrow">Koleksi {{ $siteName }}</span>
@@ -91,6 +91,7 @@
 
         <div id="katalog-item" class="qs-result-head">
             <div>
+                <h2 class="visually-hidden">{{ $catalogGroup || $activeCategory ? $pageTitle : 'Semua item' }}</h2>
                 {{-- <span class="section-eyebrow mb-2">{{ $catalogGroup || $activeCategory ? 'Kategori' : 'Katalog' }}</span>
                 <h2 class="section-title mb-1">{{ $catalogGroup || $activeCategory ? $pageTitle : 'Semua item' }}</h2> --}}
                 <p class="qs-result-count mb-0">
@@ -136,8 +137,11 @@
                                     <img
                                         src="{{ $item->image_url }}"
                                         @if($item->image_srcset) srcset="{{ $item->image_srcset }}" sizes="(max-width: 575.98px) 46vw, (max-width: 991.98px) 46vw, 31vw" @endif
+                                        width="{{ $item->image_dimensions['width'] }}"
+                                        height="{{ $item->image_dimensions['height'] }}"
                                         alt="{{ $item->name }}"
-                                        loading="lazy"
+                                        loading="{{ $loop->index < 3 ? 'eager' : 'lazy' }}"
+                                        @if($loop->first) fetchpriority="high" @endif
                                         decoding="async"
                                         onerror="this.onerror=null;this.src='{{ asset('img_item_upload/default.jpg') }}';"
                                     >

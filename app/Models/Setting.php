@@ -13,6 +13,10 @@ class Setting extends Model
 
     public const CACHE_KEY = 'quin_salon.site_settings';
 
+    private static ?bool $hasSettingsTable = null;
+
+    private static ?array $memoizedValues = null;
+
     protected $fillable = [
         'key',
         'value',
@@ -31,6 +35,7 @@ class Setting extends Model
         );
 
         Cache::forget(self::CACHE_KEY);
+        self::$memoizedValues = null;
     }
 
     /**
@@ -38,12 +43,18 @@ class Setting extends Model
      */
     public static function allValues(): array
     {
+        if (self::$memoizedValues !== null) {
+            return self::$memoizedValues;
+        }
+
         try {
-            if (! Schema::hasTable('settings')) {
+            self::$hasSettingsTable ??= Schema::hasTable('settings');
+
+            if (self::$hasSettingsTable === false) {
                 return [];
             }
 
-            return Cache::rememberForever(self::CACHE_KEY, function (): array {
+            return self::$memoizedValues = Cache::rememberForever(self::CACHE_KEY, function (): array {
                 return static::query()->pluck('value', 'key')->all();
             });
         } catch (\Throwable) {
@@ -54,11 +65,19 @@ class Setting extends Model
     public static function flushCache(): void
     {
         Cache::forget(self::CACHE_KEY);
+        self::$memoizedValues = null;
     }
 
     protected static function booted(): void
     {
-        static::saved(fn () => Cache::forget(self::CACHE_KEY));
-        static::deleted(fn () => Cache::forget(self::CACHE_KEY));
+        static::saved(function (): void {
+            Cache::forget(self::CACHE_KEY);
+            self::$memoizedValues = null;
+        });
+
+        static::deleted(function (): void {
+            Cache::forget(self::CACHE_KEY);
+            self::$memoizedValues = null;
+        });
     }
 }

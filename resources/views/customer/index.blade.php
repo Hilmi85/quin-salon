@@ -36,7 +36,7 @@
         [
             'icon' => 'fa-sliders',
             'title' => 'Detail item jelas',
-            'text' => 'Harga sewa, satuan durasi, dan pilihan varian ditampilkan langsung pada halaman item.',
+            'text' => 'Harga sewa dan satuan durasi ditampilkan langsung pada halaman item.',
         ],
         $featuredBundles->isNotEmpty()
             ? [
@@ -58,17 +58,14 @@
 @endphp
 
 @push('preloads')
-    <link rel="preload" as="image" href="{{ $heroImage }}" @if($heroImageSrcset) imagesrcset="{{ $heroImageSrcset }}" imagesizes="(max-width: 991px) 92vw, 42vw" @endif fetchpriority="high">
-    @foreach($heroBannerSlides->slice(1, 3) as $heroBannerPreload)
-        <link rel="preload" as="image" href="{{ $heroBannerPreload->image_url }}" @if($heroBannerPreload->image_srcset) imagesrcset="{{ $heroBannerPreload->image_srcset }}" imagesizes="100vw" @endif media="(max-width: 767.98px)" fetchpriority="low">
-    @endforeach
+    <link rel="preload" as="image" href="{{ $heroImage }}" @if($heroImageSrcset) imagesrcset="{{ $heroImageSrcset }}" imagesizes="(max-width: 991px) 92vw, 42vw" @endif media="(min-width: 992px)" fetchpriority="high">
 @endpush
 
 <section class="container-fluid customer-hero-home qs-home-hero position-relative overflow-hidden">
     <div class="container position-relative">
         <div class="qs-hero-grid">
             <div class="qs-hero-content">
-                <div class="qs-hero-kicker qs-reveal">
+                <div class="qs-hero-kicker qs-reveal is-visible">
                     <span class="qs-hero-kicker-line" aria-hidden="true"></span>
                     <span class="badge badge-glass">
                         <span class="qs-live-dot me-2" aria-hidden="true"></span>
@@ -116,17 +113,22 @@
                 </div>
             </div>
 
-            <div class="qs-hero-visual qs-reveal">
+            <div class="qs-hero-visual qs-reveal is-visible">
                 <div class="qs-hero-banner" aria-hidden="true">
                     <div class="qs-hero-banner-track">
                         @foreach($heroBannerSlides as $heroBannerSlide)
                             <div class="qs-hero-banner-slide">
                                 <img
                                     src="{{ $heroBannerSlide->image_url }}"
-                                    @if($heroBannerSlide->image_srcset) srcset="{{ $heroBannerSlide->image_srcset }}" sizes="(max-width: 767.98px) 100vw, 1px" @endif
+                                    @if($heroBannerSlide->image_srcset) srcset="{{ $heroBannerSlide->image_srcset }}" sizes="(max-width: 767.98px) 47vw, 1px" @endif
+                                    @if(! empty($heroBannerSlide->image_dimensions['width']))
+                                        width="{{ $heroBannerSlide->image_dimensions['width'] }}"
+                                        height="{{ $heroBannerSlide->image_dimensions['height'] }}"
+                                    @endif
                                     alt=""
-                                    loading="{{ $loop->last ? 'eager' : 'lazy' }}"
-                                    decoding="async"
+                                    loading="{{ $loop->first ? 'eager' : 'lazy' }}"
+                                    @if($loop->first) fetchpriority="high" @endif
+                                    decoding="{{ $loop->first ? 'sync' : 'async' }}"
                                     onerror="this.onerror=null;this.src='{{ asset('img_item_upload/default.jpg') }}';"
                                 >
                             </div>
@@ -144,8 +146,7 @@
                             width="{{ $heroImageDimensions['width'] }}"
                             height="{{ $heroImageDimensions['height'] }}"
                             alt="{{ $heroItem->name ?? 'Koleksi Quin Salon' }}"
-                            loading="eager"
-                            fetchpriority="high"
+                            loading="lazy"
                             onerror="this.onerror=null;this.src='{{ asset('img_item_upload/default.jpg') }}';"
                         >
                     </div>
@@ -168,6 +169,8 @@
                             <img
                                 src="{{ $secondaryHeroItem->image_url }}"
                                 @if($secondaryHeroItem->image_srcset) srcset="{{ $secondaryHeroItem->image_srcset }}" sizes="18vw" @endif
+                                width="{{ $secondaryHeroItem->image_dimensions['width'] }}"
+                                height="{{ $secondaryHeroItem->image_dimensions['height'] }}"
                                 alt="{{ $secondaryHeroItem->name }}"
                                 loading="lazy"
                                 decoding="async"
@@ -281,7 +284,7 @@
                 </a>
             @empty
                 <div class="qs-empty">
-                    <h4 class="h5 fw-bold mb-1">Kategori belum tersedia</h4>
+                    <h2 class="h5 fw-bold mb-1">Kategori belum tersedia</h2>
                     <p class="text-soft mb-0">Silakan hubungi admin untuk informasi koleksi terbaru.</p>
                 </div>
             @endforelse
@@ -295,7 +298,7 @@
             <div>
                 <span class="section-eyebrow mb-2">Koleksi terbaru</span>
                 <h2 class="section-title mb-2">Item pilihan</h2>
-                <p class="text-soft mb-0 max-w-760">Ketuk kartu untuk melihat harga, varian ukuran, dan tombol sewa via WhatsApp.</p>
+                <p class="text-soft mb-0 max-w-760">Ketuk kartu untuk melihat harga, detail item, dan tombol sewa via WhatsApp.</p>
             </div>
 
             <div class="qs-section-aside">
@@ -320,6 +323,8 @@
                                 <img
                                     src="{{ $item->image_url }}"
                                     @if($item->image_srcset) srcset="{{ $item->image_srcset }}" sizes="(max-width: 575.98px) 92vw, (max-width: 991.98px) 46vw, 31vw" @endif
+                                    width="{{ $item->image_dimensions['width'] }}"
+                                    height="{{ $item->image_dimensions['height'] }}"
                                     alt="{{ $item->name }}"
                                     loading="lazy"
                                     decoding="async"
@@ -366,7 +371,7 @@
                 <div class="col-12">
                     <div class="qs-empty">
                         <div class="empty-icon"><i class="fa fa-shirt" aria-hidden="true"></i></div>
-                        <h4 class="h5 fw-bold mb-1">Belum ada item</h4>
+                        <h3 class="h5 fw-bold mb-1">Belum ada item</h3>
                         <p class="text-soft mb-0">Admin belum menambahkan item ke katalog.</p>
                     </div>
                 </div>
@@ -399,6 +404,8 @@
                                 <div class="qs-item-media">
                                     <img
                                         src="{{ $bundle->image_url }}"
+                                        width="{{ $bundle->image_dimensions['width'] }}"
+                                        height="{{ $bundle->image_dimensions['height'] }}"
                                         alt="{{ $bundle->bundle_name }}"
                                         loading="lazy"
                                         decoding="async"
@@ -517,7 +524,7 @@
     <ol class="qs-steps qs-stagger">
         @foreach([
             ['title' => 'Pilih item atau paket', 'text' => 'Gunakan kategori, pencarian, atau paket bundling untuk menemukan kebutuhan acara.'],
-            ['title' => 'Periksa detail', 'text' => 'Lihat harga, satuan sewa, varian ukuran, dan informasi item pada halaman detail.'],
+            ['title' => 'Periksa detail', 'text' => 'Lihat harga, satuan sewa, dan informasi item pada halaman detail.'],
             ['title' => 'Konfirmasi via WhatsApp', 'text' => 'Tombol Sewa mengirim nama item, link produk, dan pertanyaan ketersediaan secara otomatis.'],
         ] as $index => $step)
             <li class="qs-step">

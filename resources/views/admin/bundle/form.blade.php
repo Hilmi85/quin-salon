@@ -225,12 +225,13 @@
                                 <label for="bundle-item-{{ $item->id }}" class="admin-pick__item">
                                     <img
                                         src="{{ $item->image_url }}"
+                                        @if($item->image_srcset) srcset="{{ $item->image_srcset }}" sizes="42px" @endif
                                         alt=""
                                         width="42"
                                         height="42"
                                         loading="lazy"
                                         decoding="async"
-                                        onerror="this.onerror=null;this.src='{{ asset('img_item_upload/default.jpg') }}';"
+                                        onerror="this.onerror=null;this.removeAttribute('srcset');this.removeAttribute('sizes');this.src='{{ asset('img_item_upload/default.jpg') }}';"
                                     >
                                     <span>
                                         <strong>{{ $item->name }}</strong>
@@ -298,8 +299,11 @@
                     <img
                         id="bundle-image-preview"
                         src="{{ $currentImage ?: asset('img_item_upload/default.jpg') }}"
+                        @if($bundle->image_srcset) srcset="{{ $bundle->image_srcset }}" sizes="(max-width: 767.98px) 86vw, 320px" @endif
                         alt="Pratinjau gambar {{ $bundle->bundle_name ?: 'paket' }}"
-                        onerror="this.onerror=null;this.src='{{ asset('img_item_upload/default.jpg') }}';"
+                        loading="lazy"
+                        decoding="async"
+                        onerror="this.onerror=null;this.removeAttribute('srcset');this.removeAttribute('sizes');this.src='{{ asset('img_item_upload/default.jpg') }}';"
                     >
                     <span class="admin-media-preview__tag">
                         <i class="bi bi-eye" aria-hidden="true"></i>
@@ -444,6 +448,8 @@
 
                 const reader = new FileReader();
                 reader.onload = function (event) {
+                    imagePreview.removeAttribute('srcset');
+                    imagePreview.removeAttribute('sizes');
                     imagePreview.src = event.target.result;
                 };
                 reader.readAsDataURL(file);

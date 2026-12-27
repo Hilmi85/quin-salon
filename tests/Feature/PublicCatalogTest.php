@@ -3,7 +3,6 @@
 use App\Models\Bundle;
 use App\Models\Category;
 use App\Models\Item;
-use App\Models\ItemVariant;
 use App\Models\Setting;
 use App\Services\WhatsappRentalService;
 use Database\Seeders\DatabaseSeeder;
@@ -131,24 +130,11 @@ test('inactive category and item detail pages return 404', function () {
     $this->get(route('catalog.item', $item))->assertNotFound();
 });
 
-test('item detail shows price, related items, and a whatsapp rental button', function () {
-    ItemVariant::create([
-        'item_id' => $this->item->id,
-        'sku_code' => 'KJP-TEST-XL',
-        'size' => 'XL',
-        'color' => 'Emas',
-        'price' => 300000,
-        'stock' => 4,
-        'is_active' => true,
-    ]);
-
+test('item detail shows price and a whatsapp rental button', function () {
     $response = $this->get(route('catalog.item', $this->item))
         ->assertOk()
         ->assertSee('Kebaya Jawa Putri')
         ->assertSee('Rp250.000 per 3 hari')
-        ->assertDontSee('Ukuran yang tersedia')
-        ->assertDontSee('Ketersediaan varian dapat berubah')
-        ->assertSee('Beskap Jawa Putra')
         ->assertSee('og:image', false)
         ->assertSee('property="og:type" content="product"', false);
 

@@ -889,7 +889,7 @@ html:root .dash-block-head {
     margin-bottom: 0.35rem;
 }
 
-html:root .dash-block-head h4 {
+html:root .dash-block-head h2 {
     margin: 0;
     color: var(--admin-ink);
     font-size: 1.05rem;
@@ -3700,7 +3700,7 @@ html:root #sidebar .sidebar-header {
 
 html:root .sidebar-epigraph {
     margin: 0.7rem 0 0;
-    color: rgba(var(--quin-white-rgb), 0.48);
+    color: rgba(var(--quin-white-rgb), 0.64);
     font-family: var(--admin-font-display);
     font-size: 0.78rem;
     font-style: italic;
@@ -3885,7 +3885,7 @@ html:root #sidebar .sidebar-foot {
     margin-top: auto;
     padding: 0.85rem 1.15rem 1rem;
     border-top: 1px solid rgba(var(--quin-white-rgb), 0.08);
-    color: rgba(var(--quin-white-rgb), 0.42);
+    color: rgba(var(--quin-white-rgb), 0.64);
     font-size: 0.56rem;
     font-weight: 600;
     letter-spacing: 0.14em;

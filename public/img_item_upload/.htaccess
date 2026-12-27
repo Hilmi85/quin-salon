@@ -1,0 +1,4 @@
+# Cegah eksekusi atau pengungkapan berkas sensitif di direktori unggahan gambar.
+<FilesMatch "(?i)^(?:\.ht|.*\.(?:php\d?|phtml|phar|phps|cgi|pl|py|sh|asp|aspx|jsp))">
+    Require all denied
+</FilesMatch>

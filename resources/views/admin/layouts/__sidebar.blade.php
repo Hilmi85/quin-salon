@@ -2,7 +2,7 @@
     <div class="sidebar-wrapper active">
         <div class="sidebar-header">
             <div class="sidebar-topline">
-                <a href="{{ route('dashboard') }}" class="sidebar-brand" aria-label="Quin Salon, dashboard">
+                <a href="{{ route('dashboard') }}" class="sidebar-brand">
                     <span class="sidebar-brand-mark" aria-hidden="true">Q</span>
                     <span class="sidebar-brand-copy">
                         <span class="sidebar-brand-name">Quin Salon</span>
@@ -15,7 +15,7 @@
 
             <div class="sidebar-tools">
                 <span class="sidebar-tools-label">Tampilan</span>
-                <div class="sidebar-tools-control" aria-label="Pengaturan tema">
+                <div class="sidebar-tools-control" role="group" aria-label="Pengaturan tema">
                     <i class="bi bi-sun" aria-hidden="true"></i>
                     <div class="form-check form-switch">
                         <input
@@ -51,12 +51,6 @@
                     <a href="{{ route('items.index') }}" class="sidebar-link" @if(request()->routeIs('items.*')) aria-current="page" @endif>
                         <i class="bi bi-bag" aria-hidden="true"></i>
                         <span>Item</span>
-                    </a>
-                </li>
-                <li class="sidebar-item {{ request()->routeIs('item-variants.*') ? 'active' : '' }}">
-                    <a href="{{ route('item-variants.index') }}" class="sidebar-link" @if(request()->routeIs('item-variants.*')) aria-current="page" @endif>
-                        <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i>
-                        <span>Varian Item</span>
                     </a>
                 </li>
                 <li class="sidebar-item {{ request()->routeIs('bundles.*') ? 'active' : '' }}">

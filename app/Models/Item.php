@@ -52,11 +52,6 @@ class Item extends Model
         return $this->belongsTo(Category::class);
     }
 
-    public function itemVariants()
-    {
-        return $this->hasMany(ItemVariant::class);
-    }
-
     public function bundleItems()
     {
         return $this->hasMany(BundleItem::class);

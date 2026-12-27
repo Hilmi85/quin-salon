@@ -30,6 +30,12 @@ yarn-error.log
 /backups
 *.md.bak
 
+# Artefak audit lokal (Lighthouse, security report, dan screenshot)
+/storage/perf
+/storage/security
+/scripts/perf-audit.cjs
+/scripts/admin-perf-audit.cjs
+
 # Berkas sistem
 .DS_Store
 Thumbs.db

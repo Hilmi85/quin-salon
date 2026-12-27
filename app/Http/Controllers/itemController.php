@@ -23,7 +23,6 @@ class ItemController extends Controller
         $status = $request->query('is_active');
 
         $items = Item::with('category')
-            ->withCount('itemVariants')
             ->when($search, function ($query, string $search): void {
                 $query->where(function ($sub) use ($search): void {
                     $sub->where('name', 'like', "%{$search}%")
@@ -119,12 +118,12 @@ class ItemController extends Controller
 
     public function destroy(Item $item): RedirectResponse
     {
-        if ($item->bundleItems()->exists() || $item->itemVariants()->exists()) {
+        if ($item->bundleItems()->exists()) {
             $item->update(['is_active' => false]);
 
             return redirect()
                 ->route('items.index')
-                ->with('success', 'Item masih terhubung dengan varian atau paket, sehingga hanya dinonaktifkan.');
+                ->with('success', 'Item masih terhubung dengan paket, sehingga hanya dinonaktifkan.');
         }
 
         $item->delete();

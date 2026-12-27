@@ -5,17 +5,41 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f8f7f0">
+    <meta name="description" content="Panel administrasi Quin Salon untuk mengelola katalog, paket, pengaturan situs, pengguna, dan peran.">
     <title>@yield('title', 'Admin') | Quin Salon</title>
 
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preload" href="{{ asset('assets/admin/fonts/jakarta-var.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('assets/admin/fonts/fraunces-var.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('assets/admin/fonts/fraunces-italic-var.woff2') }}" as="font" type="font/woff2" crossorigin>
 
-    <link rel="stylesheet" href="{{ asset('assets/css/quin-design-tokens.css') }}">
-    <link rel="stylesheet" crossorigin href="{{ asset('assets/admin/compiled/css/app.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/admin/css/quin-admin.css') }}?v={{ filemtime(public_path('assets/admin/css/quin-admin.css')) }}">
-    <link rel="stylesheet" href="{{ asset('assets/admin/css/admin-responsive.css') }}?v={{ filemtime(public_path('assets/admin/css/admin-responsive.css')) }}">
+    <style>
+        @font-face {
+            font-family: "Plus Jakarta Sans";
+            font-style: normal;
+            font-weight: 400 800;
+            font-display: swap;
+            src: url("{{ asset('assets/admin/fonts/jakarta-var.woff2') }}") format("woff2");
+        }
+
+        @font-face {
+            font-family: "Fraunces";
+            font-style: normal;
+            font-weight: 400 700;
+            font-display: swap;
+            src: url("{{ asset('assets/admin/fonts/fraunces-var.woff2') }}") format("woff2");
+        }
+
+        @font-face {
+            font-family: "Fraunces";
+            font-style: italic;
+            font-weight: 400 600;
+            font-display: swap;
+            src: url("{{ asset('assets/admin/fonts/fraunces-italic-var.woff2') }}") format("woff2");
+        }
+    </style>
+
+    <link rel="stylesheet" href="{{ asset('assets/admin/css/admin.head.min.css') }}?v={{ filemtime(public_path('assets/admin/css/admin.head.min.css')) }}">
     @yield('css')
 </head>

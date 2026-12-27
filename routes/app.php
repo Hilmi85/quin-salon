@@ -5,10 +5,10 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IndexController;
 use App\Http\Controllers\ItemController;
-use App\Http\Controllers\ItemVariantController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\UserController;
+use App\Http\Middleware\AdminAuditLog;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -37,6 +37,7 @@ Route::middleware([
     'auth',
     'role:admin',
     'cache.headers:no_store;no_cache;must_revalidate;max_age=0;private',
+    AdminAuditLog::class,
 ])->prefix('admin')->group(function () {
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -47,10 +48,6 @@ Route::middleware([
 
     Route::post('/items/{item}/toggle-status', [ItemController::class, 'updateStatus'])->name('items.updateStatus');
     Route::resource('items', ItemController::class)->except(['show']);
-
-    Route::resource('item-variants', ItemVariantController::class)
-        ->except(['show'])
-        ->parameters(['item-variants' => 'itemVariant']);
 
     Route::resource('bundles', BundleController::class)->except(['show']);
 

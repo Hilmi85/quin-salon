@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class UserController extends Controller
@@ -68,6 +69,34 @@ class UserController extends Controller
     public function update(Request $request, User $user): RedirectResponse
     {
         $validated = $this->validated($request, $user);
+
+        $targetIsAdmin = $user->role?->role_name === 'admin';
+        $newRoleIsAdmin = Role::query()
+            ->whereKey($validated['role_id'])
+            ->where('role_name', 'admin')
+            ->exists();
+
+        // Administrator yang sedang login tidak boleh menurunkan role akunnya
+        // sendiri; kesalahan ini langsung mengunci akses panel.
+        if ($user->id === Auth::id() && $targetIsAdmin && ! $newRoleIsAdmin) {
+            throw ValidationException::withMessages([
+                'role_id' => 'Anda tidak dapat menurunkan role akun administrator yang sedang digunakan.',
+            ]);
+        }
+
+        // Jangan biarkan administrator terakhir kehilangan akses panel.
+        if ($targetIsAdmin && ! $newRoleIsAdmin) {
+            $anotherAdminExists = User::query()
+                ->whereKeyNot($user->id)
+                ->whereHas('role', fn ($query) => $query->where('role_name', 'admin'))
+                ->exists();
+
+            if (! $anotherAdminExists) {
+                throw ValidationException::withMessages([
+                    'role_id' => 'Role admin terakhir tidak dapat diturunkan karena akan menghilangkan akses panel administrator.',
+                ]);
+            }
+        }
 
         if (! empty($validated['password'])) {
             $validated['password'] = Hash::make($validated['password']);

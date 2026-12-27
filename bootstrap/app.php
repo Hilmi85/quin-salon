@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Middleware\EnforceCanonicalUrl;
+use App\Http\Middleware\NormalizeQueryString;
 use App\Http\Middleware\RoleMiddleware;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -27,7 +29,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(prepend: [
             EnforceCanonicalUrl::class,
+            NormalizeQueryString::class,
         ]);
+
+        $middleware->append(SecurityHeaders::class);
 
         $middleware->authenticateSessions();
         $middleware->redirectGuestsTo(

@@ -13,8 +13,6 @@
     $isService = \App\Support\ItemOptions::isService($item->item_type);
     $typeLabel = \App\Support\ItemOptions::label($item->item_type);
     $typeIcon = \App\Support\ItemOptions::icon($item->item_type);
-    $variants = $item->itemVariants ?? collect();
-    $variantsInStock = $variants->where('is_active', true)->where('stock', '>', 0);
     $waUrl = $waService->itemInquiry($item);
     $formatPrice = fn ($value, $unit = null) => 'Rp' . number_format((float) ($value ?? 0), 0, ',', '.') . ($unit ? ' ' . $unit : '');
 @endphp
@@ -44,7 +42,7 @@
         </div>
 
         <div class="qs-detail-hero-grid">
-            <div class="qs-detail-hero-copy qs-reveal">
+            <div class="qs-detail-hero-copy qs-reveal is-visible">
                 <div class="qs-detail-kicker">
                     <span class="qs-detail-kicker-line" aria-hidden="true"></span>
                     <span class="qs-detail-eyebrow">{{ $typeLabel }}</span>
@@ -64,10 +62,13 @@
     <div class="container">
         <div class="row g-4 g-lg-5 align-items-start">
             <div class="col-lg-5">
-                <div class="qs-detail-media-wrap qs-reveal">
+                <div class="qs-detail-media-wrap qs-reveal is-visible">
                     <div class="qs-detail-media">
                         <img
                             src="{{ $item->image_url }}"
+                            @if($item->image_srcset) srcset="{{ $item->image_srcset }}" sizes="(max-width: 991.98px) 92vw, 42vw" @endif
+                            width="{{ $item->image_dimensions['width'] }}"
+                            height="{{ $item->image_dimensions['height'] }}"
                             alt="{{ $item->name }}"
                             decoding="async"
                             onerror="this.onerror=null;this.removeAttribute('srcset');this.removeAttribute('sizes');this.src='{{ asset('img_item_upload/default.jpg') }}';"
@@ -94,8 +95,6 @@
                         @endif
                         @if($isService)
                             <span class="catalog-chip catalog-chip-success"><i class="fa fa-wand-magic-sparkles me-1" aria-hidden="true"></i>Layanan</span>
-                        @elseif($variantsInStock->count() > 0)
-                            <span class="catalog-chip catalog-chip-success"><i class="fa fa-circle-check me-1" aria-hidden="true"></i>Stok tersedia</span>
                         @else
                             <span class="catalog-chip catalog-chip-warning"><i class="fa fa-clock-rotate-left me-1" aria-hidden="true"></i>Konfirmasi stok</span>
                         @endif
@@ -178,6 +177,8 @@
                                     <div class="qs-item-media">
                                         <img
                                             src="{{ $related->image_url }}"
+                                            width="{{ $related->image_dimensions['width'] }}"
+                                            height="{{ $related->image_dimensions['height'] }}"
                                             alt="{{ $related->name }}"
                                             loading="lazy"
                                             decoding="async"

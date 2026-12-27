@@ -3,7 +3,6 @@
 use App\Models\Bundle;
 use App\Models\Category;
 use App\Models\Item;
-use App\Models\ItemVariant;
 use App\Models\Setting;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -24,10 +23,6 @@ test('admin catalog pages render successfully', function () {
     $this->get(route('items.index'))->assertOk()->assertSee('Kebaya Jawa Putri');
     $this->get(route('items.create'))->assertOk()->assertSee('Tambah Item');
     $this->get(route('items.edit', Item::firstOrFail()))->assertOk();
-
-    $this->get(route('item-variants.index'))->assertOk()->assertSee('KJP-S');
-    $this->get(route('item-variants.create'))->assertOk();
-    $this->get(route('item-variants.edit', ItemVariant::firstOrFail()))->assertOk();
 
     $this->get(route('bundles.index'))->assertOk()->assertSee('Paket Pengantin Jawa Lengkap');
     $this->get(route('bundles.create'))->assertOk();
@@ -133,48 +128,6 @@ test('item validation rejects invalid price unit and missing category', function
     ])->assertSessionHasErrors(['category_id', 'price_unit']);
 
     expect(Item::where('name', 'Item Invalid')->exists())->toBeFalse();
-});
-
-test('admin can manage item variants and duplicate variant is rejected', function () {
-    $item = Item::where('name', 'Kebaya Jawa Putri')->firstOrFail();
-
-    $this->post(route('item-variants.store'), [
-        'item_id' => $item->id,
-        'size' => 'XXL',
-        'color' => 'Hijau',
-        'price' => 300000,
-        'stock' => 2,
-        'is_active' => '1',
-    ])->assertRedirect(route('item-variants.index'));
-
-    $variant = ItemVariant::where('item_id', $item->id)->where('size', 'XXL')->firstOrFail();
-    expect($variant->sku_code)->not->toBeEmpty()
-        ->and($variant->stock)->toBe(2);
-
-    $this->post(route('item-variants.store'), [
-        'item_id' => $item->id,
-        'size' => 'XXL',
-        'color' => 'Hijau',
-        'price' => 300000,
-        'stock' => 1,
-    ])->assertSessionHasErrors('size');
-
-    $this->put(route('item-variants.update', $variant), [
-        'item_id' => $item->id,
-        'sku_code' => $variant->sku_code,
-        'size' => 'XXL',
-        'color' => 'Hijau',
-        'price' => 310000,
-        'stock' => 5,
-        'is_active' => '1',
-    ])->assertRedirect(route('item-variants.index'));
-
-    expect($variant->fresh()->stock)->toBe(5);
-
-    $this->delete(route('item-variants.destroy', $variant))
-        ->assertRedirect(route('item-variants.index'));
-
-    expect(ItemVariant::find($variant->id))->toBeNull();
 });
 
 test('admin can create and update a bundle with its items', function () {

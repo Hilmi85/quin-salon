@@ -42,7 +42,7 @@
                         id="{{ $attributes->get('search-id', 'table-search') }}"
                         name="search"
                         class="form-control"
-                        value="{{ request('search') }}"
+                        value="{{ \App\Support\AdminTable::search(request()) ?? '' }}"
                         placeholder="{{ $searchPlaceholder }}"
                     >
                 </div>

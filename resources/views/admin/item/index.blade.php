@@ -96,7 +96,6 @@
                             <th scope="col">Nama item</th>
                             <th scope="col">Kategori</th>
                             <th scope="col">Jenis</th>
-                            <th scope="col">Varian</th>
                             <th scope="col">Harga</th>
                             <th scope="col" style="width: 140px;">Status</th>
                             <th scope="col" style="width: 160px;" class="text-end">Aksi</th>
@@ -109,13 +108,14 @@
                                 <td data-thumb>
                                     <img
                                         src="{{ $item->image_url }}"
+                                        @if($item->image_srcset) srcset="{{ $item->image_srcset }}" sizes="52px" @endif
                                         alt="{{ $item->name }}"
                                         width="52"
                                         height="52"
                                         class="admin-thumb"
                                         loading="lazy"
                                         decoding="async"
-                                        onerror="this.onerror=null;this.src='{{ asset('img_item_upload/default.jpg') }}';"
+                                        onerror="this.onerror=null;this.removeAttribute('srcset');this.removeAttribute('sizes');this.src='{{ asset('img_item_upload/default.jpg') }}';"
                                     >
                                 </td>
                                 <td data-primary>
@@ -133,10 +133,6 @@
                                     @if($item->gender)
                                         <span class="admin-cell-sub">{{ $item->gender }}</span>
                                     @endif
-                                </td>
-                                <td data-label="Varian">
-                                    <span class="admin-cell-name">{{ $item->item_variants_count }}</span>
-                                    <span class="admin-cell-sub">{{ $item->item_variants_count > 0 ? 'ukuran / warna' : 'tanpa varian' }}</span>
                                 </td>
                                 <td data-label="Harga">
                                     <span class="admin-price">
@@ -195,7 +191,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <x-admin.table-empty colspan="9" message="Belum ada data item.">
+                            <x-admin.table-empty colspan="8" message="Belum ada data item.">
                                 <a href="{{ route('items.create') }}" class="btn btn-primary btn-sm">
                                     <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
                                     Tambah item pertama

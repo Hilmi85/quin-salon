@@ -47,7 +47,7 @@
         </nav>
 
         <div class="qs-contact-hero-grid">
-            <div class="qs-contact-hero-copy qs-reveal">
+            <div class="qs-contact-hero-copy qs-reveal is-visible">
                 <div class="qs-contact-kicker">
                     <span class="qs-contact-kicker-line" aria-hidden="true"></span>
                     <span class="qs-contact-eyebrow">Kontak &amp; Lokasi</span>
@@ -56,7 +56,7 @@
                 <h1 class="qs-contact-title">Mampir, <em>chat</em>, atau <em>kepoin</em> kami dulu.</h1>
             </div>
 
-            <p class="qs-contact-desc qs-reveal">
+            <p class="qs-contact-desc qs-reveal is-visible">
                 Ada pertanyaan soal koleksi, ukuran, atau jadwal sewa? Tim {{ $siteName }} siap membantu.
             </p>
         </div>
@@ -131,14 +131,27 @@
             </div>
 
             <div class="col-lg-7">
-                <div class="contact-map qs-reveal">
-                    <iframe
-                        src="{{ $mapEmbedUrl }}"
-                        title="Peta lokasi {{ $siteName }}"
-                        loading="lazy"
-                        referrerpolicy="no-referrer-when-downgrade"
-                        allowfullscreen
-                    ></iframe>
+                <div class="contact-map qs-reveal" data-qs-map>
+                    <button
+                        type="button"
+                        class="qs-map-facade"
+                        data-map-src="{{ $mapEmbedUrl }}"
+                        data-map-title="Peta lokasi {{ $siteName }}"
+                        aria-label="Tampilkan peta lokasi {{ $siteName }}"
+                    >
+                        <i class="fa fa-location-dot" aria-hidden="true"></i>
+                        <strong>Tampilkan peta lokasi</strong>
+                        <span>Ketuk untuk memuat Google Maps</span>
+                    </button>
+                    <noscript>
+                        <iframe
+                            src="{{ $mapEmbedUrl }}"
+                            title="Peta lokasi {{ $siteName }}"
+                            loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade"
+                            allowfullscreen
+                        ></iframe>
+                    </noscript>
 
                     <div class="contact-map-card">
                         <div class="contact-map-copy">

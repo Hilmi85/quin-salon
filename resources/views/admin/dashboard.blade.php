@@ -31,7 +31,6 @@
             ['label' => 'Kategori aktif', 'value' => $stats['categories_active'], 'sub' => 'dari ' . $stats['categories_total'] . ' kategori'],
             ['label' => 'Item aktif', 'value' => $stats['items_active'], 'sub' => 'dari ' . $stats['items_total'] . ' item'],
             ['label' => 'Paket aktif', 'value' => $stats['bundles_active'], 'sub' => 'dari ' . $stats['bundles_total'] . ' paket'],
-            ['label' => 'Varian & stok', 'value' => $stats['variants_total'], 'sub' => number_format($stats['variants_stock'], 0, ',', '.') . ' total stok'],
         ] as $stat)
             <div class="dash-stat">
                 <span class="dash-stat-label">{{ $stat['label'] }}</span>
@@ -45,7 +44,7 @@
         <section class="dash-block">
             <header class="dash-block-head">
                 <div>
-                    <h4>Item terbaru</h4>
+                    <h2>Item terbaru</h2>
                     <p>Baru ditambahkan atau diperbarui.</p>
                 </div>
                 <a href="{{ route('items.index') }}" class="dash-more">
@@ -57,7 +56,7 @@
                 @forelse($recentItems as $item)
                     <li>
                         <a href="{{ route('items.edit', $item) }}" class="dash-row">
-                            <img src="{{ $item->image_url }}" alt="{{ $item->name }}" width="48" height="48" class="dash-row-thumb" loading="lazy">
+                            <img src="{{ $item->image_url }}" @if($item->image_srcset) srcset="{{ $item->image_srcset }}" sizes="48px" @endif alt="{{ $item->name }}" width="48" height="48" class="dash-row-thumb" loading="lazy" decoding="async" onerror="this.onerror=null;this.removeAttribute('srcset');this.removeAttribute('sizes');this.src='{{ asset('img_item_upload/default.jpg') }}';">
                             <span class="dash-row-main">
                                 <strong>{{ $item->name }}</strong>
                                 <small>{{ $item->category->cat_name ?? '-' }} &middot; {{ \App\Support\ItemOptions::label($item->item_type) }}</small>
@@ -80,7 +79,7 @@
             <section class="dash-block">
                 <header class="dash-block-head">
                     <div>
-                        <h4>Sebaran kategori</h4>
+                        <h2>Sebaran kategori</h2>
                     </div>
                     <a href="{{ route('categories.index') }}" class="dash-more">
                         Kelola <i class="bi bi-arrow-right" aria-hidden="true"></i>
@@ -108,7 +107,7 @@
             <section class="dash-block">
                 <header class="dash-block-head">
                     <div>
-                        <h4>Paket terbaru</h4>
+                        <h2>Paket terbaru</h2>
                     </div>
                     <a href="{{ route('bundles.index') }}" class="dash-more">
                         Semua paket <i class="bi bi-arrow-right" aria-hidden="true"></i>

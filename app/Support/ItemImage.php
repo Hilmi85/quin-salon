@@ -19,11 +19,15 @@ class ItemImage
 
     public const RESPONSIVE_DIMENSION = 640;
 
+    public const THUMBNAIL_DIMENSION = 256;
+
     private const MAX_PIXELS = 12000000;
 
     private const WEBP_QUALITY = 78;
 
     private const RESPONSIVE_WEBP_QUALITY = 74;
+
+    private const THUMBNAIL_WEBP_QUALITY = 70;
 
     public static function usesRemoteDisk(): bool
     {
@@ -66,6 +70,7 @@ class ItemImage
 
         $filename = $filename ? basename($filename) : self::DEFAULT_FILENAME;
         $paths = [
+            self::DIRECTORY.'/'.basename($filename.'.'.self::THUMBNAIL_DIMENSION.'.optimized.webp'),
             self::DIRECTORY.'/'.basename($filename.'.'.self::RESPONSIVE_DIMENSION.'.optimized.webp'),
             self::DIRECTORY.'/'.self::optimizedFilename($filename),
             self::DIRECTORY.'/'.self::optimizedFilename($filename, true),
@@ -149,6 +154,14 @@ class ItemImage
                 ?: $image->getClientOriginalExtension()
                 ?: 'jpg'
         );
+        // Hanya izinkan ekstensi gambar raster yang aman; cegah ekstensi aktif
+        // (mis. php/phtml) bila validasi konten ekstensi meloloskan nilai tak dikenal.
+        $extension = match ($extension) {
+            'jpg', 'jpeg', 'jpe' => 'jpg',
+            'png' => 'png',
+            'webp' => 'webp',
+            default => 'jpg',
+        };
         $filename = Str::uuid()->toString().'.'.$extension;
 
         if (self::usesRemoteDisk()) {
@@ -178,6 +191,10 @@ class ItemImage
 
         if (! self::optimizeFile($directory.DIRECTORY_SEPARATOR.$filename)) {
             logger()->notice('Gambar item tersimpan tanpa derivative WebP.');
+        } else {
+            $storedPath = $directory.DIRECTORY_SEPARATOR.$filename;
+            self::optimizeFile($storedPath, false, self::RESPONSIVE_DIMENSION);
+            self::optimizeFile($storedPath, false, self::THUMBNAIL_DIMENSION);
         }
 
         return $filename;
@@ -203,6 +220,7 @@ class ItemImage
             public_path(self::DIRECTORY.'/'.self::optimizedFilename($filename)),
             public_path(self::DIRECTORY.'/'.self::optimizedFilename($filename, true)),
             public_path(self::DIRECTORY.'/'.basename($filename.'.'.self::RESPONSIVE_DIMENSION.'.optimized.webp')),
+            public_path(self::DIRECTORY.'/'.basename($filename.'.'.self::THUMBNAIL_DIMENSION.'.optimized.webp')),
         ]);
     }
 
@@ -344,9 +362,11 @@ class ItemImage
                 return null;
             }
 
-            $quality = $maxDimension === self::RESPONSIVE_DIMENSION
-                ? self::RESPONSIVE_WEBP_QUALITY
-                : self::WEBP_QUALITY;
+            $quality = match ($maxDimension) {
+                self::THUMBNAIL_DIMENSION => self::THUMBNAIL_WEBP_QUALITY,
+                self::RESPONSIVE_DIMENSION => self::RESPONSIVE_WEBP_QUALITY,
+                default => self::WEBP_QUALITY,
+            };
 
             if (! @imagewebp($destination, $temporaryPath, $quality)) {
                 @unlink($temporaryPath);

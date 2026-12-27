@@ -39,7 +39,7 @@
                         <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
                     </a> --}}
 
-                    <div class="admin-topbar-clock" aria-label="Waktu saat ini, WIB (Asia/Jakarta)">
+                    <div class="admin-topbar-clock" role="group" aria-label="Waktu saat ini, WIB (Asia/Jakarta)">
                         <span class="admin-topbar-clock__date">
                             <span class="admin-topbar-clock__date-full" data-admin-clock-date-full>{{ $adminNow->translatedFormat('l, j F') }}</span>
                             <span class="admin-topbar-clock__date-short" data-admin-clock-date-short>{{ $adminNow->translatedFormat('D, j M') }}</span>
@@ -51,7 +51,7 @@
                         </span>
                     </div>
 
-                    <div class="admin-topbar-user" aria-label="Akun administrator">
+                    <div class="admin-topbar-user" role="group" aria-label="Akun administrator">
                         <span class="admin-topbar-avatar" aria-hidden="true">{{ strtoupper(substr($adminDisplayName, 0, 1)) }}</span>
                         <span class="admin-topbar-user-copy">
                             <span class="admin-topbar-user-name">{{ $adminDisplayName }}</span>
@@ -77,8 +77,8 @@
         </div>
     </div>
 
-    <script src="{{ asset('assets/admin/static/js/components/dark.js') }}"></script>
-    <script src="{{ asset('assets/admin/compiled/js/app.js') }}"></script>
+    <script defer src="{{ asset('assets/admin/static/js/components/dark.js') }}"></script>
+    <script defer src="{{ asset('assets/admin/compiled/js/app.js') }}"></script>
 
     <script>
         (function () {

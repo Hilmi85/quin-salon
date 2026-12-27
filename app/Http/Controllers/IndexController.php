@@ -6,6 +6,7 @@ use App\Models\Bundle;
 use App\Models\Category;
 use App\Models\Item;
 use App\Support\ItemOptions;
+use App\Support\QueryString;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -86,23 +87,11 @@ class IndexController extends Controller
     {
         abort_if(! $item->is_active, 404);
 
-        $item->load([
-            'category',
-            'itemVariants' => fn ($query) => $query
-                ->where('is_active', true)
-                ->orderBy('size')
-                ->orderBy('color'),
-        ]);
+        $item->load(['category']);
 
-        $relatedItems = Item::active()
-            ->with('category')
-            ->where('category_id', $item->category_id)
-            ->whereKeyNot($item->id)
-            ->ordered()
-            ->take(3)
-            ->get();
-
-        return view('customer.item-detail', compact('item', 'relatedItems'));
+        // Blok "item terkait" pada view sedang dinonaktifkan; jangan jalankan
+        // query tambahan yang hasilnya tidak dipakai.
+        return view('customer.item-detail', compact('item'));
     }
 
     public function showBundle(Bundle $bundle): View
@@ -145,7 +134,8 @@ class IndexController extends Controller
 
         $typeOptions = ItemOptions::types();
         $type = ItemOptions::canonicalType($request->query('type'), true);
-        $keyword = trim((string) $request->query('q', ''));
+        $keyword = QueryString::string($request, 'q');
+        $sort = QueryString::string($request, 'sort');
 
         $query = Item::query()
             ->with('category')
@@ -166,7 +156,7 @@ class IndexController extends Controller
                 });
             });
 
-        match ($request->query('sort')) {
+        match ($sort) {
             'price_low' => $query->orderBy('price')->orderBy('name'),
             'price_high' => $query->orderByDesc('price')->orderBy('name'),
             'name_asc' => $query->orderBy('name'),

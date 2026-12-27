@@ -14,7 +14,6 @@ class DatabaseSeeder extends Seeder
             SettingSeeder::class,
             CategorySeeder::class,
             ItemSeeder::class,
-            ItemVariantSeeder::class,
             BundleSeeder::class,
         ]);
     }

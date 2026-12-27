@@ -286,8 +286,11 @@
                     <img
                         id="item-image-preview"
                         src="{{ $currentImage ?: asset('img_item_upload/default.jpg') }}"
+                        @if($item->image_srcset) srcset="{{ $item->image_srcset }}" sizes="(max-width: 767.98px) 86vw, 320px" @endif
                         alt="Pratinjau gambar {{ $item->name ?: 'item' }}"
-                        onerror="this.onerror=null;this.src='{{ asset('img_item_upload/default.jpg') }}';"
+                        loading="lazy"
+                        decoding="async"
+                        onerror="this.onerror=null;this.removeAttribute('srcset');this.removeAttribute('sizes');this.src='{{ asset('img_item_upload/default.jpg') }}';"
                     >
                     <span class="admin-media-preview__tag">
                         <i class="bi bi-eye" aria-hidden="true"></i>
@@ -309,7 +312,6 @@
                 <ul class="admin-side-list">
                     <li><i class="bi bi-check2" aria-hidden="true"></i>Gunakan nama yang spesifik, misalnya “Kebaya Jawa Putri”.</li>
                     <li><i class="bi bi-check2" aria-hidden="true"></i>Harga dan satuan sewa tampil langsung di kartu katalog.</li>
-                    <li><i class="bi bi-check2" aria-hidden="true"></i>Tambahkan varian ukuran melalui menu Varian Item.</li>
                 </ul>
             </section>
         </aside>
@@ -351,6 +353,8 @@
 
             const reader = new FileReader();
             reader.onload = function (event) {
+                preview.removeAttribute('srcset');
+                preview.removeAttribute('sizes');
                 preview.src = event.target.result;
             };
             reader.readAsDataURL(file);

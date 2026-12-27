@@ -162,6 +162,20 @@ test('guest is redirected from admin pages to the login page', function () {
         ->assertRedirect(route('admin.login', absolute: false));
 });
 
+test('non admin account receives forbidden response on admin pages', function () {
+    $staff = User::factory()->create([
+        'role_id' => $this->staffRole->id,
+    ]);
+
+    $this->actingAs($staff)
+        ->get(route('dashboard'))
+        ->assertForbidden();
+
+    $this->actingAs($staff)
+        ->get(route('items.index'))
+        ->assertForbidden();
+});
+
 test('admin pages are not cached by the browser', function () {
     $admin = User::factory()->create([
         'role_id' => $this->adminRole->id,

@@ -3,8 +3,9 @@
     "type": "module",
     "scripts": {
         "build:customer-assets": "node scripts/build-customer-assets.mjs",
-        "build": "npm run build:customer-assets && vite build",
-        "dev": "npm run build:customer-assets && vite",
+        "build:admin-assets": "node scripts/build-admin-assets.mjs",
+        "build": "npm run build:customer-assets && npm run build:admin-assets && vite build",
+        "dev": "npm run build:customer-assets && npm run build:admin-assets && vite",
         "serve": "php artisan serve --host=localhost",
         "start": "npm run build:customer-assets && concurrently -k -n laravel,vite \"npm run serve\" \"vite\""
     },

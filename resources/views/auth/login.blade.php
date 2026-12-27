@@ -9,12 +9,36 @@
 
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/quin-design-tokens.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/admin/extensions/bootstrap-icons/font/bootstrap-icons.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/auth/css/auth-icons.css') }}?v={{ filemtime(public_path('assets/auth/css/auth-icons.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/auth/css/auth.css') }}?v={{ filemtime(public_path('assets/auth/css/auth.css')) }}">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preload" href="{{ asset('assets/auth/fonts/jakarta-var.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('assets/auth/fonts/fraunces-var.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <style>
+        @font-face {
+            font-family: "Plus Jakarta Sans";
+            font-style: normal;
+            font-weight: 400 800;
+            font-display: swap;
+            src: url("{{ asset('assets/auth/fonts/jakarta-var.woff2') }}") format("woff2");
+        }
+
+        @font-face {
+            font-family: "Fraunces";
+            font-style: normal;
+            font-weight: 400 700;
+            font-display: swap;
+            src: url("{{ asset('assets/auth/fonts/fraunces-var.woff2') }}") format("woff2");
+        }
+
+        @font-face {
+            font-family: "Fraunces";
+            font-style: italic;
+            font-weight: 400 600;
+            font-display: swap;
+            src: url("{{ asset('assets/auth/fonts/fraunces-italic-var.woff2') }}") format("woff2");
+        }
+    </style>
 </head>
 
 <body class="auth-body">

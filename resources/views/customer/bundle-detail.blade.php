@@ -22,7 +22,7 @@
         </nav>
 
         <div class="qs-detail-hero-grid">
-            <div class="qs-detail-hero-copy qs-reveal">
+            <div class="qs-detail-hero-copy qs-reveal is-visible">
                 <span class="badge badge-glass">
                     <i class="fa fa-gift me-2" aria-hidden="true"></i>{{ $bundle->package_category ?: 'Paket Persewaan' }}
                 </span>
@@ -38,10 +38,12 @@
     <div class="container">
         <div class="row g-4 g-lg-5 align-items-start">
             <div class="col-lg-5">
-                <div class="qs-detail-media-wrap qs-reveal">
+                <div class="qs-detail-media-wrap qs-reveal is-visible">
                     <div class="qs-detail-media ratio ratio-4x3">
                         <img
                             src="{{ $bundle->image_url }}"
+                            width="{{ $bundle->image_dimensions['width'] }}"
+                            height="{{ $bundle->image_dimensions['height'] }}"
                             alt="{{ $bundle->bundle_name }}"
                             decoding="async"
                             onerror="this.onerror=null;this.src='{{ asset('img_item_upload/default.jpg') }}';"
@@ -60,7 +62,7 @@
             </div>
 
             <div class="col-lg-7">
-                <div class="qs-detail-panel qs-reveal">
+                <div class="qs-detail-panel qs-reveal is-visible">
                     <span class="catalog-chip mb-3">{{ $bundle->package_category ?: 'Paket' }}</span>
                     <h2 class="qs-panel-title">Informasi paket</h2>
 
@@ -140,6 +142,8 @@
                                 <span class="qs-bundle-thumb">
                                     <img
                                         src="{{ $item->image_url }}"
+                                        width="{{ $item->image_dimensions['width'] }}"
+                                        height="{{ $item->image_dimensions['height'] }}"
                                         alt="{{ $item->name }}"
                                         loading="lazy"
                                         decoding="async"

@@ -17,10 +17,12 @@ final class AdminTable
         Request $request,
         int $default = 10
     ): int {
-        $perPage = (int) $request->query(
+        $perPageValue = $request->query(
             'per_page',
             $default
         );
+
+        $perPage = is_scalar($perPageValue) ? (int) $perPageValue : $default;
 
         return in_array(
             $perPage,
@@ -34,12 +36,7 @@ final class AdminTable
     public static function search(
         Request $request
     ): ?string {
-        $search = trim(
-            (string) $request->query(
-                'search',
-                ''
-            )
-        );
+        $search = QueryString::string($request, 'search');
 
         return $search === ''
             ? null

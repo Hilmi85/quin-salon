@@ -238,29 +238,53 @@
             });
         });
 
-        qsa("[data-count-to]").forEach((counter) => {
-            const target = parseInt(counter.getAttribute("data-count-to"), 10) || 0;
-            const duration = parseInt(counter.getAttribute("data-duration"), 10) || 900;
-            const startTime = performance.now();
+        const counterElements = qsa("[data-count-to]");
+        const runCounters = function () {
+            counterElements.forEach((counter) => {
+                const target = parseInt(counter.getAttribute("data-count-to"), 10) || 0;
+                const duration = parseInt(counter.getAttribute("data-duration"), 10) || 900;
 
-            if (prefersReducedMotion) {
-                counter.textContent = target.toLocaleString("id-ID");
-                return;
-            }
-
-            function updateCounter(currentTime) {
-                const progress = Math.min((currentTime - startTime) / duration, 1);
-                const currentValue = Math.floor(progress * target);
-
-                counter.textContent = currentValue.toLocaleString("id-ID");
-
-                if (progress < 1) {
-                    requestAnimationFrame(updateCounter);
+                if (prefersReducedMotion) {
+                    counter.textContent = target.toLocaleString("id-ID");
+                    return;
                 }
-            }
 
-            requestAnimationFrame(updateCounter);
-        });
+                const startTime = performance.now();
+                let lastValue = -1;
+
+                function updateCounter(currentTime) {
+                    const progress = Math.min((currentTime - startTime) / duration, 1);
+                    const currentValue = Math.floor(progress * target);
+
+                    if (currentValue !== lastValue) {
+                        counter.textContent = currentValue.toLocaleString("id-ID");
+                        lastValue = currentValue;
+                    }
+
+                    if (progress < 1) {
+                        requestAnimationFrame(updateCounter);
+                    }
+                }
+
+                requestAnimationFrame(updateCounter);
+            });
+        };
+
+        if (counterElements.length) {
+            const scheduleCounters = function () {
+                if ("requestIdleCallback" in window) {
+                    window.requestIdleCallback(runCounters, { timeout: 800 });
+                } else {
+                    window.setTimeout(runCounters, 150);
+                }
+            };
+
+            if (document.readyState === "complete") {
+                scheduleCounters();
+            } else {
+                window.addEventListener("load", scheduleCounters, { once: true });
+            }
+        }
 
         qsa(".btn-plus, .btn-minus").forEach((button) => {
             button.addEventListener("click", function () {
@@ -315,6 +339,25 @@
                 element.classList.add("is-visible");
             });
         }
+
+        qsa("[data-qs-map]").forEach(function (mapWrapper) {
+            const facade = qs(".qs-map-facade", mapWrapper);
+
+            if (!facade) return;
+
+            facade.addEventListener("click", function () {
+                const src = facade.getAttribute("data-map-src");
+                if (!src) return;
+
+                const iframe = document.createElement("iframe");
+                iframe.src = src;
+                iframe.title = facade.getAttribute("data-map-title") || "Peta lokasi";
+                iframe.loading = "lazy";
+                iframe.referrerPolicy = "no-referrer-when-downgrade";
+                iframe.allowFullscreen = true;
+                facade.replaceWith(iframe);
+            });
+        });
 
         if (window.bootstrap) {
             qsa(".toast").forEach((toastElement) => {

@@ -85,13 +85,14 @@
                                 <td data-thumb>
                                     <img
                                         src="{{ $bundle->image_url }}"
+                                        @if($bundle->image_srcset) srcset="{{ $bundle->image_srcset }}" sizes="52px" @endif
                                         alt="{{ $bundle->bundle_name }}"
                                         width="52"
                                         height="52"
                                         class="admin-thumb"
                                         loading="lazy"
                                         decoding="async"
-                                        onerror="this.onerror=null;this.src='{{ asset('img_item_upload/default.jpg') }}';"
+                                        onerror="this.onerror=null;this.removeAttribute('srcset');this.removeAttribute('sizes');this.src='{{ asset('img_item_upload/default.jpg') }}';"
                                     >
                                 </td>
                                 <td data-primary>

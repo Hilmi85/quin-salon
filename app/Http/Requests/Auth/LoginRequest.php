@@ -6,12 +6,25 @@ use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class LoginRequest extends FormRequest
 {
+    /** Batas percobaan per kombinasi email + IP. */
+    private const MAX_PER_EMAIL_IP = 5;
+
+    /**
+     * Batas percobaan per alamat email, tanpa bergantung pada IP.
+     * Mencegah bypass pembatasan dengan memalsukan X-Forwarded-For
+     * pada deployment yang mempercayai proxy.
+     */
+    private const MAX_PER_EMAIL = 20;
+
+    private const DECAY_SECONDS = 900;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -49,7 +62,13 @@ class LoginRequest extends FormRequest
         );
 
         if (! $authenticated) {
-            RateLimiter::hit($this->throttleKey());
+            RateLimiter::hit($this->throttleKey(), self::DECAY_SECONDS);
+            RateLimiter::hit($this->emailThrottleKey(), self::DECAY_SECONDS);
+
+            Log::warning('admin.login.failed', [
+                'email_hash' => $this->emailHash(),
+                'ip' => $this->ip(),
+            ]);
 
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
@@ -57,6 +76,12 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+        RateLimiter::clear($this->emailThrottleKey());
+
+        Log::info('admin.login.success', [
+            'user_id' => Auth::id(),
+            'ip' => $this->ip(),
+        ]);
     }
 
     /**
@@ -66,13 +91,31 @@ class LoginRequest extends FormRequest
      */
     public function ensureIsNotRateLimited(): void
     {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
+        $perEmailIpBlocked = RateLimiter::tooManyAttempts(
+            $this->throttleKey(),
+            self::MAX_PER_EMAIL_IP
+        );
+        $perEmailBlocked = RateLimiter::tooManyAttempts(
+            $this->emailThrottleKey(),
+            self::MAX_PER_EMAIL
+        );
+
+        if (! $perEmailIpBlocked && ! $perEmailBlocked) {
             return;
         }
 
         event(new Lockout($this));
 
-        $seconds = RateLimiter::availableIn($this->throttleKey());
+        $seconds = max(
+            $perEmailIpBlocked ? RateLimiter::availableIn($this->throttleKey()) : 0,
+            $perEmailBlocked ? RateLimiter::availableIn($this->emailThrottleKey()) : 0
+        );
+
+        Log::warning('admin.login.locked', [
+            'email_hash' => $this->emailHash(),
+            'ip' => $this->ip(),
+            'retry_after_seconds' => $seconds,
+        ]);
 
         throw ValidationException::withMessages([
             'email' => trans('auth.throttle', [
@@ -88,5 +131,21 @@ class LoginRequest extends FormRequest
     public function throttleKey(): string
     {
         return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+    }
+
+    /**
+     * Kunci pembatas tambahan yang hanya memakai alamat email.
+     */
+    public function emailThrottleKey(): string
+    {
+        return 'login-email|'.Str::transliterate(Str::lower($this->string('email')));
+    }
+
+    /**
+     * Sidik email untuk log keamanan; nilai mentah tidak ditulis ke log.
+     */
+    private function emailHash(): string
+    {
+        return hash('sha256', Str::lower(trim((string) $this->input('email'))));
     }
 }
