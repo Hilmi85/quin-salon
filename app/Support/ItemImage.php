@@ -230,7 +230,9 @@ class ItemImage
         $baseUrl = trim((string) config('filesystems.item_image_base_url'));
 
         if ($baseUrl !== '') {
-            return rtrim($baseUrl, '/').'/'.basename($filename);
+            // Base URL adalah origin/domain publik bucket (tanpa /img_item_upload),
+            // sama seperti AWS_URL yang dipakai Storage::disk('s3')->url($path).
+            return rtrim($baseUrl, '/').'/'.$path;
         }
 
         return Storage::disk('s3')->url($path);

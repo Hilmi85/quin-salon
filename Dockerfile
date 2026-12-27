@@ -64,6 +64,6 @@ RUN composer dump-autoload --optimize --no-dev \
     && chown -R www-data:www-data storage bootstrap/cache public/img_item_upload \
     && chmod +x docker/entrypoint.sh
 
-EXPOSE 80
+EXPOSE 10000
 
 ENTRYPOINT ["docker/entrypoint.sh"]

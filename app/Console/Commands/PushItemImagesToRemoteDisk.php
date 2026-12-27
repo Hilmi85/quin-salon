@@ -40,6 +40,13 @@ class PushItemImagesToRemoteDisk extends Command
             }
 
             $filename = basename($path);
+
+            // Turunan WebP hanya dipakai untuk penyimpanan lokal; gambar remote
+            // selalu dilayani dari berkas aslinya (lihat ItemImage::remoteUrl).
+            if (! self::isOriginalImage($filename)) {
+                continue;
+            }
+
             $remotePath = ItemImage::DIRECTORY.'/'.$filename;
 
             if (! $force && $disk->exists($remotePath)) {
@@ -75,7 +82,7 @@ class PushItemImagesToRemoteDisk extends Command
         foreach (glob($directory.DIRECTORY_SEPARATOR.'*') ?: [] as $path) {
             $filename = basename($path);
 
-            if (str_ends_with(strtolower($filename), '.webp')) {
+            if (! self::isOriginalImage($filename)) {
                 continue;
             }
 
@@ -90,5 +97,17 @@ class PushItemImagesToRemoteDisk extends Command
                 'height' => (int) $info[1],
             ]);
         }
+    }
+
+    private static function isOriginalImage(string $filename): bool
+    {
+        if ($filename === '' || str_starts_with($filename, '.')) {
+            return false;
+        }
+
+        $lower = strtolower($filename);
+
+        return ! str_ends_with($lower, '.optimized.webp')
+            && ! preg_match('/\.\d+\.optimized\.webp$/', $lower);
     }
 }
