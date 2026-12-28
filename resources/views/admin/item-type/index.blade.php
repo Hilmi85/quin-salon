@@ -1,5 +1,6 @@
 @extends('admin.layouts.master')
 @section('title', 'Jenis')
+@section('main-class', 'admin-main-pin-footer')
 
 @section('content')
 <div class="page-content">

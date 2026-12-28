@@ -11,7 +11,7 @@
     <div id="app">
         @include('admin.layouts.__sidebar')
 
-        <div id="main">
+        <div id="main" class="@yield('main-class')">
             <header class="admin-topbar">
                 <div class="admin-topbar-start">
                     <button

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { transform } from 'esbuild';
@@ -108,9 +109,19 @@ stylesheet.walkRules((rule) => {
 // Output berada di public/assets/admin/css/, sedangkan app.css aslinya berada
 // di public/assets/admin/compiled/css/. Perbaiki path font relatif.
 // Ikon memakai font hasil subset di public/assets/admin/fonts/.
+// Sertakan hash isi font pada URL agar cache browser lama tidak menahan glyph
+// ikon yang baru ditambahkan ke subset.
+const iconFontPath = resolve(root, 'public/assets/admin/fonts/bootstrap-icons.woff2');
+const iconFontVersion = createHash('sha1')
+    .update(await readFile(iconFontPath))
+    .digest('hex')
+    .slice(0, 10);
 const withFixedUrls = stylesheet.toString()
     .replaceAll('url(../fonts/', 'url(../compiled/fonts/')
-    .replaceAll('url(../compiled/fonts/bootstrap-icons.woff2)', 'url(../fonts/bootstrap-icons.woff2)');
+    .replaceAll(
+        'url(../compiled/fonts/bootstrap-icons.woff2)',
+        `url(../fonts/bootstrap-icons.woff2?v=${iconFontVersion})`,
+    );
 
 const minified = await transform(withFixedUrls, {
     loader: 'css',

@@ -1,5 +1,6 @@
 @extends('admin.layouts.master')
 @section('title', 'Data Paket Bundling')
+@section('main-class', 'admin-main-pin-footer')
 
 @section('content')
 
