@@ -16,6 +16,7 @@ class SettingSeeder extends Seeder
             'whatsapp_number' => '089662103060',
             'email' => null,
             'address' => 'Sebani, Gadingrejo, Kota Pasuruan',
+            'maps_url' => 'https://www.google.com/maps/place/Salon+cinta/@-7.6492846,112.8903835,17z/data=!3m1!4b1!4m6!3m5!1s0x2dd7c55e5ab4c21f:0xd5f597344083066f!8m2!3d-7.6492846!4d112.8903835!16s%2Fg%2F11jz_rm4_f?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D',
             'opening_hours' => 'Senin - Sabtu, 08.00 - 20.00 WIB',
             'instagram_url' => 'https://www.instagram.com/quiin_salon',
             'facebook_url' => null,

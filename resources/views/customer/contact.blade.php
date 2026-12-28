@@ -14,9 +14,21 @@
     $waDisplay = $waLocal ? implode('-', str_split($waLocal, 4)) : null;
 
     $address = filled($site['address'] ?? null) ? $site['address'] : 'Sebani, Gadingrejo, Kota Pasuruan';
+    $mapsUrl = $site['maps_url'] ?? null;
     $mapQuery = rawurlencode($address . ', Indonesia');
-    $mapEmbedUrl = 'https://www.google.com/maps?q=' . $mapQuery . '&output=embed';
-    $mapLink = 'https://www.google.com/maps/search/?api=1&query=' . $mapQuery;
+    $mapLink = filled($mapsUrl)
+        ? $mapsUrl
+        : 'https://www.google.com/maps/search/?api=1&query=' . $mapQuery;
+
+    $mapsCoordinates = null;
+
+    if (filled($mapsUrl) && preg_match('/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/', $mapsUrl, $matches)) {
+        $mapsCoordinates = $matches[1] . ',' . $matches[2];
+    }
+
+    $mapEmbedUrl = filled($mapsCoordinates)
+        ? 'https://www.google.com/maps?q=' . rawurlencode($mapsCoordinates) . '&z=17&output=embed'
+        : 'https://www.google.com/maps?q=' . $mapQuery . '&output=embed';
 
     $instagramUrl = $site['instagram_url'] ?? null;
     $tiktokUrl = $site['tiktok_url'] ?? null;

@@ -28,7 +28,7 @@ test('admin catalog pages render successfully', function () {
     $this->get(route('bundles.create'))->assertOk();
     $this->get(route('bundles.edit', Bundle::firstOrFail()))->assertOk();
 
-    $this->get(route('settings.edit'))->assertOk()->assertSee('Pengaturan Situs');
+    $this->get(route('settings.edit'))->assertOk()->assertSee('Pengaturan Situs')->assertSee('URL Google Maps');
 });
 
 test('admin can create, update, and delete a category', function () {
@@ -179,6 +179,7 @@ test('admin can update site settings including whatsapp number and templates', f
         'whatsapp_number' => '081200001111',
         'email' => 'halo@quinsalon.my.id',
         'address' => 'Sebani, Gadingrejo, Kota Pasuruan',
+        'maps_url' => 'https://www.google.com/maps/place/Salon+cinta/@-7.6492846,112.8903835,17z',
         'opening_hours' => 'Setiap hari 08.00 - 21.00',
         'hero_title' => 'Judul Baru',
         'hero_subtitle' => 'Subjudul baru',
@@ -189,6 +190,7 @@ test('admin can update site settings including whatsapp number and templates', f
     expect(Setting::get('site_name'))->toBe('Quin Salon Pasuruan')
         ->and(Setting::get('contact_name'))->toBe('Kak Quin')
         ->and(Setting::get('whatsapp_number'))->toBe('081200001111')
+        ->and(Setting::get('maps_url'))->toBe('https://www.google.com/maps/place/Salon+cinta/@-7.6492846,112.8903835,17z')
         ->and(Setting::get('whatsapp_item_template'))->toBe('Halo {contact_name}: {item_name} {item_link}');
 
     $this->get(route('home'))

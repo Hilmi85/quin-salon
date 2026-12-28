@@ -61,6 +61,8 @@ test('contact page shows address, map, whatsapp, and social channels', function 
         ->assertSee('Kontak & Lokasi')
         ->assertSee('Sebani, Gadingrejo, Kota Pasuruan')
         ->assertSee('google.com/maps', false)
+        ->assertSee('google.com/maps/place/Salon+cinta', false)
+        ->assertSee('q=-7.6492846%2C112.8903835', false)
         ->assertSee('wa.me/6289662103060', false)
         ->assertSee('instagram.com/quiin_salon', false)
         ->assertSee('tiktok.com/@yanti.lana64', false)

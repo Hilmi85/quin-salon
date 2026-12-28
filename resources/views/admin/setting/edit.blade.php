@@ -153,6 +153,15 @@
                                     <input type="url" id="facebook_url" name="facebook_url" class="form-control" value="{{ $value('facebook_url') }}" placeholder="https://facebook.com/...">
                                 </div>
                             </div>
+
+                            <div class="admin-field span-2">
+                                <label for="maps_url" class="form-label">URL Google Maps</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-geo-alt" aria-hidden="true"></i></span>
+                                    <input type="url" id="maps_url" name="maps_url" class="form-control" value="{{ $value('maps_url') }}" placeholder="https://www.google.com/maps/place/..." maxlength="2048">
+                                </div>
+                                <span class="admin-field__hint">Dipakai untuk menampilkan peta dan tombol “Buka rute” di halaman kontak.</span>
+                            </div>
                         </div>
                     </div>
                 </section>
