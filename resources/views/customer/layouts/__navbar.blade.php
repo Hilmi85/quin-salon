@@ -4,7 +4,13 @@
     $waService = $waService ?? app(\App\Services\WhatsappRentalService::class);
     $waGeneralUrl = $waService->generalInquiry();
 
-    $isCatalogMenuActive = request()->routeIs('catalog') || request()->routeIs('catalog.*');
+    $isCatalogMenuActive = request()->routeIs('catalog')
+        || request()->routeIs('catalog.pakaian')
+        || request()->routeIs('catalog.aksesoris')
+        || request()->routeIs('catalog.rias')
+        || request()->routeIs('catalog.category')
+        || request()->routeIs('catalog.item');
+    $isBundleMenuActive = request()->routeIs('catalog.bundles') || request()->routeIs('catalog.bundle');
     $openingHours = $site['opening_hours'] ?? 'Senin - Sabtu, 08.00 - 20.00 WIB';
     $navAddress = $site['address'] ?? 'Jombang, Jawa Timur';
 @endphp
@@ -125,6 +131,14 @@
                             @endforeach
                         </div>
                     </div>
+
+                    <a
+                        href="{{ route('catalog.bundles') }}"
+                        class="nav-item nav-link nav-brand-link {{ $isBundleMenuActive ? 'active is-current' : '' }}"
+                        @if($isBundleMenuActive) aria-current="page" @endif
+                    >
+                        Paket Bundling
+                    </a>
 
                     <a
                         href="{{ route('contact') }}"

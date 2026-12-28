@@ -24,6 +24,7 @@ Route::get('/katalog/aksesoris', [IndexController::class, 'catalogGroup'])->defa
 Route::get('/katalog/rias', [IndexController::class, 'catalogGroup'])->defaults('group', 'rias')->name('catalog.rias');
 Route::get('/kategori/{category:slug}', [IndexController::class, 'category'])->name('catalog.category');
 Route::get('/katalog/{item}', [IndexController::class, 'showItem'])->name('catalog.item');
+Route::get('/paket', [IndexController::class, 'bundles'])->name('catalog.bundles');
 Route::get('/paket/{bundle:bundle_code}', [IndexController::class, 'showBundle'])->name('catalog.bundle');
 Route::get('/kontak', [IndexController::class, 'contact'])->name('contact');
 

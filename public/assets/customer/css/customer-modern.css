@@ -4323,6 +4323,10 @@ body.customer-site .qs-hover-zoom:hover img {
         align-items: end;
     }
 
+    body.customer-site .qs-filter-grid-bundles {
+        grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr) auto;
+    }
+
     body.customer-site .qs-filter-field-search,
     body.customer-site .qs-filter-submit {
         grid-column: auto;

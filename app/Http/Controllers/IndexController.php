@@ -94,6 +94,52 @@ class IndexController extends Controller
         return view('customer.item-detail', compact('item'));
     }
 
+    public function bundles(Request $request): View
+    {
+        $keyword = QueryString::string($request, 'q');
+        $sort = QueryString::string($request, 'sort');
+        $packageCategory = QueryString::string($request, 'kategori');
+
+        $packageCategories = Bundle::active()
+            ->whereNotNull('package_category')
+            ->where('package_category', '!=', '')
+            ->distinct()
+            ->orderBy('package_category')
+            ->pluck('package_category');
+
+        $query = Bundle::query()
+            ->with('bundleItems.item')
+            ->withCount('bundleItems')
+            ->where('is_active', true)
+            ->when($packageCategory !== '', fn ($builder) => $builder->where('package_category', $packageCategory))
+            ->when($keyword !== '', function ($builder) use ($keyword): void {
+                $builder->where(function ($sub) use ($keyword): void {
+                    $sub->where('bundle_name', 'like', "%{$keyword}%")
+                        ->orWhere('description', 'like', "%{$keyword}%")
+                        ->orWhere('package_category', 'like', "%{$keyword}%")
+                        ->orWhereHas('bundleItems.item', fn ($itemQuery) => $itemQuery->where('name', 'like', "%{$keyword}%"));
+                });
+            });
+
+        match ($sort) {
+            'price_low' => $query->orderBy('price')->orderBy('bundle_name'),
+            'price_high' => $query->orderByDesc('price')->orderBy('bundle_name'),
+            'name_asc' => $query->orderBy('bundle_name'),
+            default => $query->orderByDesc('created_at')->orderByDesc('id'),
+        };
+
+        $bundles = $query->paginate(9)->withQueryString();
+
+        return view('customer.bundles', [
+            'bundles' => $bundles,
+            'packageCategories' => $packageCategories,
+            'activePackageCategory' => $packageCategory,
+            'keyword' => $keyword,
+            'sort' => $sort,
+            'totalBundles' => $bundles->total(),
+        ]);
+    }
+
     public function showBundle(Bundle $bundle): View
     {
         abort_if(! $bundle->is_active, 404);

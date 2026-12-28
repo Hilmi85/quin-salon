@@ -111,6 +111,61 @@ test('catalog can be sorted by price', function () {
     $response->assertSeeInOrder(['Selendang dan Bros', 'Siger Pengantin', 'Kebaya Jawa Putri']);
 });
 
+test('bundle listing shows active bundles and supports search, category, and sort', function () {
+    Bundle::create([
+        'bundle_code' => 'PAKET_NONAKTIF_UJI',
+        'bundle_name' => 'Paket Nonaktif Uji',
+        'package_category' => 'Pernikahan',
+        'price' => 100000,
+        'is_active' => false,
+    ]);
+
+    $this->get(route('catalog.bundles'))
+        ->assertOk()
+        ->assertSee('Paket Bundling untuk Acara Anda')
+        ->assertSee('Paket Pengantin Jawa Lengkap')
+        ->assertSee('Paket Wisuda Lengkap')
+        ->assertSee('Paket Karnaval Nusantara')
+        ->assertSeeText('3 paket ditemukan')
+        ->assertDontSee('Paket Nonaktif Uji');
+
+    $this->get(route('catalog.bundles', ['q' => 'Kebaya']))
+        ->assertOk()
+        ->assertSee('Paket Pengantin Jawa Lengkap')
+        ->assertDontSee('Paket Karnaval Nusantara');
+
+    $this->get(route('catalog.bundles', ['kategori' => 'Wisuda']))
+        ->assertOk()
+        ->assertSee('Paket Wisuda Lengkap')
+        ->assertDontSee('Paket Pengantin Jawa Lengkap')
+        ->assertDontSee('Paket Karnaval Nusantara');
+
+    $this->get(route('catalog.bundles', ['sort' => 'price_low']))
+        ->assertOk()
+        ->assertSeeInOrder(['Paket Karnaval Nusantara', 'Paket Wisuda Lengkap', 'Paket Pengantin Jawa Lengkap']);
+
+    $this->get(route('catalog.bundles', ['q' => 'tidak-ada-yang-cocok']))
+        ->assertOk()
+        ->assertSee('Paket tidak ditemukan');
+});
+
+test('navbar links to bundle listing on customer pages', function () {
+    $bundlesUrl = route('catalog.bundles');
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('Paket Bundling')
+        ->assertSee('href="' . e($bundlesUrl) . '"', false);
+
+    $this->get(route('catalog.bundles'))
+        ->assertOk()
+        ->assertSee('aria-current="page"', false);
+
+    $this->get(route('catalog.bundle', $this->bundle))
+        ->assertOk()
+        ->assertSee('href="' . e($bundlesUrl) . '"', false);
+});
+
 test('inactive category and item detail pages return 404', function () {
     $category = Category::create([
         'cat_name' => 'Arsip',
@@ -187,6 +242,7 @@ test('whatsapp buttons are hidden when admin number is not configured', function
 
     $this->get(route('home'))->assertOk()->assertDontSee('wa.me/', false);
     $this->get(route('catalog.item', $this->item))->assertOk()->assertDontSee('wa.me/', false);
+    $this->get(route('catalog.bundles'))->assertOk()->assertDontSee('wa.me/', false);
     $this->get(route('catalog.bundle', $this->bundle))->assertOk()->assertDontSee('wa.me/', false);
 });
 

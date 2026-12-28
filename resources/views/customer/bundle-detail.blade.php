@@ -16,7 +16,7 @@
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb mb-0">
                 <li class="breadcrumb-item"><a href="{{ route('home') }}">Beranda</a></li>
-                <li class="breadcrumb-item"><a href="{{ route('home') }}#paket">Paket</a></li>
+                <li class="breadcrumb-item"><a href="{{ route('catalog.bundles') }}">Paket Bundling</a></li>
                 <li class="breadcrumb-item active" aria-current="page">{{ $bundle->bundle_name }}</li>
             </ol>
         </nav>

@@ -27,6 +27,7 @@
                     @foreach($navCategories->take(4) as $category)
                         <a href="{{ route('catalog.category', $category->slug) }}">{{ $category->cat_name }}</a>
                     @endforeach
+                    <a href="{{ route('catalog.bundles') }}">Paket bundling</a>
                     <a href="{{ route('contact') }}">Kontak &amp; lokasi</a>
                 </nav>
             </div>

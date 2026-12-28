@@ -389,10 +389,16 @@
                     <h2 class="section-title mb-2">Paket siap sewa</h2>
                     <p class="qs-on-dark mb-0 max-w-760">Paket berisi beberapa item sekaligus. Tanyakan ketersediaan dan detail paket melalui WhatsApp.</p>
                 </div>
-                <span class="qs-bundle-note">
-                    <i class="fa fa-gift" aria-hidden="true"></i>
-                    Satu paket, beberapa item
-                </span>
+                <div class="qs-section-aside">
+                    <span class="qs-bundle-note">
+                        <i class="fa fa-gift" aria-hidden="true"></i>
+                        Satu paket, beberapa item
+                    </span>
+                    <a href="{{ route('catalog.bundles') }}" class="qs-section-link">
+                        Lihat semua paket
+                        <i class="fa fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </div>
             </div>
 
             <div class="row g-4 g-lg-5 qs-stagger">
