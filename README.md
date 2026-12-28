@@ -1,37 +1,62 @@
 # Quin Salon
 
-Aplikasi **katalog dan pemesanan via WhatsApp** untuk Quin Salon: persewaan pakaian adat, pakaian karnaval, aksesoris, jasa rias, serta jasa lainnya.
+**Quin Salon** adalah usaha persewaan pakaian adat, pakaian karnaval, aksesoris, dan jasa rias di Jombang, Jawa Timur. Website ini menjadi **katalog online** yang membantu calon penyewa melihat koleksi Quin Salon dengan mudah, kapan saja, langsung dari ponsel atau komputer.
 
-Pengunjung tidak perlu membuat akun. Mereka langsung melihat informasi persewaan, menelusuri katalog per kategori, membuka detail item/paket, lalu menekan tombol **Sewa** yang membuka WhatsApp admin dengan pesan otomatis berisi nama item, harga, link produk, gambar, dan pertanyaan ketersediaan.
+Situs resmi: **https://quinsalon.my.id**
 
-## Fitur
+## Apa itu website Quin Salon?
 
-### Pengunjung (tanpa login)
+Website ini seperti brosur dan katalog digital Quin Salon yang bisa dibuka kapan saja. Di dalamnya, calon penyewa dapat melihat foto koleksi, informasi harga, deskripsi, kategori, dan paket yang tersedia.
 
-- Halaman beranda berisi informasi penting persewaan: jam operasional, lokasi, alur sewa, kategori layanan, item pilihan, dan paket bundling.
-- Navbar dinamis berisi menu per kategori (Baju Adat, Baju Karnaval, Aksesoris, Jasa Rias, Jasa Lainnya) yang dikelola admin.
-- Katalog dengan pencarian kata kunci, filter kategori/jenis, dan pengurutan harga/nama.
-- Halaman detail item: gambar, harga, satuan harga, tema/adat, peruntukan, deskripsi/informasi kebutuhan, tabel varian (ukuran, warna, harga, stok), dan item terkait.
-- Halaman detail paket bundling beserta daftar komponen item.
-- Tombol **Sewa** → `https://wa.me/<nomor admin>?text=...` dengan pesan otomatis (template dapat diubah admin).
-- Meta Open Graph (judul, deskripsi, gambar) agar link produk tampil rapi saat dibagikan.
+Jika tertarik dengan suatu item atau paket, pengunjung dapat langsung menghubungi admin melalui WhatsApp. Pesan yang terkirim otomatis berisi nama item, harga, tautan, dan gambar, sehingga admin lebih cepat memahami kebutuhan calon penyewa.
 
-### Admin (login email + password)
+Website ini **tidak memproses pembayaran atau pemesanan otomatis**. Semua konfirmasi ketersediaan, harga akhir, dan jadwal sewa dilakukan langsung bersama admin melalui WhatsApp.
 
-- Dashboard ringkasan katalog dan peringatan bila nomor WhatsApp belum diatur.
-- CRUD Kategori (slug, urutan, tampil di navbar, aktif/nonaktif).
-- CRUD Item (kategori, jenis item, harga, satuan harga, tema/adat, peruntukan, deskripsi, gambar dengan optimasi WebP, urutan, status).
-- CRUD Varian Item (ukuran, warna, harga, stok, status).
-- CRUD Paket Bundling beserta komponen dan jumlahnya.
-- Pengaturan Situs: identitas, kontak/WhatsApp, media sosial, konten beranda, dan template pesan WhatsApp (item, paket, umum).
-- Manajemen Pengguna admin dan Role.
-- Lupa password / reset password via email.
+## Untuk siapa website ini?
 
-## Teknologi
+- **Calon penyewa** yang ingin mencari pakaian adat, kostum karnaval, aksesoris, atau jasa rias untuk pernikahan, wisuda, acara adat, panggung, parade, dan acara lainnya.
+- **Admin dan pemilik Quin Salon** yang ingin menampilkan koleksi serta informasi layanan secara rapi dan selalu diperbarui.
 
-- **Laravel 12** (PHP 8.2+), Blade, Bootstrap 5 & Font Awesome (aset lokal untuk halaman publik).
-- **TiDB Cloud** (kompatibel MySQL) untuk database production, MySQL/MariaDB untuk lokal.
-- **Cloudflare R2** (S3-compatible) untuk penyimpanan gambar production; lokal memakai `public/img_item_upload`.
-- **Cloudflare** sebagai DNS, CDN, SSL, dan proteksi di depan aplikasi.
-- **Docker** (PHP 8.3 + Apache) untuk deploy ke Render/Koyeb/VPS.
+## Yang bisa dilakukan pengunjung
 
+- Melihat informasi lengkap tentang Quin Salon, termasuk jam operasional dan lokasi.
+- Menjelajahi katalog berdasarkan kategori, seperti pakaian adat, pakaian karnaval, aksesoris, dan jasa rias.
+- Mencari item tertentu dengan kata kunci.
+- Melihat foto, harga, deskripsi, tema, dan peruntukan setiap item.
+- Melihat paket bundling beserta isi dan harganya.
+- Menghubungi admin melalui WhatsApp hanya dengan satu klik.
+- Membuka website dari ponsel tanpa perlu membuat akun atau mengunduh aplikasi.
+
+## Yang bisa dilakukan admin
+
+Admin dapat mengelola isi website sendiri melalui halaman khusus admin, tanpa perlu menghubungi pembuat website setiap kali ada perubahan. Admin dapat:
+
+- Menambah, mengubah, atau menonaktifkan item katalog.
+- Mengunggah foto item dan mengatur harga, kategori, serta deskripsi.
+- Mengelola paket bundling dan item apa saja yang termasuk di dalamnya.
+- Mengatur kategori yang tampil di menu website.
+- Memperbarui nomor WhatsApp, alamat, jam operasional, media sosial, dan teks beranda.
+- Mengubah contoh pesan WhatsApp yang otomatis terisi saat pengunjung menghubungi admin.
+- Mengelola akun admin lain sesuai kebutuhan.
+
+## Alur pemesanan
+
+1. Pengunjung membuka website dan melihat-lihat katalog.
+2. Pengunjung memilih item atau paket yang diminati.
+3. Pengunjung menekan tombol **Sewa** atau **Tanya Ketersediaan**.
+4. WhatsApp terbuka dengan pesan yang sudah terisi otomatis.
+5. Admin membalas untuk mengonfirmasi ketersediaan, harga, dan jadwal.
+
+## Manfaat website ini
+
+- Katalog Quin Salon dapat dilihat kapan saja tanpa harus datang terlebih dahulu.
+- Informasi harga dan koleksi lebih rapi, konsisten, dan mudah diperbarui.
+- Calon penyewa tidak perlu mengetik ulang nama item atau harga saat menghubungi admin.
+- Admin lebih cepat menanggapi karena pesan WhatsApp sudah berisi detail item yang diminati.
+- Tampilan dapat dibuka dengan nyaman di ponsel maupun komputer.
+
+## Catatan penting
+
+- Website ini bukan toko online dengan pembayaran langsung. Transaksi tetap dilakukan bersama admin Quin Salon.
+- Ketersediaan setiap item dikonfirmasi oleh admin melalui WhatsApp.
+- Foto dan informasi pada katalog dapat berubah sewaktu-waktu sesuai koleksi yang tersedia.
