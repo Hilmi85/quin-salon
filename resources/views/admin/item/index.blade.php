@@ -1,5 +1,7 @@
 @extends('admin.layouts.master')
 @section('title', 'Data Item')
+@section('html-class', 'admin-lock-zoom')
+@section('viewport', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no')
 
 @section('content')
 @php

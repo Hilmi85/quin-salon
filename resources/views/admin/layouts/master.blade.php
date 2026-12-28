@@ -85,6 +85,28 @@
                 window.location.reload();
             }
         });
+
+        // Cegah zoom out/pinch pada halaman tabel katalog (Kategori, Jenis,
+        // Item, Paket Bundling) tanpa mengganggu gulir halaman dan tabel.
+        (function () {
+            if (!document.documentElement.classList.contains('admin-lock-zoom')) {
+                return;
+            }
+
+            if (window.matchMedia && !window.matchMedia('(max-width: 767.98px)').matches) {
+                return;
+            }
+
+            document.addEventListener('gesturestart', function (event) {
+                event.preventDefault();
+            }, { passive: false });
+
+            document.addEventListener('touchmove', function (event) {
+                if (event.touches && event.touches.length > 1) {
+                    event.preventDefault();
+                }
+            }, { passive: false });
+        })();
     </script>
 
     <script defer src="{{ asset('assets/admin/static/js/components/dark.js') }}"></script>
