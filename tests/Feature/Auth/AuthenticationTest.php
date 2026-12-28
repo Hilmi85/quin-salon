@@ -22,7 +22,12 @@ test('admin login screen can be rendered from its canonical route', function () 
 
     $response
         ->assertStatus(200)
-        ->assertSee('action="'.route('admin.login.store').'"', false);
+        ->assertSee('action="'.route('admin.login.store').'"', false)
+        ->assertSee("event.persisted", false);
+
+    expect((string) $response->headers->get('Cache-Control'))
+        ->toContain('no-store')
+        ->toContain('no-cache');
 });
 
 test('legacy login route redirects to the canonical admin login', function () {

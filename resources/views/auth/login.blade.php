@@ -212,6 +212,12 @@
     </main>
 
     <script>
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) {
+                window.location.reload();
+            }
+        });
+
         function togglePasswordField(inputId, button) {
             const input = document.getElementById(inputId);
             const icon = button.querySelector('i');

@@ -5,7 +5,10 @@ use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('guest')->group(function () {
+Route::middleware([
+    'guest',
+    'cache.headers:no_store;no_cache;must_revalidate;max_age=0;private',
+])->group(function () {
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('login', [AuthenticatedSessionController::class, 'create'])->name('login');
         Route::post('login', [AuthenticatedSessionController::class, 'store'])->name('login.store');

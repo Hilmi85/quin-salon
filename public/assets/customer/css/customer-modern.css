@@ -387,10 +387,13 @@ body.customer-site .qs-marquee-track {
     display: flex;
     width: max-content;
     animation: qs-marquee 38s linear infinite;
+    will-change: transform;
 }
 
-body.customer-site .qs-marquee:hover .qs-marquee-track {
-    animation-play-state: paused;
+@media (hover: hover) and (pointer: fine) {
+    body.customer-site .qs-marquee:hover .qs-marquee-track {
+        animation-play-state: paused;
+    }
 }
 
 body.customer-site .qs-marquee-group {
@@ -4743,7 +4746,6 @@ body.customer-site .qs-hover-zoom:hover img {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    body.customer-site .qs-marquee-track,
     body.customer-site .qs-hero-image img,
     body.customer-site .qs-live-dot::after,
     body.customer-site .brand-navbar .qs-dropdown-menu.show {
