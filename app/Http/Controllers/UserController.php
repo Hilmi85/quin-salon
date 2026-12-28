@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -106,6 +107,12 @@ class UserController extends Controller
 
         $user->update($validated);
 
+        // Perubahan kredensial atau hak akses membatalkan seluruh sesi
+        // "ingat saya" yang masih memakai token lama.
+        if ($user->wasChanged(['password', 'email', 'role_id'])) {
+            $user->forceFill(['remember_token' => Str::random(60)])->save();
+        }
+
         return redirect()->route('users.index')->with('success', 'User berhasil diperbarui.');
     }
 
@@ -115,6 +122,9 @@ class UserController extends Controller
             return redirect()->route('users.index')->with('error', 'Anda tidak dapat menghapus akun yang sedang digunakan.');
         }
 
+        // Rotasi token sebelum soft delete agar cookie "ingat saya" lama
+        // tetap tidak berlaku seandainya data pengguna dipulihkan.
+        $user->forceFill(['remember_token' => Str::random(60)])->save();
         $user->delete();
 
         return redirect()->route('users.index')->with('success', 'User berhasil dihapus.');

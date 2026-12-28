@@ -47,7 +47,9 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Aplikasi tidak memakai disk lokal untuk file privat; matikan
+            // route signed /storage/{path} agar tidak ada permukaan tambahan.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

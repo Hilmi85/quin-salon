@@ -2,6 +2,10 @@
     <FilesMatch "^\.">
         Require all denied
     </FilesMatch>
+
+    <FilesMatch "(?i)(\.(?:env|log|sql|bak|old|orig|save|swp|ini|yml|yaml|lock|md|zip|tar|gz)$|^composer\.|^artisan$)">
+        Require all denied
+    </FilesMatch>
 </IfModule>
 
 <IfModule mod_rewrite.c>

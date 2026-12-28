@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\EnforceAdminIdleTimeout;
 use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,6 +23,7 @@ class AuthenticatedSessionController extends Controller
         $request->authenticate();
         $request->session()->regenerate();
         $request->session()->forget('url.intended');
+        $request->session()->put(EnforceAdminIdleTimeout::SESSION_KEY, now()->getTimestamp());
 
         return redirect()->route('dashboard');
     }

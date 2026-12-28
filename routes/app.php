@@ -9,6 +9,7 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\AdminAuditLog;
+use App\Http\Middleware\EnforceAdminIdleTimeout;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -37,6 +38,7 @@ Route::get('/kontak', [IndexController::class, 'contact'])->name('contact');
 Route::middleware([
     'auth',
     'role:admin',
+    EnforceAdminIdleTimeout::class,
     'cache.headers:no_store;no_cache;must_revalidate;max_age=0;private',
     AdminAuditLog::class,
 ])->prefix('admin')->group(function () {
@@ -57,4 +59,9 @@ Route::middleware([
 });
 
 // Alias nama route lama agar tautan/redirect yang masih memakai name('dashboard') tetap berjalan.
-Route::get('/admin', fn () => redirect()->route('dashboard'))->middleware(['auth', 'role:admin']);
+Route::get('/admin', fn () => redirect()->route('dashboard'))->middleware([
+    'auth',
+    'role:admin',
+    EnforceAdminIdleTimeout::class,
+    'cache.headers:no_store;no_cache;must_revalidate;max_age=0;private',
+]);

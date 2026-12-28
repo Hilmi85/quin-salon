@@ -23,6 +23,12 @@ class LoginRequest extends FormRequest
      */
     private const MAX_PER_EMAIL = 20;
 
+    /**
+     * Batas percobaan gagal per alamat IP dalam satu jendela waktu.
+     * Mencegah password spraying ke banyak email dari satu sumber.
+     */
+    private const MAX_PER_IP = 30;
+
     private const DECAY_SECONDS = 900;
 
     /**
@@ -64,6 +70,7 @@ class LoginRequest extends FormRequest
         if (! $authenticated) {
             RateLimiter::hit($this->throttleKey(), self::DECAY_SECONDS);
             RateLimiter::hit($this->emailThrottleKey(), self::DECAY_SECONDS);
+            RateLimiter::hit($this->ipThrottleKey(), self::DECAY_SECONDS);
 
             Log::warning('admin.login.failed', [
                 'email_hash' => $this->emailHash(),
@@ -77,6 +84,7 @@ class LoginRequest extends FormRequest
 
         RateLimiter::clear($this->throttleKey());
         RateLimiter::clear($this->emailThrottleKey());
+        RateLimiter::clear($this->ipThrottleKey());
 
         Log::info('admin.login.success', [
             'user_id' => Auth::id(),
@@ -99,8 +107,12 @@ class LoginRequest extends FormRequest
             $this->emailThrottleKey(),
             self::MAX_PER_EMAIL
         );
+        $perIpBlocked = RateLimiter::tooManyAttempts(
+            $this->ipThrottleKey(),
+            self::MAX_PER_IP
+        );
 
-        if (! $perEmailIpBlocked && ! $perEmailBlocked) {
+        if (! $perEmailIpBlocked && ! $perEmailBlocked && ! $perIpBlocked) {
             return;
         }
 
@@ -108,7 +120,8 @@ class LoginRequest extends FormRequest
 
         $seconds = max(
             $perEmailIpBlocked ? RateLimiter::availableIn($this->throttleKey()) : 0,
-            $perEmailBlocked ? RateLimiter::availableIn($this->emailThrottleKey()) : 0
+            $perEmailBlocked ? RateLimiter::availableIn($this->emailThrottleKey()) : 0,
+            $perIpBlocked ? RateLimiter::availableIn($this->ipThrottleKey()) : 0
         );
 
         Log::warning('admin.login.locked', [
@@ -139,6 +152,14 @@ class LoginRequest extends FormRequest
     public function emailThrottleKey(): string
     {
         return 'login-email|'.Str::transliterate(Str::lower($this->string('email')));
+    }
+
+    /**
+     * Kunci pembatas per alamat IP, tanpa memandang email.
+     */
+    public function ipThrottleKey(): string
+    {
+        return 'login-ip|'.$this->ip();
     }
 
     /**

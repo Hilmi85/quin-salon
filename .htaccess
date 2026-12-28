@@ -1,0 +1,23 @@
+# Docroot aplikasi di InfinityFree adalah folder htdocs (berisi app, config,
+# .env, dan public). Semua request publik diarahkan ke folder public, dan
+# berkas sensitif di root aplikasi diblokir sebagai lapisan pertahanan tambahan.
+<IfModule mod_autoindex.c>
+    Options -Indexes
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Blokir dotfile dan direktori sensitif (kecuali ACME challenge untuk SSL).
+    RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,L]
+
+    # Arahkan semua request ke folder public Laravel, kecuali .well-known.
+    RewriteCond %{REQUEST_URI} !^/(?:public|\.well-known)/
+    RewriteRule ^(.*)$ /public/$1 [L]
+</IfModule>
+
+<IfModule mod_authz_core.c>
+    <FilesMatch "(?i)(^\.|^composer\.(json|lock)$|^artisan$)">
+        Require all denied
+    </FilesMatch>
+</IfModule>

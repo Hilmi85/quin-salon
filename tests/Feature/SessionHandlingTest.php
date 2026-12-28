@@ -15,10 +15,10 @@ beforeEach(function () {
     });
 });
 
-test('session uses an eight hour idle lifetime', function () {
+test('session lifetime is eligible for idle timeout enforcement and expires on browser close', function () {
     expect(config('session.lifetime'))
         ->toBe(480)
-        ->and(config('session.expire_on_close'))->toBeFalse();
+        ->and(config('session.expire_on_close'))->toBeTrue();
 });
 
 test('customer token mismatch returns to the previous page and keeps non-sensitive input', function () {

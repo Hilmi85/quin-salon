@@ -17,11 +17,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // Produksi berjalan di belakang proxy Cloudflare + Render. Header
-        // X-Forwarded-Proto/Port diperlukan agar skema HTTPS terbaca benar;
-        // header Host sengaja tidak dipercaya agar kanonisasi APP_URL aman.
+        // Produksi berjalan langsung di LiteSpeed InfinityFree tanpa reverse
+        // proxy. Hanya loopback yang dipercaya sebagai proxy agar header
+        // X-Forwarded-* dari klien tidak dapat memalsukan IP/skema (mis.
+        // untuk mem-bypass rate limit login).
         $middleware->trustProxies(
-            at: '*',
+            at: ['127.0.0.1', '::1'],
             headers: Request::HEADER_X_FORWARDED_FOR
                 | Request::HEADER_X_FORWARDED_PROTO
                 | Request::HEADER_X_FORWARDED_PORT,
