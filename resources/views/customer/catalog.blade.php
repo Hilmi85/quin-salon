@@ -9,6 +9,7 @@
         'baju-karnaval' => 'pakaian',
         'aksesoris' => 'aksesoris',
         'jasa-rias' => 'rias',
+        'l2-skincare' => 'skincare',
     ];
     $activeGroupKey = $catalogGroup ?? ($activeCategory ? ($groupKeyBySlug[$activeCategory->slug] ?? null) : null);
 

@@ -45,6 +45,13 @@ class CategorySeeder extends Seeder
                 'show_in_navbar' => false,
                 'sort_order' => 5,
             ],
+            [
+                'cat_name' => 'L2 Skincare',
+                'slug' => 'l2-skincare',
+                'description' => 'Produk dan perawatan kulit L2 Skincare untuk melengkapi rutinitas kecantikan Anda.',
+                'show_in_navbar' => true,
+                'sort_order' => 6,
+            ],
         ];
 
         foreach ($categories as $category) {

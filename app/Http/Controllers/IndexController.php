@@ -31,6 +31,11 @@ class IndexController extends Controller
             'description' => 'Layanan rias pengantin, wisuda, dan acara spesial.',
             'slugs' => ['jasa-rias'],
         ],
+        'skincare' => [
+            'label' => 'L2 Skincare',
+            'description' => 'Pilihan produk dan perawatan L2 Skincare untuk melengkapi rutinitas kecantikan Anda.',
+            'slugs' => ['l2-skincare'],
+        ],
     ];
 
     public function index(): View

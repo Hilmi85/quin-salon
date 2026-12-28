@@ -167,6 +167,48 @@ test('navbar links to bundle listing on customer pages', function () {
         ->assertSee('href="' . e($bundlesUrl) . '"', false);
 });
 
+test('l2 skincare navbar link opens the shared catalog layout', function () {
+    $category = Category::firstOrCreate(
+        ['slug' => 'l2-skincare'],
+        [
+            'cat_name' => 'L2 Skincare',
+            'description' => 'Produk perawatan kulit L2 Skincare.',
+            'show_in_navbar' => true,
+            'sort_order' => 6,
+            'is_active' => true,
+        ]
+    );
+
+    Item::create([
+        'name' => 'Serum L2 Skincare',
+        'category_id' => $category->id,
+        'price' => 150000,
+        'price_unit' => 'per paket',
+        'item_type' => 'aksesoris',
+        'is_active' => true,
+        'sort_order' => 1,
+    ]);
+
+    $skincareUrl = route('catalog.skincare');
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('L2 Skincare')
+        ->assertSee('href="' . e($skincareUrl) . '"', false);
+
+    $this->get($skincareUrl)
+        ->assertOk()
+        ->assertSee('L2 Skincare')
+        ->assertSee('Serum L2 Skincare')
+        ->assertSee('1</strong> item ditemukan', false)
+        ->assertDontSee('Kebaya Jawa Putri')
+        ->assertSee('href="' . e($skincareUrl) . '"', false);
+
+    $this->get(route('catalog.category', $category->slug))
+        ->assertOk()
+        ->assertSee('Serum L2 Skincare');
+});
+
 test('inactive category and item detail pages return 404', function () {
     $category = Category::create([
         'cat_name' => 'Arsip',

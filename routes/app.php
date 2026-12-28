@@ -23,6 +23,7 @@ Route::get('/katalog', [IndexController::class, 'catalog'])->name('catalog');
 Route::get('/katalog/pakaian', [IndexController::class, 'catalogGroup'])->defaults('group', 'pakaian')->name('catalog.pakaian');
 Route::get('/katalog/aksesoris', [IndexController::class, 'catalogGroup'])->defaults('group', 'aksesoris')->name('catalog.aksesoris');
 Route::get('/katalog/rias', [IndexController::class, 'catalogGroup'])->defaults('group', 'rias')->name('catalog.rias');
+Route::get('/katalog/l2-skincare', [IndexController::class, 'catalogGroup'])->defaults('group', 'skincare')->name('catalog.skincare');
 Route::get('/kategori/{category:slug}', [IndexController::class, 'category'])->name('catalog.category');
 Route::get('/katalog/{item}', [IndexController::class, 'showItem'])->name('catalog.item');
 Route::get('/paket', [IndexController::class, 'bundles'])->name('catalog.bundles');

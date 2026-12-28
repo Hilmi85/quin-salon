@@ -10,6 +10,9 @@
         || request()->routeIs('catalog.rias')
         || request()->routeIs('catalog.category')
         || request()->routeIs('catalog.item');
+    $isSkincareMenuActive = request()->routeIs('catalog.skincare')
+        || (request()->routeIs('catalog.category')
+            && request()->route('category')?->slug === 'l2-skincare');
     $isBundleMenuActive = request()->routeIs('catalog.bundles') || request()->routeIs('catalog.bundle');
     $openingHours = $site['opening_hours'] ?? 'Senin - Sabtu, 08.00 - 20.00 WIB';
     $navAddress = $site['address'] ?? 'Sebani, Gadingrejo, Kota Pasuruan';
@@ -109,6 +112,7 @@
                             </a>
                             <div class="dropdown-divider"></div>
                             @foreach(\App\Http\Controllers\IndexController::CATALOG_GROUPS as $groupKey => $group)
+                                @continue($groupKey === 'skincare')
                                 @php
                                     $groupRoute = 'catalog.' . $groupKey;
                                     $groupIsActive = request()->routeIs($groupRoute)
@@ -131,6 +135,14 @@
                             @endforeach
                         </div>
                     </div>
+
+                    <a
+                        href="{{ route('catalog.skincare') }}"
+                        class="nav-item nav-link nav-brand-link {{ $isSkincareMenuActive ? 'active is-current' : '' }}"
+                        @if($isSkincareMenuActive) aria-current="page" @endif
+                    >
+                        L2 Skincare
+                    </a>
 
                     <a
                         href="{{ route('catalog.bundles') }}"
