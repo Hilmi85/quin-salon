@@ -26,7 +26,7 @@ test('home page shows rental information, categories, and navigation', function 
         ->assertSee('Jasa Lainnya')
         ->assertSee('Kebaya Jawa Putri')
         ->assertSee('Paket Pengantin Jawa Lengkap')
-        ->assertSee('wa.me/6281234567890', false);
+        ->assertSee('wa.me/6289662103060', false);
 });
 
 test('navbar only lists active categories marked for navbar ordered by sort order', function () {
@@ -56,17 +56,16 @@ test('navbar only lists active categories marked for navbar ordered by sort orde
 });
 
 test('contact page shows address, map, whatsapp, and social channels', function () {
-    Setting::set('instagram_url', 'https://www.instagram.com/quinsalon');
-    Setting::set('tiktok_url', 'https://www.tiktok.com/@quinsalon');
-
     $this->get(route('contact'))
         ->assertOk()
         ->assertSee('Kontak & Lokasi')
-        ->assertSee('Jombang, Jawa Timur')
+        ->assertSee('Sebani, Gadingrejo, Kota Pasuruan')
         ->assertSee('google.com/maps', false)
-        ->assertSee('wa.me/6281234567890', false)
-        ->assertSee('instagram.com/quinsalon', false)
-        ->assertSee('tiktok.com/@quinsalon', false)
+        ->assertSee('wa.me/6289662103060', false)
+        ->assertSee('instagram.com/quiin_salon', false)
+        ->assertSee('tiktok.com/@yanti.lana64', false)
+        ->assertSee('@quiin_salon')
+        ->assertSee('@yanti.lana64')
         ->assertSee('Buka rute')
         ->assertSee('Jam operasional');
 });
@@ -196,7 +195,7 @@ test('item detail shows price and a whatsapp rental button', function () {
     $expectedLink = app(WhatsappRentalService::class)->itemInquiry($this->item);
 
     $response->assertSee(e($expectedLink), false);
-    $response->assertSee('wa.me/6281234567890', false);
+    $response->assertSee('wa.me/6289662103060', false);
 
     $decoded = urldecode($expectedLink);
     expect($decoded)

@@ -12,7 +12,7 @@
         || request()->routeIs('catalog.item');
     $isBundleMenuActive = request()->routeIs('catalog.bundles') || request()->routeIs('catalog.bundle');
     $openingHours = $site['opening_hours'] ?? 'Senin - Sabtu, 08.00 - 20.00 WIB';
-    $navAddress = $site['address'] ?? 'Jombang, Jawa Timur';
+    $navAddress = $site['address'] ?? 'Sebani, Gadingrejo, Kota Pasuruan';
 @endphp
 
 <header class="container-fluid fixed-top px-0 brand-navbar">

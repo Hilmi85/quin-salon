@@ -13,7 +13,7 @@
     $waLocal = $waNumber ? preg_replace('/^62/', '0', $waNumber) : null;
     $waDisplay = $waLocal ? implode('-', str_split($waLocal, 4)) : null;
 
-    $address = filled($site['address'] ?? null) ? $site['address'] : 'Jombang, Jawa Timur';
+    $address = filled($site['address'] ?? null) ? $site['address'] : 'Sebani, Gadingrejo, Kota Pasuruan';
     $mapQuery = rawurlencode($address . ', Indonesia');
     $mapEmbedUrl = 'https://www.google.com/maps?q=' . $mapQuery . '&output=embed';
     $mapLink = 'https://www.google.com/maps/search/?api=1&query=' . $mapQuery;

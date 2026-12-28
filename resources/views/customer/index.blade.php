@@ -242,7 +242,7 @@
             <span class="qs-info-icon" aria-hidden="true"><i class="fa fa-location-dot"></i></span>
             <div>
                 <strong>Lokasi</strong>
-                <span>{{ $site['address'] ?? 'Jombang, Jawa Timur' }}</span>
+                <span>{{ $site['address'] ?? 'Sebani, Gadingrejo, Kota Pasuruan' }}</span>
             </div>
         </div>
 

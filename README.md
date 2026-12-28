@@ -1,6 +1,6 @@
 # Quin Salon
 
-**Quin Salon** adalah usaha persewaan pakaian adat, pakaian karnaval, aksesoris, dan jasa rias di Jombang, Jawa Timur. Website ini menjadi **katalog online** yang membantu calon penyewa melihat koleksi Quin Salon dengan mudah, kapan saja, langsung dari ponsel atau komputer.
+**Quin Salon** adalah usaha persewaan pakaian adat, pakaian karnaval, aksesoris, dan jasa rias di Sebani, Gadingrejo, Kota Pasuruan. Website ini menjadi **katalog online** yang membantu calon penyewa melihat koleksi Quin Salon dengan mudah, kapan saja, langsung dari ponsel atau komputer.
 
 Situs resmi: **https://quinsalon.my.id**
 

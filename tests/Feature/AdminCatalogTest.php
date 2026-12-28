@@ -174,11 +174,11 @@ test('admin can create and update a bundle with its items', function () {
 
 test('admin can update site settings including whatsapp number and templates', function () {
     $this->put(route('settings.update'), [
-        'site_name' => 'Quin Salon Jombang',
+        'site_name' => 'Quin Salon Pasuruan',
         'contact_name' => 'Kak Quin',
         'whatsapp_number' => '081200001111',
-        'email' => 'halo@quinsalon.com',
-        'address' => 'Jombang',
+        'email' => 'halo@quinsalon.my.id',
+        'address' => 'Sebani, Gadingrejo, Kota Pasuruan',
         'opening_hours' => 'Setiap hari 08.00 - 21.00',
         'hero_title' => 'Judul Baru',
         'hero_subtitle' => 'Subjudul baru',
@@ -186,14 +186,14 @@ test('admin can update site settings including whatsapp number and templates', f
         'whatsapp_item_template' => 'Halo {contact_name}: {item_name} {item_link}',
     ])->assertRedirect(route('settings.edit'));
 
-    expect(Setting::get('site_name'))->toBe('Quin Salon Jombang')
+    expect(Setting::get('site_name'))->toBe('Quin Salon Pasuruan')
         ->and(Setting::get('contact_name'))->toBe('Kak Quin')
         ->and(Setting::get('whatsapp_number'))->toBe('081200001111')
         ->and(Setting::get('whatsapp_item_template'))->toBe('Halo {contact_name}: {item_name} {item_link}');
 
     $this->get(route('home'))
         ->assertOk()
-        ->assertSee('Quin Salon Jombang')
+        ->assertSee('Quin Salon Pasuruan')
         ->assertSee('Judul Baru')
         ->assertSee('wa.me/6281200001111', false);
 });

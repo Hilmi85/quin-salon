@@ -18,8 +18,8 @@ class UserSeeder extends Seeder
         $admin->fill([
             'fullname' => 'Administrator Quin Salon',
             'email' => 'admin@quinsalon.com',
-            'phone' => '081234567890',
-            'address' => 'Jombang, Jawa Timur',
+            'phone' => '089662103060',
+            'address' => 'Sebani, Gadingrejo, Kota Pasuruan',
             'role_id' => $adminRoleId,
             'deleted_at' => null,
         ]);
