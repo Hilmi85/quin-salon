@@ -77,6 +77,16 @@
         </div>
     </div>
 
+    <script>
+        // Muat ulang halaman admin bila dipulihkan dari back-forward cache
+        // setelah logout/idle timeout agar data admin tidak tampil kembali.
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) {
+                window.location.reload();
+            }
+        });
+    </script>
+
     <script defer src="{{ asset('assets/admin/static/js/components/dark.js') }}"></script>
     <script defer src="{{ asset('assets/admin/compiled/js/app.js') }}"></script>
 
