@@ -61,8 +61,8 @@
                 </div>
             </x-admin.table-controls>
 
-            <div class="table-responsive">
-                <table class="table align-middle">
+            <div class="table-responsive admin-table-stack-wrap">
+                <table class="table align-middle admin-table-stack">
                     <thead>
                         <tr>
                             <th scope="col" style="width: 80px;">Urutan</th>
@@ -77,10 +77,10 @@
                     <tbody>
                         @forelse($categories as $category)
                             <tr>
-                                <td class="admin-cell-no">
+                                <td class="admin-cell-no" data-label="Urutan">
                                     <span class="admin-code">{{ $category->sort_order }}</span>
                                 </td>
-                                <td data-primary>
+                                <td data-primary data-label="Nama kategori">
                                     <span class="admin-cell-name">{{ $category->cat_name }}</span>
                                     @if($category->description)
                                         <span class="admin-cell-sub">{{ \Illuminate\Support\Str::limit($category->description, 70) }}</span>

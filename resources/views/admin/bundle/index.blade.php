@@ -63,8 +63,8 @@
                 </div>
             </x-admin.table-controls>
 
-            <div class="table-responsive">
-                <table class="table align-middle">
+            <div class="table-responsive admin-table-stack-wrap">
+                <table class="table align-middle admin-table-stack">
                     <thead>
                         <tr>
                             <th scope="col" style="width: 56px;">No</th>
@@ -81,8 +81,8 @@
                     <tbody>
                         @forelse($bundles as $index => $bundle)
                             <tr>
-                                <td class="admin-cell-no">{{ $bundles->firstItem() + $index }}</td>
-                                <td data-thumb>
+                                <td class="admin-cell-no" data-label="No">{{ $bundles->firstItem() + $index }}</td>
+                                <td data-thumb data-label="Gambar">
                                     <img
                                         src="{{ $bundle->image_url }}"
                                         @if($bundle->image_srcset) srcset="{{ $bundle->image_srcset }}" sizes="52px" @endif
@@ -95,7 +95,7 @@
                                         onerror="this.onerror=null;this.removeAttribute('srcset');this.removeAttribute('sizes');this.src='{{ asset('img_item_upload/default.jpg') }}';"
                                     >
                                 </td>
-                                <td data-primary>
+                                <td data-primary data-label="Paket">
                                     <span class="admin-cell-name">{{ $bundle->bundle_name }}</span>
                                     <span class="admin-cell-sub"><span class="admin-code">{{ $bundle->bundle_code }}</span></span>
                                 </td>

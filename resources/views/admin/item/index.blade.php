@@ -87,8 +87,8 @@
                 </div>
             </x-admin.table-controls>
 
-            <div class="table-responsive">
-                <table class="table align-middle">
+            <div class="table-responsive admin-table-stack-wrap">
+                <table class="table align-middle admin-table-stack">
                     <thead>
                         <tr>
                             <th scope="col" style="width: 56px;">No</th>
@@ -104,8 +104,8 @@
                     <tbody>
                         @forelse($items as $index => $item)
                             <tr>
-                                <td class="admin-cell-no">{{ $items->firstItem() + $index }}</td>
-                                <td data-thumb>
+                                <td class="admin-cell-no" data-label="No">{{ $items->firstItem() + $index }}</td>
+                                <td data-thumb data-label="Gambar">
                                     <img
                                         src="{{ $item->image_url }}"
                                         @if($item->image_srcset) srcset="{{ $item->image_srcset }}" sizes="52px" @endif
@@ -118,7 +118,7 @@
                                         onerror="this.onerror=null;this.removeAttribute('srcset');this.removeAttribute('sizes');this.src='{{ asset('img_item_upload/default.jpg') }}';"
                                     >
                                 </td>
-                                <td data-primary>
+                                <td data-primary data-label="Nama item">
                                     <span class="admin-cell-name">{{ $item->name }}</span>
                                     <span class="admin-cell-sub">Urutan tampil {{ $item->sort_order }}</span>
                                 </td>

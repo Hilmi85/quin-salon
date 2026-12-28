@@ -1617,5 +1617,97 @@ html:root .admin-topbar-menu__icon {
     }
 }
 
+/* ==========================================================================
+   Tabel admin empat fitur katalog (Kategori, Jenis, Item, Paket Bundling)
+   pada ponsel: kartu bertumpuk tanpa gulir horizontal agar halaman tidak
+   dapat diperkecil/zoom out menjadi tampilan lebar seperti desktop.
+   ========================================================================== */
+
+@media (max-width: 767.98px) {
+    html:root .admin-panel .admin-table-stack-wrap {
+        overflow: visible;
+        border: 0;
+        border-radius: 0;
+    }
+
+    html:root .admin-panel .admin-table-stack-wrap::before {
+        display: none;
+        content: none;
+    }
+
+    html:root .admin-panel .admin-table-stack-wrap .table.admin-table-stack:not(:has(.admin-table-empty-row)) {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+    }
+
+    html:root .admin-panel .admin-table-stack-wrap .table.admin-table-stack:not(:has(.admin-table-empty-row)) thead {
+        display: none;
+    }
+
+    html:root .admin-panel .admin-table-stack-wrap .table.admin-table-stack:not(:has(.admin-table-empty-row)) tbody {
+        display: block;
+    }
+
+    html:root .admin-panel .admin-table-stack-wrap .table.admin-table-stack:not(:has(.admin-table-empty-row)) tbody tr {
+        display: block;
+        margin-bottom: 0.75rem;
+        border: 1px solid var(--admin-line);
+        border-radius: var(--admin-radius);
+        background: var(--admin-paper);
+        overflow: hidden;
+    }
+
+    html:root .admin-panel .admin-table-stack-wrap .table.admin-table-stack:not(:has(.admin-table-empty-row)) tbody tr:last-child {
+        margin-bottom: 0;
+    }
+
+    html:root .admin-panel .admin-table-stack-wrap .table.admin-table-stack:not(:has(.admin-table-empty-row)) tbody td {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        padding: 0.55rem 0.75rem;
+        border: 0;
+        border-bottom: 1px solid var(--admin-line);
+        text-align: left;
+        white-space: normal;
+    }
+
+    html:root .admin-panel .admin-table-stack-wrap .table.admin-table-stack:not(:has(.admin-table-empty-row)) tbody td:last-child {
+        border-bottom: 0;
+    }
+
+    html:root .admin-panel .admin-table-stack-wrap .table.admin-table-stack:not(:has(.admin-table-empty-row)) tbody td::before {
+        display: block;
+        margin-bottom: 0.2rem;
+        color: var(--admin-muted);
+        content: attr(data-label);
+        font-family: var(--admin-font);
+        font-size: 0.64rem;
+        font-weight: 700;
+        letter-spacing: 0.09em;
+        line-height: 1.35;
+        text-transform: uppercase;
+    }
+
+    html:root .admin-panel .admin-table-stack-wrap .table.admin-table-stack:not(:has(.admin-table-empty-row)) tbody td[data-primary] {
+        min-width: 0;
+    }
+
+    html:root .admin-panel .admin-table-stack-wrap .table.admin-table-stack:not(:has(.admin-table-empty-row)) tbody td[data-thumb] img {
+        display: block;
+    }
+
+    html:root .admin-panel .admin-table-stack-wrap .table.admin-table-stack:not(:has(.admin-table-empty-row)) tbody td[data-actions] {
+        white-space: normal;
+    }
+
+    html:root .admin-panel .admin-table-stack-wrap .table.admin-table-stack:not(:has(.admin-table-empty-row)) tbody td[data-actions] .admin-row-actions {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+    }
+}
+
 
 
