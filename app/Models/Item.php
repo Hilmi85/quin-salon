@@ -52,6 +52,11 @@ class Item extends Model
         return $this->belongsTo(Category::class);
     }
 
+    public function itemType()
+    {
+        return $this->belongsTo(ItemType::class, 'item_type', 'slug')->withTrashed();
+    }
+
     public function bundleItems()
     {
         return $this->hasMany(BundleItem::class);

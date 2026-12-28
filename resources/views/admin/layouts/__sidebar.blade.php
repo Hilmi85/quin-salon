@@ -47,6 +47,12 @@
                         <span>Kategori</span>
                     </a>
                 </li>
+                <li class="sidebar-item {{ request()->routeIs('item-types.*') ? 'active' : '' }}">
+                    <a href="{{ route('item-types.index') }}" class="sidebar-link" @if(request()->routeIs('item-types.*')) aria-current="page" @endif>
+                        <i class="bi bi-collection" aria-hidden="true"></i>
+                        <span>Jenis</span>
+                    </a>
+                </li>
                 <li class="sidebar-item {{ request()->routeIs('items.*') ? 'active' : '' }}">
                     <a href="{{ route('items.index') }}" class="sidebar-link" @if(request()->routeIs('items.*')) aria-current="page" @endif>
                         <i class="bi bi-bag" aria-hidden="true"></i>

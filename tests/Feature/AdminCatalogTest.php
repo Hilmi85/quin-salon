@@ -3,6 +3,7 @@
 use App\Models\Bundle;
 use App\Models\Category;
 use App\Models\Item;
+use App\Models\ItemType;
 use App\Models\Setting;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -19,6 +20,9 @@ test('admin catalog pages render successfully', function () {
 
     $this->get(route('categories.index'))->assertOk()->assertSee('Pakaian Adat');
     $this->get(route('categories.create'))->assertOk()->assertSee('Tambah Kategori');
+
+    $this->get(route('item-types.index'))->assertOk()->assertSee('Pakaian');
+    $this->get(route('item-types.create'))->assertOk()->assertSee('Tambah Jenis');
 
     $this->get(route('items.index'))->assertOk()->assertSee('Kebaya Jawa Putri');
     $this->get(route('items.create'))->assertOk()->assertSee('Tambah Item');
@@ -206,4 +210,80 @@ test('admin dashboard warns when whatsapp number is empty', function () {
     $this->get(route('dashboard'))
         ->assertOk()
         ->assertSee('Nomor WhatsApp admin belum diatur');
+});
+
+test('admin can create, update, and delete an item type', function () {
+    $this->post(route('item-types.store'), [
+        'name' => 'Serum Wajah',
+        'slug' => '',
+        'description' => 'Produk perawatan wajah.',
+        'sort_order' => 9,
+        'is_active' => '1',
+    ])->assertRedirect(route('item-types.index'));
+
+    $itemType = ItemType::where('slug', 'serum-wajah')->firstOrFail();
+    expect($itemType->name)->toBe('Serum Wajah')
+        ->and($itemType->description)->toBe('Produk perawatan wajah.')
+        ->and($itemType->sort_order)->toBe(9)
+        ->and($itemType->is_active)->toBeTrue();
+
+    $this->get(route('items.create'))
+        ->assertOk()
+        ->assertSee('Serum Wajah');
+
+    $category = Category::where('slug', 'baju-adat')->firstOrFail();
+    $this->post(route('items.store'), [
+        'name' => 'Serum L2 Uji',
+        'price' => 150000,
+        'category_id' => $category->id,
+        'item_type' => 'serum-wajah',
+        'is_active' => '1',
+    ])->assertRedirect(route('items.index'));
+
+    $item = Item::where('name', 'Serum L2 Uji')->firstOrFail();
+    expect($item->item_type)->toBe('serum-wajah');
+
+    $this->delete(route('item-types.destroy', $itemType))
+        ->assertRedirect(route('item-types.index'))
+        ->assertSessionHas('error');
+    expect($itemType->fresh())->not->toBeNull();
+
+    $this->put(route('item-types.update', $itemType), [
+        'name' => 'Serum Wajah Premium',
+        'slug' => 'serum-wajah-premium',
+        'description' => 'Diperbarui.',
+        'sort_order' => 10,
+        'is_active' => '0',
+    ])->assertRedirect(route('item-types.index'));
+
+    $itemType->refresh();
+    expect($itemType->name)->toBe('Serum Wajah Premium')
+        ->and($itemType->slug)->toBe('serum-wajah-premium')
+        ->and($itemType->is_active)->toBeFalse()
+        ->and($item->fresh()->item_type)->toBe('serum-wajah-premium');
+
+    $unusedType = ItemType::create([
+        'name' => 'Masker',
+        'slug' => 'masker',
+        'sort_order' => 11,
+        'is_active' => true,
+    ]);
+
+    $this->delete(route('item-types.destroy', $unusedType))
+        ->assertRedirect(route('item-types.index'));
+
+    expect(ItemType::withTrashed()->find($unusedType->id)->trashed())->toBeTrue();
+});
+
+test('item validation rejects an unknown item type', function () {
+    $category = Category::where('slug', 'baju-adat')->firstOrFail();
+
+    $this->post(route('items.store'), [
+        'name' => 'Item Jenis Asing',
+        'price' => 100000,
+        'category_id' => $category->id,
+        'item_type' => 'jenis-tidak-ada',
+    ])->assertSessionHasErrors('item_type');
+
+    expect(Item::where('name', 'Item Jenis Asing')->exists())->toBeFalse();
 });

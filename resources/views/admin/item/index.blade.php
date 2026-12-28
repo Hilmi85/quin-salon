@@ -129,7 +129,7 @@
                                     @endif
                                 </td>
                                 <td data-label="Jenis">
-                                    <span class="admin-cell-name">{{ \App\Support\ItemOptions::label($item->item_type) }}</span>
+                                    <span class="admin-cell-name">{{ $item->itemType->name ?? \App\Support\ItemOptions::label($item->item_type) }}</span>
                                     @if($item->gender)
                                         <span class="admin-cell-sub">{{ $item->gender }}</span>
                                     @endif

@@ -3,6 +3,7 @@
 use App\Models\Bundle;
 use App\Models\Category;
 use App\Models\Item;
+use App\Models\ItemType;
 use App\Models\Setting;
 use App\Services\WhatsappRentalService;
 use Database\Seeders\DatabaseSeeder;
@@ -167,7 +168,7 @@ test('navbar links to bundle listing on customer pages', function () {
         ->assertSee('href="' . e($bundlesUrl) . '"', false);
 });
 
-test('l2 skincare navbar link opens the shared catalog layout', function () {
+test('l2 skincare has a dedicated page that reuses the catalog layout', function () {
     $category = Category::firstOrCreate(
         ['slug' => 'l2-skincare'],
         [
@@ -179,17 +180,26 @@ test('l2 skincare navbar link opens the shared catalog layout', function () {
         ]
     );
 
+    $serumType = ItemType::create([
+        'name' => 'Serum',
+        'slug' => 'serum-l2',
+        'description' => 'Serum perawatan wajah.',
+        'sort_order' => 10,
+        'is_active' => true,
+    ]);
+
     Item::create([
         'name' => 'Serum L2 Skincare',
         'category_id' => $category->id,
         'price' => 150000,
         'price_unit' => 'per paket',
-        'item_type' => 'aksesoris',
+        'item_type' => $serumType->slug,
         'is_active' => true,
         'sort_order' => 1,
     ]);
 
     $skincareUrl = route('catalog.skincare');
+    expect($skincareUrl)->toBe(url('/l2-skincare'));
 
     $this->get(route('home'))
         ->assertOk()
@@ -198,15 +208,27 @@ test('l2 skincare navbar link opens the shared catalog layout', function () {
 
     $this->get($skincareUrl)
         ->assertOk()
+        ->assertSee('qs-catalog-hero', false)
+        ->assertSee('qs-item-card', false)
         ->assertSee('L2 Skincare')
         ->assertSee('Serum L2 Skincare')
         ->assertSee('1</strong> item ditemukan', false)
+        ->assertSee('Serum')
         ->assertDontSee('Kebaya Jawa Putri')
         ->assertSee('href="' . e($skincareUrl) . '"', false);
 
-    $this->get(route('catalog.category', $category->slug))
+    $this->get(route('catalog.skincare', ['jenis' => $serumType->slug]))
         ->assertOk()
-        ->assertSee('Serum L2 Skincare');
+        ->assertSee('Serum L2 Skincare')
+        ->assertSee('aria-current="page"', false);
+
+    $this->get('/katalog/l2-skincare')
+        ->assertStatus(301)
+        ->assertRedirect($skincareUrl);
+
+    $this->get(route('catalog.category', $category->slug))
+        ->assertStatus(301)
+        ->assertRedirect($skincareUrl);
 });
 
 test('inactive category and item detail pages return 404', function () {

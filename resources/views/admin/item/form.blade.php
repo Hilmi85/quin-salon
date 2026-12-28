@@ -99,6 +99,7 @@
                                     <option value="{{ $value }}" @selected(old('item_type', $item->item_type) === $value)>{{ $label }}</option>
                                 @endforeach
                             </select>
+                            <span class="admin-field__hint">Pilihan jenis dikelola melalui menu <a href="{{ route('item-types.index') }}">Jenis</a>.</span>
                             @error('item_type')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
 

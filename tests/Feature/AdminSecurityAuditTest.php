@@ -34,6 +34,9 @@ test('guests and non admin users cannot open admin edit pages or mutate catalog 
         ->assertRedirect(route('admin.login', absolute: false));
     $this->delete(route('items.destroy', $item))
         ->assertRedirect(route('admin.login', absolute: false));
+    $this->get(route('item-types.index'))->assertRedirect(route('admin.login', absolute: false));
+    $this->post(route('item-types.store'), ['name' => 'Jenis Tamu'])
+        ->assertRedirect(route('admin.login', absolute: false));
 
     expect($item->fresh()->name)->toBe($originalName);
 

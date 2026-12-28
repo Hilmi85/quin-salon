@@ -2,6 +2,9 @@
 
 namespace App\Support;
 
+use App\Models\Item;
+use App\Models\ItemType;
+
 final class ItemOptions
 {
     public const TYPE_CLOTHING = 'pakaian';
@@ -14,12 +17,25 @@ final class ItemOptions
 
     public static function types(): array
     {
-        return config('rental.item_types', [
-            self::TYPE_CLOTHING => 'Pakaian',
-            self::TYPE_ACCESSORY => 'Aksesoris',
-            self::TYPE_MAKEUP_SERVICE => 'Jasa Rias',
-            self::TYPE_OTHER_SERVICE => 'Jasa Lainnya',
-        ]);
+        try {
+            return ItemType::options(true);
+        } catch (\Throwable) {
+            return config('rental.item_types', [
+                self::TYPE_CLOTHING => 'Pakaian',
+                self::TYPE_ACCESSORY => 'Aksesoris',
+                self::TYPE_MAKEUP_SERVICE => 'Jasa Rias',
+                self::TYPE_OTHER_SERVICE => 'Jasa Lainnya',
+            ]);
+        }
+    }
+
+    public static function allTypes(): array
+    {
+        try {
+            return ItemType::options(false);
+        } catch (\Throwable) {
+            return self::types();
+        }
     }
 
     public static function values(): array
@@ -34,6 +50,16 @@ final class ItemOptions
         }
 
         $key = self::key($value);
+        $types = self::types();
+
+        foreach (array_keys($types) as $type) {
+            $typeKey = self::key($type);
+            $altKey = self::key(str_replace('_', '-', (string) $type));
+
+            if ($typeKey === $key || $altKey === $key) {
+                return (string) $type;
+            }
+        }
 
         $aliases = [
             'pakaian' => self::TYPE_CLOTHING,
@@ -64,21 +90,30 @@ final class ItemOptions
             return $aliases[$key];
         }
 
-        foreach (self::values() as $type) {
-            if (self::key($type) === $key) {
-                return $type;
-            }
-        }
-
         return $nullable ? null : self::TYPE_CLOTHING;
     }
 
     public static function label(mixed $value): string
     {
+        $types = self::allTypes();
+        $key = self::key($value);
+
+        foreach ($types as $slug => $name) {
+            if (self::key($slug) === $key || self::key(str_replace('_', '-', (string) $slug)) === $key) {
+                return $name;
+            }
+        }
+
         $canonical = self::canonicalType($value, true);
 
-        return self::types()[$canonical]
-            ?? str((string) ($canonical ?: 'item'))->replace('_', ' ')->title()->toString();
+        if ($canonical !== null && isset($types[$canonical])) {
+            return $types[$canonical];
+        }
+
+        $fallback = $canonical ?: (is_scalar($value) ? (string) $value : 'item');
+        $fallback = preg_replace('/[_-]+/', ' ', $fallback) ?? $fallback;
+
+        return str($fallback)->title()->toString();
     }
 
     public static function icon(mixed $value): string
@@ -86,8 +121,8 @@ final class ItemOptions
         return match (self::canonicalType($value, true)) {
             self::TYPE_CLOTHING => 'fa-shirt',
             self::TYPE_ACCESSORY => 'fa-crown',
-            self::TYPE_MAKEUP_SERVICE => 'fa-wand-magic-sparkles',
-            self::TYPE_OTHER_SERVICE => 'fa-hand-sparkles',
+            self::TYPE_MAKEUP_SERVICE, 'jasa-rias' => 'fa-wand-magic-sparkles',
+            self::TYPE_OTHER_SERVICE, 'jasa-lainnya' => 'fa-hand-sparkles',
             default => 'fa-box',
         };
     }
@@ -106,7 +141,7 @@ final class ItemOptions
     {
         return in_array(
             self::canonicalType($value, true),
-            [self::TYPE_MAKEUP_SERVICE, self::TYPE_OTHER_SERVICE],
+            [self::TYPE_MAKEUP_SERVICE, self::TYPE_OTHER_SERVICE, 'jasa-rias', 'jasa-lainnya'],
             true
         );
     }
@@ -134,7 +169,7 @@ final class ItemOptions
     {
         return array_values(array_filter(array_unique(array_merge(
             ['Jawa', 'Sunda', 'Bali', 'Minang', 'Betawi', 'Dayak', 'Nusantara', 'Karnaval'],
-            \App\Models\Item::withTrashed()
+            Item::withTrashed()
                 ->whereNotNull('adat_category')
                 ->where('adat_category', '!=', '')
                 ->distinct()

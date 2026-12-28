@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Item;
 use App\Support\ItemOptions;
 use App\Support\QueryString;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -30,11 +31,6 @@ class IndexController extends Controller
             'label' => 'Jasa Rias',
             'description' => 'Layanan rias pengantin, wisuda, dan acara spesial.',
             'slugs' => ['jasa-rias'],
-        ],
-        'skincare' => [
-            'label' => 'L2 Skincare',
-            'description' => 'Pilihan produk dan perawatan L2 Skincare untuk melengkapi rutinitas kecantikan Anda.',
-            'slugs' => ['l2-skincare'],
         ],
     ];
 
@@ -74,9 +70,13 @@ class IndexController extends Controller
         return $this->listing($request);
     }
 
-    public function category(Request $request, Category $category): View
+    public function category(Request $request, Category $category): View|RedirectResponse
     {
         abort_if(! $category->is_active, 404);
+
+        if ($category->slug === 'l2-skincare') {
+            return redirect()->route('catalog.skincare', [], 301);
+        }
 
         return $this->listing($request, $category);
     }

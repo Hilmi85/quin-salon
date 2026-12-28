@@ -112,7 +112,6 @@
                             </a>
                             <div class="dropdown-divider"></div>
                             @foreach(\App\Http\Controllers\IndexController::CATALOG_GROUPS as $groupKey => $group)
-                                @continue($groupKey === 'skincare')
                                 @php
                                     $groupRoute = 'catalog.' . $groupKey;
                                     $groupIsActive = request()->routeIs($groupRoute)
@@ -135,7 +134,6 @@
                             @endforeach
                         </div>
                     </div>
-
                     <a
                         href="{{ route('catalog.skincare') }}"
                         class="nav-item nav-link nav-brand-link {{ $isSkincareMenuActive ? 'active is-current' : '' }}"

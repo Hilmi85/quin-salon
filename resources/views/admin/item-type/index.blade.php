@@ -1,0 +1,142 @@
+@extends('admin.layouts.master')
+@section('title', 'Jenis')
+
+@section('content')
+<div class="page-content">
+    <x-admin.page-header
+        eyebrow="Katalog · Jenis"
+        title="Data Jenis"
+        description="Jenis menentukan pilihan pada formulir item, seperti pakaian, aksesoris, atau jenis produk skincare."
+    >
+        <a href="{{ route('items.index') }}" class="btn btn-light border">
+            <i class="bi bi-bag" aria-hidden="true"></i>
+            Lihat item
+        </a>
+        <a href="{{ route('item-types.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            Tambah Jenis
+        </a>
+    </x-admin.page-header>
+
+    <section class="admin-panel" aria-labelledby="item-type-list-title">
+        <header class="admin-panel__head">
+            <div>
+                <h2 class="admin-panel__title" id="item-type-list-title">Daftar jenis</h2>
+                <p class="admin-panel__sub">Urutan, jumlah item, dan status tiap jenis item.</p>
+            </div>
+        </header>
+
+        <div class="admin-panel__body">
+            @if(session('success'))
+                <div class="alert alert-success alert-dismissible fade show" role="status">
+                    <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
+                    {{ session('success') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+                </div>
+            @endif
+
+            @if(session('error'))
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
+                    {{ session('error') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+                </div>
+            @endif
+
+            <x-admin.table-controls
+                :action="route('item-types.index')"
+                :paginator="$itemTypes"
+                search-placeholder="Nama, slug, atau deskripsi"
+                search-id="item-types-search"
+                per-page-id="item-types-per-page"
+                filter-id="item-types-filters"
+            >
+                <div class="admin-table-filter-field">
+                    <label for="item-types-status" class="form-label">Status</label>
+                    <select id="item-types-status" name="is_active" class="form-select">
+                        <option value="">Semua status</option>
+                        <option value="1" @selected(request('is_active') === '1')>Aktif</option>
+                        <option value="0" @selected(request('is_active') === '0')>Tidak Aktif</option>
+                    </select>
+                </div>
+            </x-admin.table-controls>
+
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th scope="col" style="width: 80px;">Urutan</th>
+                            <th scope="col">Nama jenis</th>
+                            <th scope="col">Slug</th>
+                            <th scope="col">Item</th>
+                            <th scope="col" style="width: 150px;">Status</th>
+                            <th scope="col" style="width: 120px;" class="text-end">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($itemTypes as $itemType)
+                            <tr>
+                                <td class="admin-cell-no">
+                                    <span class="admin-code">{{ $itemType->sort_order }}</span>
+                                </td>
+                                <td data-primary>
+                                    <span class="admin-cell-name">{{ $itemType->name }}</span>
+                                    @if($itemType->description)
+                                        <span class="admin-cell-sub">{{ \Illuminate\Support\Str::limit($itemType->description, 70) }}</span>
+                                    @endif
+                                </td>
+                                <td data-label="Slug"><span class="admin-code">{{ $itemType->slug }}</span></td>
+                                <td data-label="Item">
+                                    <span class="admin-cell-name">{{ $itemType->items_count }}</span>
+                                    <span class="admin-cell-sub">item terdaftar</span>
+                                </td>
+                                <td data-label="Status">
+                                    <x-admin.active-status
+                                        :active="$itemType->is_active"
+                                        active-description="Tersedia pada formulir item."
+                                        inactive-description="Tidak ditawarkan untuk item baru."
+                                    />
+                                </td>
+                                <td data-label="Aksi" data-actions>
+                                    <div class="admin-row-actions">
+                                        <a
+                                            href="{{ route('item-types.edit', $itemType) }}"
+                                            class="admin-icon-btn is-edit"
+                                            title="Edit {{ $itemType->name }}"
+                                            aria-label="Edit {{ $itemType->name }}"
+                                        >
+                                            <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                                        </a>
+
+                                        <form action="{{ route('item-types.destroy', $itemType) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus jenis ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button
+                                                type="submit"
+                                                class="admin-icon-btn is-delete"
+                                                title="Hapus {{ $itemType->name }}"
+                                                aria-label="Hapus {{ $itemType->name }}"
+                                            >
+                                                <i class="bi bi-trash3" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <x-admin.table-empty colspan="6" message="Belum ada data jenis.">
+                                <a href="{{ route('item-types.create') }}" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+                                    Tambah jenis pertama
+                                </a>
+                            </x-admin.table-empty>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            <x-admin.table-pagination :paginator="$itemTypes" />
+        </div>
+    </section>
+</div>
+@endsection

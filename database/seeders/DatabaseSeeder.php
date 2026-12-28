@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             SettingSeeder::class,
             CategorySeeder::class,
+            ItemTypeSeeder::class,
             ItemSeeder::class,
             BundleSeeder::class,
         ]);

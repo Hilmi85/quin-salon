@@ -22,7 +22,7 @@ class ItemController extends Controller
         $itemType = ItemOptions::canonicalType($request->query('item_type'), true);
         $status = $request->query('is_active');
 
-        $items = Item::with('category')
+        $items = Item::with(['category', 'itemType'])
             ->when($search, function ($query, string $search): void {
                 $query->where(function ($sub) use ($search): void {
                     $sub->where('name', 'like', "%{$search}%")
@@ -42,7 +42,7 @@ class ItemController extends Controller
         return view('admin.item.index', [
             'items' => $items,
             'categories' => Category::ordered()->get(),
-            'itemTypeOptions' => ItemOptions::types(),
+            'itemTypeOptions' => ItemOptions::allTypes(),
         ]);
     }
 
@@ -50,7 +50,7 @@ class ItemController extends Controller
     {
         $item = new Item([
             'is_active' => true,
-            'item_type' => ItemOptions::TYPE_CLOTHING,
+            'item_type' => array_key_first(ItemOptions::types()) ?? ItemOptions::TYPE_CLOTHING,
             'price' => 0,
             'sort_order' => (int) Item::max('sort_order') + 1,
         ]);
@@ -147,10 +147,16 @@ class ItemController extends Controller
 
     private function form(Item $item): View
     {
+        $itemTypeOptions = ItemOptions::types();
+
+        if ($item->item_type && ! array_key_exists($item->item_type, $itemTypeOptions)) {
+            $itemTypeOptions[$item->item_type] = ItemOptions::label($item->item_type).' (nonaktif)';
+        }
+
         return view('admin.item.form', [
             'item' => $item,
             'categories' => Category::ordered()->get(),
-            'itemTypeOptions' => ItemOptions::types(),
+            'itemTypeOptions' => $itemTypeOptions,
             'priceUnitOptions' => ItemOptions::priceUnits(),
             'genderOptions' => ItemOptions::genders(),
             'themeOptions' => ItemOptions::themeSuggestions(),
@@ -159,13 +165,15 @@ class ItemController extends Controller
 
     private function validated(Request $request, ?Item $item = null): array
     {
+        $rawItemType = $this->cleanText($request->input('item_type'));
+
         $request->merge([
             'name' => $this->cleanText($request->input('name')),
             'description' => $this->cleanText($request->input('description')),
             'price_unit' => $this->cleanText($request->input('price_unit')),
             'adat_category' => $this->cleanText($request->input('adat_category')),
             'gender' => $this->cleanText($request->input('gender')),
-            'item_type' => ItemOptions::canonicalType($request->input('item_type')),
+            'item_type' => ItemOptions::canonicalType($rawItemType, true) ?? $rawItemType,
         ]);
 
         $validated = $request->validate([
@@ -177,7 +185,11 @@ class ItemController extends Controller
                 'required',
                 Rule::exists('categories', 'id')->whereNull('deleted_at'),
             ],
-            'item_type' => ['required', Rule::in(ItemOptions::values())],
+            'item_type' => [
+                'required',
+                'string',
+                Rule::exists('item_types', 'slug')->whereNull('deleted_at'),
+            ],
             'adat_category' => ['nullable', 'string', 'max:255'],
             'gender' => ['nullable', Rule::in(ItemOptions::genders())],
             'img' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
@@ -188,6 +200,7 @@ class ItemController extends Controller
             'img.mimes' => 'Format foto harus JPG, JPEG, PNG, atau WEBP.',
             'img.max' => 'Ukuran foto maksimal 5 MB.',
             'price_unit.in' => 'Satuan harga tidak dikenal.',
+            'item_type.exists' => 'Jenis item tidak dikenal. Tambahkan jenis terlebih dahulu melalui menu Jenis.',
         ]);
 
         $validated['is_active'] = $request->boolean('is_active');
