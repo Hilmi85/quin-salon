@@ -63,8 +63,8 @@
                 </div>
             </x-admin.table-controls>
 
-            <div class="table-responsive admin-table-stack-wrap">
-                <table class="table align-middle admin-table-stack">
+            <div class="table-responsive">
+                <table class="table align-middle">
                     <thead>
                         <tr>
                             <th scope="col" style="width: 56px;">No</th>
