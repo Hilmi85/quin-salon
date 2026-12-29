@@ -18,9 +18,6 @@
     # Manifest Vite hanya dibutuhkan server-side; jangan diekspos ke publik.
     RewriteRule ^(?:public/)?build/manifest\.json$ - [F,L]
 
-    # security.txt ada di public/.well-known agar sejalan dengan docroot Laravel lokal.
-    RewriteRule ^\.well-known/security\.txt$ public/.well-known/security.txt [L]
-
     # Arahkan semua request ke folder public Laravel, kecuali .well-known.
     RewriteCond %{REQUEST_URI} !^/(?:public|\.well-known)/
     RewriteRule ^(.*)$ /public/$1 [L]

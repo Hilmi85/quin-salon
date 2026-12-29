@@ -58,6 +58,7 @@ test('public routes memakai rate limiter bernama', function () {
 test('robots, security.txt, dan aturan server tersedia di public', function () {
     expect(public_path('robots.txt'))->toBeReadableFile();
     expect(public_path('.well-known/security.txt'))->toBeReadableFile();
+    expect(base_path('.well-known/security.txt'))->toBeReadableFile();
     expect(public_path('.htaccess'))->toBeReadableFile();
 
     expect(file_get_contents(public_path('robots.txt')))
