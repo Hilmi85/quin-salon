@@ -5,12 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\Role;
 use App\Models\User;
 use App\Support\AdminTable;
+use App\Support\QueryString;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -24,10 +26,10 @@ class UserController extends Controller
         $users = User::with('role')
             ->when($search, function ($query, string $search): void {
                 $query->where(function ($sub) use ($search): void {
-                    $sub->where('username', 'like', "%{$search}%")
-                        ->orWhere('fullname', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%")
-                        ->orWhere('phone', 'like', "%{$search}%");
+                    QueryString::whereLike($sub, 'username', $search);
+                    QueryString::whereLike($sub, 'fullname', $search, 'or');
+                    QueryString::whereLike($sub, 'email', $search, 'or');
+                    QueryString::whereLike($sub, 'phone', $search, 'or');
                 });
             })
             ->when($roleId > 0, fn ($query) => $query->where('role_id', $roleId))
@@ -122,6 +124,19 @@ class UserController extends Controller
             return redirect()->route('users.index')->with('error', 'Anda tidak dapat menghapus akun yang sedang digunakan.');
         }
 
+        // Jangan biarkan administrator terakhir dihapus dan menghilangkan
+        // akses panel administrator.
+        if ($user->role?->role_name === 'admin') {
+            $anotherAdminExists = User::query()
+                ->whereKeyNot($user->id)
+                ->whereHas('role', fn ($query) => $query->where('role_name', 'admin'))
+                ->exists();
+
+            if (! $anotherAdminExists) {
+                return redirect()->route('users.index')->with('error', 'Administrator terakhir tidak dapat dihapus karena akan menghilangkan akses panel administrator.');
+            }
+        }
+
         // Rotasi token sebelum soft delete agar cookie "ingat saya" lama
         // tetap tidak berlaku seandainya data pengguna dipulihkan.
         $user->forceFill(['remember_token' => Str::random(60)])->save();
@@ -142,14 +157,17 @@ class UserController extends Controller
             ],
             'phone' => ['nullable', 'string', 'max:30'],
             'email' => [
-                'nullable',
+                'required',
                 'email',
                 'max:255',
                 Rule::unique('users', 'email')->ignore($user?->id),
             ],
             'address' => ['nullable', 'string', 'max:1000'],
-            'password' => [$user ? 'nullable' : 'required', 'string', 'min:8', 'confirmed'],
-            'role_id' => ['required', 'exists:roles,id'],
+            'password' => [$user ? 'nullable' : 'required', Password::defaults(), 'confirmed'],
+            'role_id' => [
+                'required',
+                Rule::exists('roles', 'id')->whereNull('deleted_at'),
+            ],
         ]);
     }
 }

@@ -2933,6 +2933,10 @@ body.customer-site .qs-detail-panel .text-soft.lh-comfy {
     line-height: 1.78;
 }
 
+body.customer-site .qs-desc-multiline {
+    white-space: pre-line;
+}
+
 body.customer-site .qs-price-panel {
     margin-bottom: 1.5rem;
     padding: 1.2rem 1.3rem;

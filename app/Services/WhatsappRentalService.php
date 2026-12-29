@@ -84,7 +84,10 @@ TEXT;
 
     public function bundleInquiry(Bundle $bundle): ?string
     {
-        $bundle->loadMissing('bundleItems.item');
+        // Hanya komponen yang tampil di publik yang boleh disebut di pesan WA.
+        $bundleItems = $bundle->visibleBundleItems()
+            ->with('item')
+            ->get();
 
         $duration = $bundle->rental_duration_days
             ? ' / '.$bundle->rental_duration_days.' hari'
@@ -99,8 +102,8 @@ TEXT;
                 '{bundle_category}' => $bundle->package_category ?: '-',
                 '{bundle_link}' => route('catalog.bundle', ['bundle' => $bundle->bundle_code]),
                 '{bundle_image}' => $bundle->image_url,
-                '{bundle_items}' => $bundle->bundleItems
-                    ->map(fn ($bundleItem) => ($bundleItem->item?->name ?? '-').($bundleItem->quantity > 1 ? ' x'.$bundleItem->quantity : ''))
+                '{bundle_items}' => $bundleItems
+                    ->map(fn ($bundleItem) => $bundleItem->item->name.($bundleItem->quantity > 1 ? ' x'.$bundleItem->quantity : ''))
                     ->implode(', '),
             ]
         );

@@ -229,6 +229,10 @@ test('login failures are rate limited per IP across different email addresses', 
     $ip = '203.0.113.50';
     $ipKey = 'login-ip|'.$ip;
     RateLimiter::clear($ipKey);
+    $throttlePrefix = trim(\Illuminate\Support\Str::before(
+        __('auth.throttle', ['seconds' => 'N', 'minutes' => 'N']),
+        'N'
+    ));
 
     try {
         $blockedAt = null;
@@ -244,7 +248,7 @@ test('login failures are rate limited per IP across different email addresses', 
 
             $message = (string) session('errors')->first('email');
 
-            if (str_contains($message, 'Too many login attempts')) {
+            if (str_contains($message, $throttlePrefix)) {
                 $blockedAt = $i;
                 break;
             }

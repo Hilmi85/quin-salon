@@ -87,7 +87,9 @@ class RoleController extends Controller
                 ->with('error', 'Role admin tidak dapat dihapus.');
         }
 
-        if ($role->users()->exists()) {
+        // Pengguna yang sudah di-soft-delete tetap merujuk role_id ini dan
+        // dapat dipulihkan, jadi role tidak boleh dihapus selama masih dipakai.
+        if ($role->users()->withTrashed()->exists()) {
             return redirect()
                 ->route('roles.index')
                 ->with('error', 'Role tidak dapat dihapus karena masih digunakan oleh pengguna.');

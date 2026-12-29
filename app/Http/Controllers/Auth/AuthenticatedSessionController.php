@@ -38,7 +38,7 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerateToken();
 
         if ($userId !== null) {
-            Log::info('admin.logout', [
+            Log::channel('audit')->info('admin.logout', [
                 'user_id' => $userId,
                 'ip' => $request->ip(),
             ]);

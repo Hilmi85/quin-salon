@@ -2,12 +2,18 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\TombstonesUniqueAttributes;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ItemType extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes, TombstonesUniqueAttributes;
+
+    protected function tombstoneAttributes(): array
+    {
+        return ['name', 'slug'];
+    }
 
     protected $fillable = [
         'name',

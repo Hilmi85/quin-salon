@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Models\Bundle;
+use App\Models\Item;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
@@ -198,6 +200,26 @@ class ItemImage
         }
 
         return $filename;
+    }
+
+    /**
+     * Hapus berkas hanya bila tidak ada item/paket lain yang masih merujuk
+     * nama berkas yang sama (mis. gambar bawaan yang dipakai beberapa data).
+     */
+    public static function deleteIfUnreferenced(?string $filename): void
+    {
+        if (! $filename) {
+            return;
+        }
+
+        $filename = basename($filename);
+
+        $stillReferenced = Item::withTrashed()->where('img', $filename)->exists()
+            || Bundle::withTrashed()->where('image_path', $filename)->exists();
+
+        if (! $stillReferenced) {
+            self::delete($filename);
+        }
     }
 
     public static function delete(?string $filename): void

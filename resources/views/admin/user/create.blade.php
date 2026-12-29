@@ -74,7 +74,7 @@
                         </div>
 
                         <div class="admin-field">
-                            <label for="email" class="form-label">Email</label>
+                            <label for="email" class="form-label">Email <span class="admin-field__req">*</span></label>
                             <input
                                 type="email"
                                 id="email"
@@ -82,6 +82,7 @@
                                 class="form-control @error('email') is-invalid @enderror"
                                 value="{{ old('email') }}"
                                 placeholder="nama@email.com"
+                                required
                             >
                             @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>

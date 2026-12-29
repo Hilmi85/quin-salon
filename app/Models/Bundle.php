@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\TombstonesUniqueAttributes;
 use App\Support\ItemImage;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -9,7 +10,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Bundle extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, TombstonesUniqueAttributes;
+
+    protected function tombstoneAttributes(): array
+    {
+        return ['bundle_code'];
+    }
 
     protected $fillable = [
         'bundle_code',
@@ -59,5 +65,22 @@ class Bundle extends Model
     public function scopeActive($query)
     {
         return $query->where('is_active', true);
+    }
+
+    /**
+     * Komponen paket yang itemnya masih tampil di publik.
+     */
+    public function visibleBundleItems()
+    {
+        return $this->bundleItems()
+            ->whereHas('item', fn ($itemQuery) => $itemQuery->visible());
+    }
+
+    public function scopeWithVisibleItemsCount($query)
+    {
+        return $query->withCount([
+            'bundleItems' => fn ($bundleItemQuery) => $bundleItemQuery
+                ->whereHas('item', fn ($itemQuery) => $itemQuery->visible()),
+        ]);
     }
 }

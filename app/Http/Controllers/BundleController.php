@@ -6,6 +6,8 @@ use App\Models\Bundle;
 use App\Models\Item;
 use App\Support\AdminTable;
 use App\Support\ItemImage;
+use App\Support\QueryString;
+use App\Support\Text;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -25,10 +27,10 @@ class BundleController extends Controller
             ->with('bundleItems.item')
             ->when($search, function ($query, string $search): void {
                 $query->where(function ($sub) use ($search): void {
-                    $sub->where('bundle_code', 'like', "%{$search}%")
-                        ->orWhere('bundle_name', 'like', "%{$search}%")
-                        ->orWhere('description', 'like', "%{$search}%")
-                        ->orWhere('package_category', 'like', "%{$search}%");
+                    QueryString::whereLike($sub, 'bundle_code', $search);
+                    QueryString::whereLike($sub, 'bundle_name', $search, 'or');
+                    QueryString::whereLike($sub, 'description', $search, 'or');
+                    QueryString::whereLike($sub, 'package_category', $search, 'or');
                 });
             })
             ->when(in_array($status, ['0', '1'], true), fn ($query) => $query->where('is_active', (bool) (int) $status))
@@ -113,10 +115,22 @@ class BundleController extends Controller
 
     public function destroy(Bundle $bundle): RedirectResponse
     {
+        $image = $bundle->image_path;
+
         DB::transaction(function () use ($bundle): void {
             $bundle->bundleItems()->delete();
             $bundle->delete();
+
+            // Lepas referensi gambar pada baris terhapus agar pengecekan
+            // "masih dipakai" tidak menghitung baris ini sendiri.
+            if ($bundle->image_path !== null) {
+                $bundle->forceFill(['image_path' => null])->saveQuietly();
+            }
         });
+
+        // Bundle di-soft-delete dan tidak memiliki fitur restore, jadi berkas
+        // gambar beserta turunannya ikut dihapus bila tidak dipakai data lain.
+        ItemImage::deleteIfUnreferenced($image);
 
         return redirect()->route('bundles.index')->with('success', 'Bundle berhasil dihapus.');
     }
@@ -155,11 +169,15 @@ class BundleController extends Controller
 
     private function validated(Request $request, ?Bundle $bundle = null): array
     {
+        $existingItemIds = $bundle?->exists
+            ? $bundle->bundleItems()->pluck('item_id')->all()
+            : [];
+
         $request->merge([
-            'bundle_code' => Str::upper((string) $this->cleanText($request->input('bundle_code'))),
-            'bundle_name' => $this->cleanText($request->input('bundle_name')),
-            'description' => $this->cleanText($request->input('description')),
-            'package_category' => $this->cleanText($request->input('package_category')),
+            'bundle_code' => Str::upper((string) Text::singleLine($request->input('bundle_code'))),
+            'bundle_name' => Text::singleLine($request->input('bundle_name')),
+            'description' => Text::multiline($request->input('description')),
+            'package_category' => Text::singleLine($request->input('package_category')),
         ]);
 
         return $request->validate([
@@ -178,7 +196,20 @@ class BundleController extends Controller
             'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
             'is_active' => ['nullable', 'boolean'],
             'bundle_items' => ['required', 'array', 'min:1'],
-            'bundle_items.*' => ['integer', 'distinct', Rule::exists('items', 'id')],
+            'bundle_items.*' => [
+                'integer',
+                'distinct',
+                Rule::exists('items', 'id')
+                    ->whereNull('deleted_at')
+                    ->where(function ($query) use ($existingItemIds): void {
+                        // Item nonaktif hanya boleh dipertahankan bila memang
+                        // sudah menjadi komponen paket ini sebelumnya.
+                        $query->where('is_active', true);
+                        if ($existingItemIds !== []) {
+                            $query->orWhereIn('id', $existingItemIds);
+                        }
+                    }),
+            ],
             'item_quantities' => ['nullable', 'array'],
             'item_quantities.*' => ['nullable', 'integer', 'min:1', 'max:999'],
         ], [
@@ -221,14 +252,4 @@ class BundleController extends Controller
         }
     }
 
-    private function cleanText(mixed $value): ?string
-    {
-        if ($value === null) {
-            return null;
-        }
-
-        $value = preg_replace('/\s+/u', ' ', trim((string) $value));
-
-        return $value === '' ? null : $value;
-    }
 }

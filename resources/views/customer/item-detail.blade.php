@@ -102,7 +102,7 @@
 
                     <h2 class="qs-panel-title">{{ $isService ? 'Informasi layanan' : 'Informasi penyewaan' }}</h2>
 
-                    <p class="text-soft lh-comfy mb-4">
+                    <p class="text-soft lh-comfy mb-4 qs-desc-multiline">
                         {{ $item->description ?: 'Belum ada deskripsi untuk item ini. Silakan hubungi admin untuk informasi lebih lanjut.' }}
                     </p>
 
@@ -159,60 +159,6 @@
             </div>
         </div>
 
-        {{-- @if(isset($relatedItems) && $relatedItems->isNotEmpty())
-            <div class="qs-related-wrap">
-                <div class="qs-subhead qs-reveal">
-                    <div>
-                        <span class="section-eyebrow mb-2">Item lainnya</span>
-                        <h2 class="section-title mb-0">Dari kategori yang sama</h2>
-                    </div>
-                </div>
-
-                <div class="row g-4 g-lg-5 qs-stagger">
-                    @foreach($relatedItems as $related)
-                        @php $relatedWaUrl = $waService->itemInquiry($related); @endphp
-                        <div class="col-6 col-lg-4">
-                            <article class="qs-item-card qs-item-card-compact">
-                                <a href="{{ route('catalog.item', $related) }}" class="qs-item-card-link">
-                                    <div class="qs-item-media">
-                                        <img
-                                            src="{{ $related->image_url }}"
-                                            width="{{ $related->image_dimensions['width'] }}"
-                                            height="{{ $related->image_dimensions['height'] }}"
-                                            alt="{{ $related->name }}"
-                                            loading="lazy"
-                                            decoding="async"
-                                            data-image-fallback="{{ asset('img_item_upload/default.jpg') }}"
-                                        >
-                                        <span class="qs-item-plate">N° {{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
-                                    </div>
-                                    <div class="qs-item-body">
-                                        <h3 class="qs-item-title">{{ $related->name }}</h3>
-                                        <div class="qs-item-foot">
-                                            <span class="qs-item-price">{{ $formatPrice($related->price, $related->price_unit) }}</span>
-                                            <span class="qs-item-arrow" aria-hidden="true"><i class="fa fa-arrow-right"></i></span>
-                                        </div>
-                                    </div>
-                                </a>
-
-                                @if($relatedWaUrl)
-                                    <a
-                                        href="{{ $relatedWaUrl }}"
-                                        class="qs-item-wa"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        aria-label="Tanya ketersediaan {{ $related->name }} via WhatsApp"
-                                    >
-                                        <i class="fab fa-whatsapp" aria-hidden="true"></i>
-                                        <span class="qs-item-wa-label">Tanya</span>
-                                    </a>
-                                @endif
-                            </article>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        @endif --}}
     </div>
 </section>
 

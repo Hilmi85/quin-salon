@@ -48,6 +48,10 @@ test('login rate limit cannot be bypassed by rotating X-Forwarded-For', function
     $emailKey = 'login-email|'.$email;
 
     RateLimiter::clear($emailKey);
+    $throttlePrefix = trim(\Illuminate\Support\Str::before(
+        __('auth.throttle', ['seconds' => 'N', 'minutes' => 'N']),
+        'N'
+    ));
 
     $blocked = null;
 
@@ -62,7 +66,7 @@ test('login rate limit cannot be bypassed by rotating X-Forwarded-For', function
         $errors = session('errors');
         $message = $errors ? (string) $errors->first('email') : '';
 
-        if (str_contains($message, 'Too many login attempts')) {
+        if (str_contains($message, $throttlePrefix)) {
             $blocked = $i;
             break;
         }

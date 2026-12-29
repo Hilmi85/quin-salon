@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Support\AdminTable;
+use App\Support\QueryString;
+use App\Support\Text;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -20,9 +22,9 @@ class CategoryController extends Controller
         $categories = Category::withCount('items')
             ->when($search, function ($query, string $search): void {
                 $query->where(function ($sub) use ($search): void {
-                    $sub->where('cat_name', 'like', "%{$search}%")
-                        ->orWhere('slug', 'like', "%{$search}%")
-                        ->orWhere('description', 'like', "%{$search}%");
+                    QueryString::whereLike($sub, 'cat_name', $search);
+                    QueryString::whereLike($sub, 'slug', $search, 'or');
+                    QueryString::whereLike($sub, 'description', $search, 'or');
                 });
             })
             ->when(in_array($status, ['0', '1'], true), function ($query) use ($status): void {
@@ -85,9 +87,9 @@ class CategoryController extends Controller
     private function validated(Request $request, ?Category $category = null): array
     {
         $request->merge([
-            'cat_name' => $this->cleanText($request->input('cat_name')),
-            'slug' => Str::slug((string) $this->cleanText($request->input('slug') ?: $request->input('cat_name'))),
-            'description' => $this->cleanText($request->input('description')),
+            'cat_name' => Text::singleLine($request->input('cat_name')),
+            'slug' => Str::slug((string) (Text::singleLine($request->input('slug')) ?: $request->input('cat_name'))),
+            'description' => Text::singleLine($request->input('description')),
         ]);
 
         $validated = $request->validate([
@@ -118,16 +120,5 @@ class CategoryController extends Controller
         $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
 
         return $validated;
-    }
-
-    private function cleanText(mixed $value): ?string
-    {
-        if ($value === null) {
-            return null;
-        }
-
-        $value = preg_replace('/\s+/u', ' ', trim((string) $value));
-
-        return $value === '' ? null : $value;
     }
 }

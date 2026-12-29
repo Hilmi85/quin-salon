@@ -67,6 +67,15 @@ class Item extends Model
         return $query->where('is_active', true);
     }
 
+    /**
+     * Item yang boleh tampil di area publik: aktif dan kategorinya aktif.
+     */
+    public function scopeVisible($query)
+    {
+        return $query->where('is_active', true)
+            ->whereHas('category', fn ($categoryQuery) => $categoryQuery->where('is_active', true));
+    }
+
     public function scopeOrdered($query)
     {
         return $query->orderBy('sort_order')->orderBy('name');

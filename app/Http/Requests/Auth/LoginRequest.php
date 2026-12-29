@@ -86,7 +86,7 @@ class LoginRequest extends FormRequest
         RateLimiter::clear($this->emailThrottleKey());
         RateLimiter::clear($this->ipThrottleKey());
 
-        Log::info('admin.login.success', [
+        Log::channel('audit')->info('admin.login.success', [
             'user_id' => Auth::id(),
             'ip' => $this->ip(),
         ]);

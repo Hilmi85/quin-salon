@@ -20,7 +20,7 @@ class AdminAuditLog
             return $response;
         }
 
-        Log::info('admin.audit.mutation', [
+        Log::channel('audit')->info('admin.audit.mutation', [
             'actor_id' => $request->user()?->getAuthIdentifier(),
             'method' => $request->method(),
             'path' => $request->path(),

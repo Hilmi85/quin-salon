@@ -73,6 +73,15 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Jejak audit aksi admin dan login selalu dicatat pada level info,
+        // tidak ikut terbuang ketika LOG_LEVEL produksi diset ke warning.
+        'audit' => [
+            'driver' => 'single',
+            'path' => storage_path('logs/audit.log'),
+            'level' => env('LOG_AUDIT_LEVEL', 'info'),
+            'replace_placeholders' => true,
+        ],
+
         'slack' => [
             'driver' => 'slack',
             'url' => env('LOG_SLACK_WEBHOOK_URL'),

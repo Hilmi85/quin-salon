@@ -57,7 +57,13 @@ class SettingController extends Controller
         ]);
 
         foreach (self::KEYS as $key) {
-            $value = $validated[$key] ?? null;
+            // Hanya perbarui key yang dikirim pada request agar update parsial
+            // tidak mengosongkan pengaturan lain yang tidak disertakan.
+            if (! array_key_exists($key, $validated)) {
+                continue;
+            }
+
+            $value = $validated[$key];
 
             if (is_string($value)) {
                 $value = trim($value);

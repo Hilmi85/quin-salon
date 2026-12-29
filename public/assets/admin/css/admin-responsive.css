@@ -1640,18 +1640,3 @@ html:root .admin-topbar-menu__icon {
     }
 }
 
-/* ==========================================================================
-   Kunci zoom halaman tabel katalog (Kategori, Jenis, Item, Paket Bundling).
-   Hanya geser halaman/tabel yang diizinkan; pinch zoom dan zoom out browser
-   dinonaktifkan agar tampilan mobile tidak berubah menjadi skala desktop.
-   Tampilan tabel (lebar minimum dan gulir horizontal) tidak diubah.
-   ========================================================================== */
-
-@media (max-width: 767.98px) {
-    html:root.admin-lock-zoom,
-    html:root.admin-lock-zoom body {
-        overflow-x: clip;
-        overscroll-behavior-x: none;
-        touch-action: pan-x pan-y;
-    }
-}

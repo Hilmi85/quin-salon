@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Http\Request;
 
 /**
@@ -21,5 +23,29 @@ final class QueryString
         }
 
         return trim((string) $value);
+    }
+
+    /**
+     * Pola LIKE "mengandung" dengan wildcard % dan _ dari pengguna di-escape.
+     *
+     * Memakai tanda seru sebagai karakter escape agar portabel di MySQL,
+     * MariaDB, dan SQLite (backslash bukan escape default di SQLite).
+     */
+    public static function likePattern(string $keyword): string
+    {
+        return '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $keyword).'%';
+    }
+
+    /**
+     * Terapkan klausa LIKE yang aman. $column harus literal nama kolom dari
+     * kode aplikasi, bukan masukan pengguna.
+     */
+    public static function whereLike(
+        EloquentBuilder|QueryBuilder $query,
+        string $column,
+        string $keyword,
+        string $boolean = 'and'
+    ): void {
+        $query->whereRaw($column." like ? escape '!'", [self::likePattern($keyword)], $boolean);
     }
 }

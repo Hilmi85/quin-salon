@@ -42,15 +42,14 @@ class IndexController extends Controller
             ->ordered()
             ->get();
 
-        $featuredItems = Item::active()
+        $featuredItems = Item::visible()
             ->with('category')
             ->ordered()
             ->take(6)
             ->get();
 
         $featuredBundles = Bundle::active()
-            ->with('bundleItems.item')
-            ->withCount('bundleItems')
+            ->withVisibleItemsCount()
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->take(3)
@@ -60,7 +59,7 @@ class IndexController extends Controller
             'categories' => $categories,
             'featuredItems' => $featuredItems,
             'featuredBundles' => $featuredBundles,
-            'totalItems' => Item::active()->count(),
+            'totalItems' => Item::visible()->count(),
             'totalBundles' => Bundle::active()->count(),
             'totalCategories' => $categories->count(),
         ]);
@@ -94,9 +93,8 @@ class IndexController extends Controller
         abort_if(! $item->is_active, 404);
 
         $item->load(['category']);
+        abort_if(! $item->category || ! $item->category->is_active, 404);
 
-        // Blok "item terkait" pada view sedang dinonaktifkan; jangan jalankan
-        // query tambahan yang hasilnya tidak dipakai.
         return view('customer.item-detail', compact('item'));
     }
 
@@ -114,16 +112,19 @@ class IndexController extends Controller
             ->pluck('package_category');
 
         $query = Bundle::query()
-            ->with('bundleItems.item')
-            ->withCount('bundleItems')
+            ->withVisibleItemsCount()
             ->where('is_active', true)
             ->when($packageCategory !== '', fn ($builder) => $builder->where('package_category', $packageCategory))
             ->when($keyword !== '', function ($builder) use ($keyword): void {
                 $builder->where(function ($sub) use ($keyword): void {
-                    $sub->where('bundle_name', 'like', "%{$keyword}%")
-                        ->orWhere('description', 'like', "%{$keyword}%")
-                        ->orWhere('package_category', 'like', "%{$keyword}%")
-                        ->orWhereHas('bundleItems.item', fn ($itemQuery) => $itemQuery->where('name', 'like', "%{$keyword}%"));
+                    QueryString::whereLike($sub, 'bundle_name', $keyword);
+                    QueryString::whereLike($sub, 'description', $keyword, 'or');
+                    QueryString::whereLike($sub, 'package_category', $keyword, 'or');
+                    $sub->orWhereHas('bundleItems', fn ($bundleItemQuery) => $bundleItemQuery
+                        ->whereHas('item', function ($itemQuery) use ($keyword): void {
+                            $itemQuery->visible();
+                            QueryString::whereLike($itemQuery, 'name', $keyword);
+                        }));
                 });
             });
 
@@ -154,12 +155,18 @@ class IndexController extends Controller
             'bundleItems.item.category',
         ]);
 
-        $relatedItems = $bundle->bundleItems
-            ->map(fn ($bundleItem) => $bundleItem->item)
-            ->filter()
+        // Komponen yang itemnya nonaktif/terhapus atau kategorinya nonaktif
+        // tidak boleh tampil di halaman publik maupun pesan WhatsApp.
+        $visibleBundleItems = $bundle->bundleItems
+            ->filter(fn ($bundleItem) => $bundleItem->item
+                && $bundleItem->item->is_active
+                && $bundleItem->item->category
+                && $bundleItem->item->category->is_active)
             ->values();
 
-        return view('customer.bundle-detail', compact('bundle', 'relatedItems'));
+        $bundle->setRelation('bundleItems', $visibleBundleItems);
+
+        return view('customer.bundle-detail', compact('bundle'));
     }
 
     public function contact(): View
@@ -193,7 +200,7 @@ class IndexController extends Controller
             ];
         }
 
-        foreach (Item::active()->ordered()->get() as $item) {
+        foreach (Item::visible()->ordered()->get() as $item) {
             $urls[] = [
                 'loc' => route('catalog.item', $item),
                 'lastmod' => $item->updated_at?->toAtomString(),
@@ -244,7 +251,7 @@ class IndexController extends Controller
 
         $query = Item::query()
             ->with('category')
-            ->where('is_active', true)
+            ->visible()
             ->when($activeCategory, fn ($builder) => $builder->where('category_id', $activeCategory->id))
             ->when($catalogGroup, fn ($builder) => $builder->whereHas(
                 'category',
@@ -255,9 +262,9 @@ class IndexController extends Controller
             ->when($type, fn ($builder) => $builder->where('item_type', $type))
             ->when($keyword !== '', function ($builder) use ($keyword): void {
                 $builder->where(function ($sub) use ($keyword): void {
-                    $sub->where('name', 'like', "%{$keyword}%")
-                        ->orWhere('description', 'like', "%{$keyword}%")
-                        ->orWhere('adat_category', 'like', "%{$keyword}%");
+                    QueryString::whereLike($sub, 'name', $keyword);
+                    QueryString::whereLike($sub, 'description', $keyword, 'or');
+                    QueryString::whereLike($sub, 'adat_category', $keyword, 'or');
                 });
             });
 

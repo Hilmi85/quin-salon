@@ -6,6 +6,8 @@ use App\Models\Item;
 use App\Models\ItemType;
 use App\Support\AdminTable;
 use App\Support\ItemOptions;
+use App\Support\QueryString;
+use App\Support\Text;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,9 +25,9 @@ class ItemTypeController extends Controller
         $itemTypes = ItemType::withCount('items')
             ->when($search, function ($query, string $search): void {
                 $query->where(function ($sub) use ($search): void {
-                    $sub->where('name', 'like', "%{$search}%")
-                        ->orWhere('slug', 'like', "%{$search}%")
-                        ->orWhere('description', 'like', "%{$search}%");
+                    QueryString::whereLike($sub, 'name', $search);
+                    QueryString::whereLike($sub, 'slug', $search, 'or');
+                    QueryString::whereLike($sub, 'description', $search, 'or');
                 });
             })
             ->when(in_array($status, ['0', '1'], true), function ($query) use ($status): void {
@@ -98,8 +100,8 @@ class ItemTypeController extends Controller
 
     private function validated(Request $request, ?ItemType $itemType = null): array
     {
-        $name = $this->cleanText($request->input('name'));
-        $slugInput = (string) ($this->cleanText($request->input('slug')) ?: $name);
+        $name = Text::singleLine($request->input('name'));
+        $slugInput = (string) (Text::singleLine($request->input('slug')) ?: $name);
 
         // Pertahankan slug bawaan (mis. jasa_rias) agar kode sistem tetap konsisten.
         $slug = $itemType && $slugInput === $itemType->slug
@@ -109,7 +111,7 @@ class ItemTypeController extends Controller
         $request->merge([
             'name' => $name,
             'slug' => $slug,
-            'description' => $this->cleanText($request->input('description')),
+            'description' => Text::singleLine($request->input('description')),
         ]);
 
         $validated = $request->validate([
@@ -140,16 +142,5 @@ class ItemTypeController extends Controller
         $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
 
         return $validated;
-    }
-
-    private function cleanText(mixed $value): ?string
-    {
-        if ($value === null) {
-            return null;
-        }
-
-        $value = preg_replace('/\s+/u', ' ', trim((string) $value));
-
-        return $value === '' ? null : $value;
     }
 }

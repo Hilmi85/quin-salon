@@ -66,7 +66,7 @@
                     <span class="catalog-chip mb-3">{{ $bundle->package_category ?: 'Paket' }}</span>
                     <h2 class="qs-panel-title">Informasi paket</h2>
 
-                    <p class="text-soft lh-comfy mb-4">
+                    <p class="text-soft lh-comfy mb-4 qs-desc-multiline">
                         {{ $bundle->description ?: 'Paket persewaan Quin Salon. Hubungi admin untuk detail komponen dan ketersediaan.' }}
                     </p>
 

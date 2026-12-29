@@ -7,6 +7,8 @@ use App\Models\Item;
 use App\Support\AdminTable;
 use App\Support\ItemImage;
 use App\Support\ItemOptions;
+use App\Support\QueryString;
+use App\Support\Text;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -25,11 +27,12 @@ class ItemController extends Controller
         $items = Item::with(['category', 'itemType'])
             ->when($search, function ($query, string $search): void {
                 $query->where(function ($sub) use ($search): void {
-                    $sub->where('name', 'like', "%{$search}%")
-                        ->orWhere('description', 'like', "%{$search}%")
-                        ->orWhere('adat_category', 'like', "%{$search}%")
-                        ->orWhereHas('category', fn ($categoryQuery) => $categoryQuery
-                            ->where('cat_name', 'like', "%{$search}%"));
+                    QueryString::whereLike($sub, 'name', $search);
+                    QueryString::whereLike($sub, 'description', $search, 'or');
+                    QueryString::whereLike($sub, 'adat_category', $search, 'or');
+                    $sub->orWhereHas('category', function ($categoryQuery) use ($search): void {
+                        QueryString::whereLike($categoryQuery, 'cat_name', $search);
+                    });
                 });
             })
             ->when($categoryId > 0, fn ($query) => $query->where('category_id', $categoryId))
@@ -126,7 +129,18 @@ class ItemController extends Controller
                 ->with('success', 'Item masih terhubung dengan paket, sehingga hanya dinonaktifkan.');
         }
 
+        $image = $item->img;
         $item->delete();
+
+        // Lepas referensi gambar pada baris terhapus agar pengecekan
+        // "masih dipakai" tidak menghitung baris ini sendiri.
+        if ($image !== null) {
+            $item->forceFill(['img' => null])->saveQuietly();
+        }
+
+        // Item di-soft-delete dan tidak memiliki fitur restore, jadi berkas
+        // gambar beserta turunannya ikut dihapus bila tidak dipakai data lain.
+        ItemImage::deleteIfUnreferenced($image);
 
         return redirect()->route('items.index')->with('success', 'Item berhasil dihapus.');
     }
@@ -165,14 +179,15 @@ class ItemController extends Controller
 
     private function validated(Request $request, ?Item $item = null): array
     {
-        $rawItemType = $this->cleanText($request->input('item_type'));
+        $rawItemType = Text::singleLine($request->input('item_type'));
+        $existingItemType = $item?->item_type;
 
         $request->merge([
-            'name' => $this->cleanText($request->input('name')),
-            'description' => $this->cleanText($request->input('description')),
-            'price_unit' => $this->cleanText($request->input('price_unit')),
-            'adat_category' => $this->cleanText($request->input('adat_category')),
-            'gender' => $this->cleanText($request->input('gender')),
+            'name' => Text::singleLine($request->input('name')),
+            'description' => Text::multiline($request->input('description')),
+            'price_unit' => Text::singleLine($request->input('price_unit')),
+            'adat_category' => Text::singleLine($request->input('adat_category')),
+            'gender' => Text::singleLine($request->input('gender')),
             'item_type' => ItemOptions::canonicalType($rawItemType, true) ?? $rawItemType,
         ]);
 
@@ -188,7 +203,16 @@ class ItemController extends Controller
             'item_type' => [
                 'required',
                 'string',
-                Rule::exists('item_types', 'slug')->whereNull('deleted_at'),
+                Rule::exists('item_types', 'slug')
+                    ->whereNull('deleted_at')
+                    ->where(function ($query) use ($existingItemType): void {
+                        // Jenis nonaktif tidak boleh dipakai item baru, tetapi
+                        // item lama yang sudah memakainya tetap bisa disimpan.
+                        $query->where('is_active', true);
+                        if (filled($existingItemType)) {
+                            $query->orWhere('slug', $existingItemType);
+                        }
+                    }),
             ],
             'adat_category' => ['nullable', 'string', 'max:255'],
             'gender' => ['nullable', Rule::in(ItemOptions::genders())],
@@ -207,16 +231,5 @@ class ItemController extends Controller
         $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
 
         return $validated;
-    }
-
-    private function cleanText(mixed $value): ?string
-    {
-        if ($value === null) {
-            return null;
-        }
-
-        $value = preg_replace('/\s+/u', ' ', trim((string) $value));
-
-        return $value === '' ? null : $value;
     }
 }
