@@ -38,6 +38,7 @@ test('sitemap xml memuat halaman publik utama', function () {
     $content = $response->getContent();
 
     expect($content)
+        ->toStartWith('<?xml version="1.0" encoding="UTF-8"?>')
         ->toContain('<urlset')
         ->toContain(e(route('home')))
         ->toContain(e(route('catalog')))

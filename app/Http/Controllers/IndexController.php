@@ -211,12 +211,13 @@ class IndexController extends Controller
             ];
         }
 
-        return response()
-            ->view('customer.sitemap', [
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n"
+            .view('customer.sitemap', [
                 'urls' => $urls,
                 'lastmod' => now()->toAtomString(),
-            ])
-            ->header('Content-Type', 'application/xml; charset=UTF-8');
+            ])->render();
+
+        return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
     }
 
     private function listing(Request $request, ?Category $activeCategory = null, ?string $catalogGroup = null): View
