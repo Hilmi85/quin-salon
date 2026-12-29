@@ -177,7 +177,55 @@
         }
     }
 
+    function initAdminZoomLock() {
+        // Kunci zoom halaman tabel katalog (Kategori, Jenis, Item, Paket
+        // Bundling) pada mobile. Hanya gulir halaman/tabel yang diizinkan.
+        if (!document.documentElement.classList.contains("admin-lock-zoom")) {
+            return;
+        }
+
+        if (window.matchMedia && !window.matchMedia("(max-width: 767.98px)").matches) {
+            return;
+        }
+
+        var preventZoom = function (event) {
+            if (event.cancelable) {
+                event.preventDefault();
+            }
+        };
+
+        // Safari iOS: gesture pinch zoom.
+        ["gesturestart", "gesturechange", "gestureend"].forEach(function (name) {
+            document.addEventListener(name, preventZoom, { passive: false });
+        });
+
+        // Perangkat sentuh: blokir pinch dengan dua jari atau lebih.
+        document.addEventListener("touchstart", function (event) {
+            if (event.touches && event.touches.length > 1) {
+                preventZoom(event);
+            }
+        }, { passive: false });
+
+        document.addEventListener("touchmove", function (event) {
+            if (event.touches && event.touches.length > 1) {
+                preventZoom(event);
+            }
+        }, { passive: false });
+
+        // Cegah zoom lewat trackpad/scroll + Ctrl pada viewport mobile.
+        document.addEventListener("wheel", function (event) {
+            if (event.ctrlKey) {
+                preventZoom(event);
+            }
+        }, { passive: false });
+
+        // Cegah double-tap zoom.
+        document.addEventListener("dblclick", preventZoom, { passive: false });
+    }
+
     function initAdminUi() {
+        initAdminZoomLock();
+
         // Sidebar desktop tetap terkunci terbuka.
         (function () {
             var sidebar = document.getElementById("sidebar");

@@ -445,23 +445,98 @@ test('role yang hanya dipakai pengguna terhapus tetap tidak dapat dihapus', func
     expect(Role::find($role->id))->not->toBeNull();
 });
 
-test('halaman indeks katalog admin mengizinkan zoom dan tidak memuat pengunci zoom', function () {
+test('halaman indeks katalog admin mengunci zoom out mobile dengan tetap mempertahankan tabel', function () {
     $this->actingAs($this->admin);
+
+    $viewport = 'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no';
 
     foreach (['categories.index', 'item-types.index', 'items.index', 'bundles.index'] as $routeName) {
         $html = (string) $this->get(route($routeName))->assertOk()->getContent();
 
         expect($html)
-            ->toContain('<meta name="viewport" content="width=device-width, initial-scale=1.0">')
-            ->not->toContain('user-scalable=no')
-            ->not->toContain('maximum-scale=1.0')
-            ->not->toContain('admin-lock-zoom');
+            ->toContain('<html lang="id" class="admin-lock-zoom">')
+            ->toContain('<meta name="viewport" content="'.$viewport.'">')
+            ->toContain('table-responsive');
     }
 
-    expect((string) file_get_contents(public_path('assets/admin/js/admin-ui.js')))
-        ->not->toContain('admin-lock-zoom')
-        ->and((string) file_get_contents(public_path('assets/admin/css/admin.head.min.css')))
-        ->not->toContain('admin-lock-zoom');
+    $css = (string) file_get_contents(public_path('assets/admin/css/admin-responsive.css'));
+    expect($css)
+        ->toContain('html:root.admin-lock-zoom')
+        ->toContain('touch-action: pan-x pan-y');
+
+    expect((string) file_get_contents(public_path('assets/admin/css/admin.head.min.css')))
+        ->toContain('admin-lock-zoom');
+
+    $js = (string) file_get_contents(public_path('assets/admin/js/admin-ui.js'));
+    expect($js)
+        ->toContain('admin-lock-zoom')
+        ->toContain('gesturestart')
+        ->toContain('touchstart')
+        ->toContain('touchmove')
+        ->toContain('dblclick')
+        ->toContain('ctrlKey');
+});
+
+test('kunci zoom tetap terpasang setelah tambah, ubah, dan hapus data katalog', function () {
+    $this->actingAs($this->admin);
+
+    $assertLockedIndex = function ($response): void {
+        $response->assertOk()
+            ->assertSee('<html lang="id" class="admin-lock-zoom">', false)
+            ->assertSee('user-scalable=no', false)
+            ->assertSee('minimum-scale=1.0', false)
+            ->assertSee('table-responsive', false);
+    };
+
+    // Kategori: tambah, ubah, hapus
+    $assertLockedIndex($this->followingRedirects()->post(route('categories.store'), [
+        'cat_name' => 'Kategori Kunci Zoom',
+        'slug' => 'kategori-kunci-zoom',
+        'show_in_navbar' => '1',
+        'is_active' => '1',
+    ]));
+    $category = Category::where('slug', 'kategori-kunci-zoom')->firstOrFail();
+    $assertLockedIndex($this->followingRedirects()->put(route('categories.update', $category), [
+        'cat_name' => 'Kategori Kunci Zoom Ubah',
+        'slug' => 'kategori-kunci-zoom',
+        'show_in_navbar' => '0',
+        'is_active' => '1',
+    ]));
+    $assertLockedIndex($this->followingRedirects()->delete(route('categories.destroy', $category)));
+
+    // Jenis: tambah, hapus
+    $assertLockedIndex($this->followingRedirects()->post(route('item-types.store'), [
+        'name' => 'Jenis Kunci Zoom',
+        'slug' => 'jenis-kunci-zoom',
+        'is_active' => '1',
+    ]));
+    $type = ItemType::where('slug', 'jenis-kunci-zoom')->firstOrFail();
+    $assertLockedIndex($this->followingRedirects()->delete(route('item-types.destroy', $type)));
+
+    // Item: tambah, ubah, hapus
+    $itemPayload = [
+        'name' => 'Item Kunci Zoom',
+        'price' => 100000,
+        'category_id' => $this->category->id,
+        'item_type' => 'pakaian',
+        'is_active' => '1',
+    ];
+    $assertLockedIndex($this->followingRedirects()->post(route('items.store'), $itemPayload));
+    $item = Item::where('name', 'Item Kunci Zoom')->firstOrFail();
+    $itemPayload['name'] = 'Item Kunci Zoom Ubah';
+    $assertLockedIndex($this->followingRedirects()->put(route('items.update', $item), $itemPayload));
+    $assertLockedIndex($this->followingRedirects()->delete(route('items.destroy', $item)));
+
+    // Paket: tambah, hapus
+    $assertLockedIndex($this->followingRedirects()->post(route('bundles.store'), [
+        'bundle_code' => 'PAKET_KUNCI_ZOOM',
+        'bundle_name' => 'Paket Kunci Zoom',
+        'price' => 150000,
+        'is_active' => '1',
+        'bundle_items' => [$this->item->id],
+    ]));
+    $bundle = Bundle::where('bundle_code', 'PAKET_KUNCI_ZOOM')->firstOrFail();
+    $assertLockedIndex($this->followingRedirects()->delete(route('bundles.destroy', $bundle)));
 });
 
 test('deskripsi item dan paket mempertahankan baris baru dan ditampilkan sebagai pre-line', function () {
