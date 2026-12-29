@@ -23,7 +23,8 @@ test('admin login screen can be rendered from its canonical route', function () 
     $response
         ->assertStatus(200)
         ->assertSee('action="'.route('admin.login.store').'"', false)
-        ->assertSee("event.persisted", false);
+        ->assertSee('assets/auth/js/auth.js', false)
+        ->assertSee('data-toggle-password="password"', false);
 
     expect((string) $response->headers->get('Cache-Control'))
         ->toContain('no-store')

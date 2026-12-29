@@ -230,22 +230,3 @@
     </form>
 </div>
 @endsection
-
-@section('script')
-<script>
-    document.querySelectorAll('.toggle-password').forEach(function (button) {
-        button.addEventListener('click', function () {
-            const input = document.getElementById(this.dataset.target);
-
-            if (!input) {
-                return;
-            }
-
-            const isHidden = input.type === 'password';
-            input.type = isHidden ? 'text' : 'password';
-            this.innerHTML = '<i class="bi bi-eye' + (isHidden ? '-slash' : '') + '" aria-hidden="true"></i>';
-            this.setAttribute('aria-label', isHidden ? 'Sembunyikan password' : 'Tampilkan password');
-        });
-    });
-</script>
-@endsection

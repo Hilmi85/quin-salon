@@ -198,7 +198,7 @@
                                         loading="{{ $loop->index < 3 ? 'eager' : 'lazy' }}"
                                         @if($loop->first) fetchpriority="high" @endif
                                         decoding="async"
-                                        onerror="this.onerror=null;this.src='{{ asset('img_item_upload/default.jpg') }}';"
+                                        data-image-fallback="{{ asset('img_item_upload/default.jpg') }}"
                                     >
                                     <span class="qs-item-plate">Paket {{ str_pad(($bundles->firstItem() ?? 1) + $loop->index, 2, '0', STR_PAD_LEFT) }}</span>
                                 </div>

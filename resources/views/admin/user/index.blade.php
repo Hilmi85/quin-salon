@@ -70,12 +70,12 @@
                 <table class="table align-middle">
                     <thead>
                         <tr>
-                            <th scope="col" style="width: 56px;">No</th>
+                            <th scope="col" class="admin-col-no">No</th>
                             <th scope="col">User</th>
                             <th scope="col">Kontak</th>
                             <th scope="col" class="admin-table-hide-md">Alamat</th>
                             <th scope="col">Role</th>
-                            <th scope="col" style="width: 120px;" class="text-end">Aksi</th>
+                            <th scope="col" class="admin-col-actions text-end">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -125,7 +125,7 @@
                                         </a>
 
                                         @if(auth()->id() !== $user->id)
-                                            <form action="{{ route('users.destroy', $user) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus user ini?')">
+                                            <form action="{{ route('users.destroy', $user) }}" method="POST" data-confirm="Yakin ingin menghapus user ini?">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button

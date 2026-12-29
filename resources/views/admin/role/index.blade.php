@@ -62,10 +62,10 @@
                 <table class="table align-middle">
                     <thead>
                         <tr>
-                            <th scope="col" style="width: 56px;">No</th>
+                            <th scope="col" class="admin-col-no">No</th>
                             <th scope="col">Nama role</th>
                             <th scope="col">Deskripsi</th>
-                            <th scope="col" style="width: 120px;" class="text-end">Aksi</th>
+                            <th scope="col" class="admin-col-actions text-end">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -94,7 +94,7 @@
                                             <i class="bi bi-pencil-square" aria-hidden="true"></i>
                                         </a>
 
-                                        <form action="{{ route('roles.destroy', $role->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus role ini?')">
+                                        <form action="{{ route('roles.destroy', $role->id) }}" method="POST" data-confirm="Yakin ingin menghapus role ini?">
                                             @csrf
                                             @method('DELETE')
                                             <button

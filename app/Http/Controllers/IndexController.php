@@ -9,6 +9,7 @@ use App\Support\ItemOptions;
 use App\Support\QueryString;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class IndexController extends Controller
@@ -164,6 +165,58 @@ class IndexController extends Controller
     public function contact(): View
     {
         return view('customer.contact');
+    }
+
+    public function sitemap(): Response
+    {
+        $urls = [
+            ['loc' => route('home'), 'changefreq' => 'weekly', 'priority' => '1.0'],
+            ['loc' => route('catalog'), 'changefreq' => 'weekly', 'priority' => '0.9'],
+            ['loc' => route('catalog.pakaian'), 'changefreq' => 'weekly', 'priority' => '0.8'],
+            ['loc' => route('catalog.aksesoris'), 'changefreq' => 'weekly', 'priority' => '0.8'],
+            ['loc' => route('catalog.rias'), 'changefreq' => 'weekly', 'priority' => '0.8'],
+            ['loc' => route('catalog.skincare'), 'changefreq' => 'weekly', 'priority' => '0.8'],
+            ['loc' => route('catalog.bundles'), 'changefreq' => 'weekly', 'priority' => '0.8'],
+            ['loc' => route('contact'), 'changefreq' => 'monthly', 'priority' => '0.5'],
+        ];
+
+        foreach (Category::active()->ordered()->get() as $category) {
+            if ($category->slug === 'l2-skincare') {
+                continue;
+            }
+
+            $urls[] = [
+                'loc' => route('catalog.category', $category->slug),
+                'lastmod' => $category->updated_at?->toAtomString(),
+                'changefreq' => 'weekly',
+                'priority' => '0.7',
+            ];
+        }
+
+        foreach (Item::active()->ordered()->get() as $item) {
+            $urls[] = [
+                'loc' => route('catalog.item', $item),
+                'lastmod' => $item->updated_at?->toAtomString(),
+                'changefreq' => 'weekly',
+                'priority' => '0.6',
+            ];
+        }
+
+        foreach (Bundle::active()->orderByDesc('created_at')->orderByDesc('id')->get() as $bundle) {
+            $urls[] = [
+                'loc' => route('catalog.bundle', $bundle),
+                'lastmod' => $bundle->updated_at?->toAtomString(),
+                'changefreq' => 'weekly',
+                'priority' => '0.6',
+            ];
+        }
+
+        return response()
+            ->view('customer.sitemap', [
+                'urls' => $urls,
+                'lastmod' => now()->toAtomString(),
+            ])
+            ->header('Content-Type', 'application/xml; charset=UTF-8');
     }
 
     private function listing(Request $request, ?Category $activeCategory = null, ?string $catalogGroup = null): View

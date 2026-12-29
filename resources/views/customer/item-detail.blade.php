@@ -23,7 +23,7 @@
             <a
                 href="{{ $backUrl }}"
                 class="qs-detail-back"
-                onclick="if (document.referrer && document.referrer.indexOf(location.origin) === 0 && window.history.length > 1) { window.history.back(); return false; }"
+                data-history-back
             >
                 <i class="fa fa-arrow-left" aria-hidden="true"></i>
                 <span>Kembali</span>
@@ -71,7 +71,7 @@
                             height="{{ $item->image_dimensions['height'] }}"
                             alt="{{ $item->name }}"
                             decoding="async"
-                            onerror="this.onerror=null;this.removeAttribute('srcset');this.removeAttribute('sizes');this.src='{{ asset('img_item_upload/default.jpg') }}';"
+                            data-image-fallback="{{ asset('img_item_upload/default.jpg') }}"
                         >
                         <span class="qs-detail-media-tag">
                             <i class="fa {{ $typeIcon }}" aria-hidden="true"></i>
@@ -182,7 +182,7 @@
                                             alt="{{ $related->name }}"
                                             loading="lazy"
                                             decoding="async"
-                                            onerror="this.onerror=null;this.src='{{ asset('img_item_upload/default.jpg') }}';"
+                                            data-image-fallback="{{ asset('img_item_upload/default.jpg') }}"
                                         >
                                         <span class="qs-item-plate">N° {{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                                     </div>

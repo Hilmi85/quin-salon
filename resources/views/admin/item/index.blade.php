@@ -93,14 +93,14 @@
                 <table class="table align-middle">
                     <thead>
                         <tr>
-                            <th scope="col" style="width: 56px;">No</th>
-                            <th scope="col" style="width: 72px;">Gambar</th>
+                            <th scope="col" class="admin-col-no">No</th>
+                            <th scope="col" class="admin-col-thumb">Gambar</th>
                             <th scope="col">Nama item</th>
                             <th scope="col">Kategori</th>
                             <th scope="col">Jenis</th>
                             <th scope="col">Harga</th>
-                            <th scope="col" style="width: 140px;">Status</th>
-                            <th scope="col" style="width: 160px;" class="text-end">Aksi</th>
+                            <th scope="col" class="admin-col-status-sm">Status</th>
+                            <th scope="col" class="admin-col-actions-wide text-end">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -117,7 +117,7 @@
                                         class="admin-thumb"
                                         loading="lazy"
                                         decoding="async"
-                                        onerror="this.onerror=null;this.removeAttribute('srcset');this.removeAttribute('sizes');this.src='{{ asset('img_item_upload/default.jpg') }}';"
+                                        data-image-fallback="{{ asset('img_item_upload/default.jpg') }}"
                                     >
                                 </td>
                                 <td data-primary data-label="Nama item">
@@ -165,7 +165,7 @@
                                             $statusAction = $willActivate ? 'Aktifkan' : 'Nonaktifkan';
                                         @endphp
 
-                                        <form action="{{ route('items.updateStatus', $item) }}" method="POST" onsubmit="return confirm('{{ $statusAction }} item ini?')">
+                                        <form action="{{ route('items.updateStatus', $item) }}" method="POST" data-confirm="{{ $statusAction }} item ini?">
                                             @csrf
                                             <button
                                                 type="submit"
@@ -177,7 +177,7 @@
                                             </button>
                                         </form>
 
-                                        <form action="{{ route('items.destroy', $item) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus item ini?')">
+                                        <form action="{{ route('items.destroy', $item) }}" method="POST" data-confirm="Yakin ingin menghapus item ini?">
                                             @csrf
                                             @method('DELETE')
                                             <button

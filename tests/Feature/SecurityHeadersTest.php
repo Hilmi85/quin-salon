@@ -40,7 +40,9 @@ test('admin content security policy does not allow unsafe eval', function () {
     $csp = (string) $response->headers->get('Content-Security-Policy');
 
     expect($csp)
-        ->toContain("script-src 'self' 'unsafe-inline'")
+        ->toContain("script-src 'self'")
+        ->toContain("style-src 'self'")
+        ->not->toContain('unsafe-inline')
         ->not->toContain('unsafe-eval');
 });
 

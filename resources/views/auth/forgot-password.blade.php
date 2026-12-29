@@ -13,31 +13,7 @@
 
     <link rel="preload" href="{{ asset('assets/auth/fonts/jakarta-var.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ asset('assets/auth/fonts/fraunces-var.woff2') }}" as="font" type="font/woff2" crossorigin>
-    <style>
-        @font-face {
-            font-family: "Plus Jakarta Sans";
-            font-style: normal;
-            font-weight: 400 800;
-            font-display: swap;
-            src: url("{{ asset('assets/auth/fonts/jakarta-var.woff2') }}") format("woff2");
-        }
-
-        @font-face {
-            font-family: "Fraunces";
-            font-style: normal;
-            font-weight: 400 700;
-            font-display: swap;
-            src: url("{{ asset('assets/auth/fonts/fraunces-var.woff2') }}") format("woff2");
-        }
-
-        @font-face {
-            font-family: "Fraunces";
-            font-style: italic;
-            font-weight: 400 600;
-            font-display: swap;
-            src: url("{{ asset('assets/auth/fonts/fraunces-italic-var.woff2') }}") format("woff2");
-        }
-    </style>
+    <link rel="stylesheet" href="{{ asset('assets/auth/css/auth-fonts.css') }}?v={{ filemtime(public_path('assets/auth/css/auth-fonts.css')) }}">
 </head>
 <body class="auth-body auth-reset">
     <main class="auth-sheet">

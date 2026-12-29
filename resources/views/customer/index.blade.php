@@ -129,7 +129,7 @@
                                     loading="{{ $loop->first ? 'eager' : 'lazy' }}"
                                     @if($loop->first) fetchpriority="high" @endif
                                     decoding="{{ $loop->first ? 'sync' : 'async' }}"
-                                    onerror="this.onerror=null;this.src='{{ asset('img_item_upload/default.jpg') }}';"
+                                    data-image-fallback="{{ asset('img_item_upload/default.jpg') }}"
                                 >
                             </div>
                         @endforeach
@@ -147,7 +147,7 @@
                             height="{{ $heroImageDimensions['height'] }}"
                             alt="{{ $heroItem->name ?? 'Koleksi Quin Salon' }}"
                             loading="lazy"
-                            onerror="this.onerror=null;this.src='{{ asset('img_item_upload/default.jpg') }}';"
+                            data-image-fallback="{{ asset('img_item_upload/default.jpg') }}"
                         >
                     </div>
 
@@ -174,7 +174,7 @@
                                 alt="{{ $secondaryHeroItem->name }}"
                                 loading="lazy"
                                 decoding="async"
-                                onerror="this.onerror=null;this.src='{{ asset('img_item_upload/default.jpg') }}';"
+                                data-image-fallback="{{ asset('img_item_upload/default.jpg') }}"
                             >
                             <span class="qs-hero-secondary-tag">{{ $secondaryHeroItem->category->cat_name ?? 'Koleksi' }}</span>
                         </a>
@@ -328,7 +328,7 @@
                                     alt="{{ $item->name }}"
                                     loading="lazy"
                                     decoding="async"
-                                    onerror="this.onerror=null;this.src='{{ asset('img_item_upload/default.jpg') }}';"
+                                    data-image-fallback="{{ asset('img_item_upload/default.jpg') }}"
                                 >
                                 <span class="qs-item-plate">N° {{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                             </div>
@@ -415,7 +415,7 @@
                                         alt="{{ $bundle->bundle_name }}"
                                         loading="lazy"
                                         decoding="async"
-                                        onerror="this.onerror=null;this.src='{{ asset('img_item_upload/default.jpg') }}';"
+                                        data-image-fallback="{{ asset('img_item_upload/default.jpg') }}"
                                     >
                                     <span class="qs-item-plate">Paket {{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                                 </div>

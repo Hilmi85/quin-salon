@@ -1,2 +1,10 @@
 User-agent: *
-Disallow:
+Disallow: /admin
+Disallow: /login
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /storage
+Disallow: /up
+Disallow: /build/manifest.json
+
+Sitemap: https://quinsalon.my.id/sitemap.xml

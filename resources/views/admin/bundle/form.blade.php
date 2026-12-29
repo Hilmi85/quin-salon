@@ -231,7 +231,7 @@
                                         height="42"
                                         loading="lazy"
                                         decoding="async"
-                                        onerror="this.onerror=null;this.removeAttribute('srcset');this.removeAttribute('sizes');this.src='{{ asset('img_item_upload/default.jpg') }}';"
+                                        data-image-fallback="{{ asset('img_item_upload/default.jpg') }}"
                                     >
                                     <span>
                                         <strong>{{ $item->name }}</strong>
@@ -303,7 +303,7 @@
                         alt="Pratinjau gambar {{ $bundle->bundle_name ?: 'paket' }}"
                         loading="lazy"
                         decoding="async"
-                        onerror="this.onerror=null;this.removeAttribute('srcset');this.removeAttribute('sizes');this.src='{{ asset('img_item_upload/default.jpg') }}';"
+                        data-image-fallback="{{ asset('img_item_upload/default.jpg') }}"
                     >
                     <span class="admin-media-preview__tag">
                         <i class="bi bi-eye" aria-hidden="true"></i>
@@ -359,102 +359,4 @@
         </div>
     </form>
 </div>
-@endsection
-
-@section('script')
-<script>
-    (function () {
-        const search = document.getElementById('bundle-item-search');
-        const rows = Array.from(document.querySelectorAll('[data-bundle-row]'));
-        const selectedCount = document.getElementById('bundle-selected-count');
-        const noResult = document.getElementById('bundle-pick-no-result');
-        const imageInput = document.getElementById('image');
-        const imagePreview = document.getElementById('bundle-image-preview');
-
-        function syncRow(row) {
-            const checkbox = row.querySelector('input[type="checkbox"]');
-            row.classList.toggle('is-selected', !!checkbox && checkbox.checked);
-        }
-
-        function syncCount() {
-            if (!selectedCount) {
-                return;
-            }
-
-            const total = rows.filter(function (row) {
-                const checkbox = row.querySelector('input[type="checkbox"]');
-                return checkbox && checkbox.checked;
-            }).length;
-
-            selectedCount.textContent = total;
-        }
-
-        rows.forEach(function (row) {
-            const checkbox = row.querySelector('input[type="checkbox"]');
-
-            if (!checkbox) {
-                return;
-            }
-
-            checkbox.addEventListener('change', function () {
-                syncRow(row);
-                syncCount();
-            });
-
-            row.addEventListener('click', function (event) {
-                if (event.target === checkbox || event.target.closest('label')) {
-                    return;
-                }
-
-                if (event.target.closest('input[type="number"]')) {
-                    return;
-                }
-
-                checkbox.checked = !checkbox.checked;
-                syncRow(row);
-                syncCount();
-            });
-        });
-
-        syncCount();
-
-        if (search) {
-            search.addEventListener('input', function () {
-                const keyword = this.value.trim().toLowerCase();
-                let visible = 0;
-
-                rows.forEach(function (row) {
-                    const match = !keyword || (row.dataset.searchText || '').includes(keyword);
-                    row.classList.toggle('is-hidden', !match);
-
-                    if (match) {
-                        visible += 1;
-                    }
-                });
-
-                if (noResult) {
-                    noResult.classList.toggle('d-none', visible > 0 || rows.length === 0);
-                }
-            });
-        }
-
-        if (imageInput && imagePreview) {
-            imageInput.addEventListener('change', function () {
-                const file = this.files && this.files[0];
-
-                if (!file || !file.type.startsWith('image/')) {
-                    return;
-                }
-
-                const reader = new FileReader();
-                reader.onload = function (event) {
-                    imagePreview.removeAttribute('srcset');
-                    imagePreview.removeAttribute('sizes');
-                    imagePreview.src = event.target.result;
-                };
-                reader.readAsDataURL(file);
-            });
-        }
-    })();
-</script>
 @endsection

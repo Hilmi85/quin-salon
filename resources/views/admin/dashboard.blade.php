@@ -56,7 +56,7 @@
                 @forelse($recentItems as $item)
                     <li>
                         <a href="{{ route('items.edit', $item) }}" class="dash-row">
-                            <img src="{{ $item->image_url }}" @if($item->image_srcset) srcset="{{ $item->image_srcset }}" sizes="48px" @endif alt="{{ $item->name }}" width="48" height="48" class="dash-row-thumb" loading="lazy" decoding="async" onerror="this.onerror=null;this.removeAttribute('srcset');this.removeAttribute('sizes');this.src='{{ asset('img_item_upload/default.jpg') }}';">
+                            <img src="{{ $item->image_url }}" @if($item->image_srcset) srcset="{{ $item->image_srcset }}" sizes="48px" @endif alt="{{ $item->name }}" width="48" height="48" class="dash-row-thumb" loading="lazy" decoding="async" data-image-fallback="{{ asset('img_item_upload/default.jpg') }}">
                             <span class="dash-row-main">
                                 <strong>{{ $item->name }}</strong>
                                 <small>{{ $item->category->cat_name ?? '-' }} &middot; {{ \App\Support\ItemOptions::label($item->item_type) }}</small>
@@ -95,7 +95,7 @@
                                 <strong>{{ $category->items_count }} item</strong>
                             </span>
                             <span class="dash-bar" aria-hidden="true">
-                                <span style="width: {{ max(6, (int) round(($category->items_count / $maxCategoryCount) * 100)) }}%"></span>
+                                <span data-bar-width="{{ max(6, (int) round(($category->items_count / $maxCategoryCount) * 100)) }}%"></span>
                             </span>
                         </li>
                     @empty

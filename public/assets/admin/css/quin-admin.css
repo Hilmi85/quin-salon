@@ -4468,3 +4468,31 @@ html:root .admin-table-tools__badge {
     font-weight: 600;
     line-height: 1.35;
 }
+
+html:root .admin-col-no {
+    width: 56px;
+}
+
+html:root .admin-col-thumb {
+    width: 72px;
+}
+
+html:root .admin-col-order {
+    width: 80px;
+}
+
+html:root .admin-col-status-sm {
+    width: 140px;
+}
+
+html:root .admin-col-status-lg {
+    width: 150px;
+}
+
+html:root .admin-col-actions {
+    width: 120px;
+}
+
+html:root .admin-col-actions-wide {
+    width: 160px;
+}

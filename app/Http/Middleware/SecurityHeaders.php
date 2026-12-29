@@ -41,11 +41,10 @@ class SecurityHeaders
 
     private function contentSecurityPolicy(Request $request): string
     {
-        // Script inline masih diperlukan oleh komponen panel dan halaman auth.
-        // 'unsafe-eval' tidak lagi diizinkan karena tidak ada kode yang
-        // mengevaluasi string secara dinamis (Alpine.js tidak digunakan).
-        $scriptSrc = "script-src 'self' 'unsafe-inline'";
-
+        // Semua script dan style kini dimuat dari origin sendiri. Handler inline
+        // (onerror/onclick/onsubmit), blok <style>, dan atribut style sudah
+        // dipindahkan ke berkas JS/CSS agar 'unsafe-inline' tidak diperlukan.
+        // 'unsafe-eval' tetap dilarang karena tidak ada evaluasi string dinamis.
         return implode('; ', [
             "default-src 'self'",
             "base-uri 'self'",
@@ -53,9 +52,9 @@ class SecurityHeaders
             "frame-ancestors 'self'",
             "form-action 'self'",
             'img-src '.$this->imageSources(),
-            "font-src 'self' data: https://fonts.gstatic.com",
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-            $scriptSrc,
+            "font-src 'self' data:",
+            "style-src 'self'",
+            "script-src 'self'",
             "connect-src 'self'",
             'frame-src https://www.google.com https://maps.google.com',
             "media-src 'self'",

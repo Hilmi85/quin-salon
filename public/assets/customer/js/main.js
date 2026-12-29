@@ -17,6 +17,25 @@
 
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    const applyImageFallback = (image) => {
+        if (!image || image.dataset.fallbackApplied === "1") return;
+
+        const fallback = image.getAttribute("data-image-fallback");
+
+        if (!fallback) return;
+
+        image.dataset.fallbackApplied = "1";
+        image.removeAttribute("srcset");
+        image.removeAttribute("sizes");
+        image.src = fallback;
+    };
+
+    document.addEventListener("error", (event) => {
+        if (event.target instanceof HTMLImageElement) {
+            applyImageFallback(event.target);
+        }
+    }, true);
+
     const QuinUI = {
         setTheme(themeName) {
             if (!themeName) return;
@@ -58,6 +77,26 @@
         if (year) {
             year.textContent = new Date().getFullYear();
         }
+
+        qsa("img[data-image-fallback]").forEach((image) => {
+            if (image.complete && image.naturalWidth === 0) {
+                applyImageFallback(image);
+            }
+        });
+
+        document.addEventListener("click", (event) => {
+            const link = event.target.closest("[data-history-back]");
+
+            if (
+                link &&
+                document.referrer &&
+                document.referrer.indexOf(location.origin) === 0 &&
+                window.history.length > 1
+            ) {
+                event.preventDefault();
+                window.history.back();
+            }
+        });
 
         function handleScrollState() {
             const isScrolled = window.scrollY > 24;

@@ -70,15 +70,15 @@
                 <table class="table align-middle">
                     <thead>
                         <tr>
-                            <th scope="col" style="width: 56px;">No</th>
-                            <th scope="col" style="width: 72px;">Gambar</th>
+                            <th scope="col" class="admin-col-no">No</th>
+                            <th scope="col" class="admin-col-thumb">Gambar</th>
                             <th scope="col">Paket</th>
                             <th scope="col">Kategori</th>
                             <th scope="col">Isi</th>
                             <th scope="col">Harga</th>
                             <th scope="col">Durasi</th>
-                            <th scope="col" style="width: 140px;">Status</th>
-                            <th scope="col" style="width: 120px;" class="text-end">Aksi</th>
+                            <th scope="col" class="admin-col-status-sm">Status</th>
+                            <th scope="col" class="admin-col-actions text-end">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -95,7 +95,7 @@
                                         class="admin-thumb"
                                         loading="lazy"
                                         decoding="async"
-                                        onerror="this.onerror=null;this.removeAttribute('srcset');this.removeAttribute('sizes');this.src='{{ asset('img_item_upload/default.jpg') }}';"
+                                        data-image-fallback="{{ asset('img_item_upload/default.jpg') }}"
                                     >
                                 </td>
                                 <td data-primary data-label="Paket">
@@ -138,7 +138,7 @@
                                             <i class="bi bi-pencil-square" aria-hidden="true"></i>
                                         </a>
 
-                                        <form action="{{ route('bundles.destroy', $bundle) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus paket ini?')">
+                                        <form action="{{ route('bundles.destroy', $bundle) }}" method="POST" data-confirm="Yakin ingin menghapus paket ini?">
                                             @csrf
                                             @method('DELETE')
                                             <button

@@ -291,7 +291,7 @@
                         alt="Pratinjau gambar {{ $item->name ?: 'item' }}"
                         loading="lazy"
                         decoding="async"
-                        onerror="this.onerror=null;this.removeAttribute('srcset');this.removeAttribute('sizes');this.src='{{ asset('img_item_upload/default.jpg') }}';"
+                        data-image-fallback="{{ asset('img_item_upload/default.jpg') }}"
                     >
                     <span class="admin-media-preview__tag">
                         <i class="bi bi-eye" aria-hidden="true"></i>
@@ -333,33 +333,4 @@
         </div>
     </form>
 </div>
-@endsection
-
-@section('script')
-<script>
-    (function () {
-        const input = document.getElementById('img');
-        const preview = document.getElementById('item-image-preview');
-
-        if (!input || !preview) {
-            return;
-        }
-
-        input.addEventListener('change', function () {
-            const file = this.files && this.files[0];
-
-            if (!file || !file.type.startsWith('image/')) {
-                return;
-            }
-
-            const reader = new FileReader();
-            reader.onload = function (event) {
-                preview.removeAttribute('srcset');
-                preview.removeAttribute('sizes');
-                preview.src = event.target.result;
-            };
-            reader.readAsDataURL(file);
-        });
-    })();
-</script>
 @endsection

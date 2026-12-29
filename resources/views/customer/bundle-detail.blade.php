@@ -46,7 +46,7 @@
                             height="{{ $bundle->image_dimensions['height'] }}"
                             alt="{{ $bundle->bundle_name }}"
                             decoding="async"
-                            onerror="this.onerror=null;this.src='{{ asset('img_item_upload/default.jpg') }}';"
+                            data-image-fallback="{{ asset('img_item_upload/default.jpg') }}"
                         >
                         <span class="qs-detail-media-tag">
                             <i class="fa fa-gift" aria-hidden="true"></i>
@@ -147,7 +147,7 @@
                                         alt="{{ $item->name }}"
                                         loading="lazy"
                                         decoding="async"
-                                        onerror="this.onerror=null;this.src='{{ asset('img_item_upload/default.jpg') }}';"
+                                        data-image-fallback="{{ asset('img_item_upload/default.jpg') }}"
                                     >
                                 </span>
                                 <span class="qs-bundle-info">
