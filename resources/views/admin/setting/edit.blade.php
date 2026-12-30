@@ -8,7 +8,7 @@
 
 <div class="page-content">
     <x-admin.page-header
-        eyebrow="Sistem · Pengaturan"
+        eyebrow="Sistem | Pengaturan"
         title="Pengaturan Situs"
         description="Atur identitas, kontak WhatsApp, konten beranda, dan template pesan otomatis."
     >

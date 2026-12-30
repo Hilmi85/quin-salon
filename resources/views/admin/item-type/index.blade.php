@@ -7,9 +7,9 @@
 @section('content')
 <div class="page-content">
     <x-admin.page-header
-        eyebrow="Katalog · Jenis"
+        eyebrow="Katalog | Jenis"
         title="Data Jenis"
-        description="Jenis menentukan pilihan pada formulir item, seperti pakaian, aksesoris, atau jenis produk skincare."
+        description=""
     >
         <a href="{{ route('items.index') }}" class="btn btn-light border">
             <i class="bi bi-bag" aria-hidden="true"></i>
@@ -22,12 +22,12 @@
     </x-admin.page-header>
 
     <section class="admin-panel" aria-labelledby="item-type-list-title">
-        <header class="admin-panel__head">
+        {{-- <header class="admin-panel__head">
             <div>
                 <h2 class="admin-panel__title" id="item-type-list-title">Daftar jenis</h2>
                 <p class="admin-panel__sub">Urutan, jumlah item, dan status tiap jenis item.</p>
             </div>
-        </header>
+        </header> --}}
 
         <div class="admin-panel__body">
             @if(session('success'))

@@ -4,18 +4,18 @@
 @section('content')
 <div class="page-content">
     <x-admin.page-header
-        eyebrow="Pengguna · Akun"
+        eyebrow="Pengguna | Akun"
         title="Tambah User"
-        description="Buat akun baru yang dapat mengakses panel administrasi Quin Salon."
+        description=""
     >
         <a href="{{ route('users.index') }}" class="btn btn-light border">
             <i class="bi bi-arrow-left" aria-hidden="true"></i>
             Kembali
         </a>
-        <button type="submit" form="user-form" class="btn btn-primary">
+        {{-- <button type="submit" form="user-form" class="btn btn-primary">
             <i class="bi bi-check2-circle" aria-hidden="true"></i>
             Simpan User
-        </button>
+        </button> --}}
     </x-admin.page-header>
 
     <form id="user-form" class="admin-form-layout" action="{{ route('users.store') }}" method="POST">

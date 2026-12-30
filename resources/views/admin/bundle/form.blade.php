@@ -10,18 +10,18 @@
 
 <div class="page-content">
     <x-admin.page-header
-        eyebrow="Katalog · Paket"
+        eyebrow="Katalog | Paket"
         :title="$isEdit ? 'Edit Paket Bundling' : 'Tambah Paket Bundling'"
-        description="Susun paket dari beberapa item, lengkapi harga, durasi sewa, dan gambar paket."
+        description=""
     >
         <a href="{{ route('bundles.index') }}" class="btn btn-light border">
             <i class="bi bi-arrow-left" aria-hidden="true"></i>
             Kembali
         </a>
-        <button type="submit" form="bundle-form" class="btn btn-primary">
+        {{-- <button type="submit" form="bundle-form" class="btn btn-primary">
             <i class="bi bi-check2-circle" aria-hidden="true"></i>
             {{ $isEdit ? 'Simpan Perubahan' : 'Simpan Paket' }}
-        </button>
+        </button> --}}
     </x-admin.page-header>
 
     <form
@@ -70,7 +70,7 @@
                                 placeholder="contoh: PAKET_WISUDA"
                                 required
                             >
-                            <span class="admin-field__hint">Huruf kapital otomatis. Gunakan garis bawah sebagai pemisah.</span>
+                            <span class="admin-field__hint">Kosongkan saja, bisa dibuat secara otomatis oleh aplikasi</span>
                             @error('bundle_code')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
 

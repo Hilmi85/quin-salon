@@ -9,18 +9,18 @@
 
 <div class="page-content">
     <x-admin.page-header
-        eyebrow="Katalog · Kategori"
+        eyebrow="Katalog | Kategori"
         :title="$isEdit ? 'Edit Kategori' : 'Tambah Kategori'"
-        description="Atur nama, slug, urutan, dan tampilan kategori di navigasi situs."
+        description=""
     >
         <a href="{{ route('categories.index') }}" class="btn btn-light border">
             <i class="bi bi-arrow-left" aria-hidden="true"></i>
             Kembali
         </a>
-        <button type="submit" form="category-form" class="btn btn-primary">
+        {{-- <button type="submit" form="category-form" class="btn btn-primary">
             <i class="bi bi-check2-circle" aria-hidden="true"></i>
             {{ $isEdit ? 'Simpan Perubahan' : 'Simpan Kategori' }}
-        </button>
+        </button> --}}
     </x-admin.page-header>
 
     <form
@@ -56,7 +56,7 @@
                 <header class="admin-form-card__head">
                     <span class="admin-form-card__icon" aria-hidden="true"><i class="bi bi-card-heading"></i></span>
                     <div>
-                        <h2 id="category-main-title">Informasi kategori</h2>
+                        <h2 id="category-main-title">Tambahkan kategori baru</h2>
                         <p>Nama dan deskripsi yang dibaca pelanggan saat menjelajahi katalog.</p>
                     </div>
                 </header>
@@ -101,7 +101,7 @@
                                 class="form-control @error('description') is-invalid @enderror"
                                 placeholder="Tuliskan satu atau dua kalimat tentang isi kategori ini."
                             >{{ old('description', $category->description) }}</textarea>
-                            <span class="admin-field__hint">Maksimal 255 karakter. Tampil sebagai penjelasan singkat di halaman katalog.</span>
+                            {{-- <span class="admin-field__hint">Maksimal 255 karakter. Tampil sebagai penjelasan singkat di halaman katalog.</span> --}}
                             @error('description')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                     </div>

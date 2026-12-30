@@ -10,9 +10,9 @@
 
 <div class="page-content">
     <x-admin.page-header
-        eyebrow="Katalog · Item"
+        eyebrow="Katalog | Item"
         title="Data Item"
-        description="Kelola pakaian adat, karnaval, pernikahan, aksesoris, jasa rias, dan layanan lain yang tampil di katalog."
+        description=""
     >
         <a href="{{ route('catalog') }}" class="btn btn-light border" target="_blank" rel="noopener">
             <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
@@ -25,12 +25,12 @@
     </x-admin.page-header>
 
     <section class="admin-panel" aria-labelledby="item-list-title">
-        <header class="admin-panel__head">
+        {{-- <header class="admin-panel__head">
             <div>
                 <h2 class="admin-panel__title" id="item-list-title">Daftar item</h2>
                 <p class="admin-panel__sub">Gambar, harga, dan status tiap item terlihat sekilas.</p>
             </div>
-        </header>
+        </header> --}}
 
         <div class="admin-panel__body">
             @if(session('success'))

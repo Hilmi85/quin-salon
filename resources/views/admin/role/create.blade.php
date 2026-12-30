@@ -4,18 +4,18 @@
 @section('content')
 <div class="page-content">
     <x-admin.page-header
-        eyebrow="Pengguna · Role"
+        eyebrow="Pengguna | Role"
         title="Tambah Role"
-        description="Tambahkan role baru untuk kebutuhan pengelolaan pengguna sistem."
+        description=""
     >
         <a href="{{ route('roles.index') }}" class="btn btn-light border">
             <i class="bi bi-arrow-left" aria-hidden="true"></i>
             Kembali
         </a>
-        <button type="submit" form="role-form" class="btn btn-primary">
+        {{-- <button type="submit" form="role-form" class="btn btn-primary">
             <i class="bi bi-check2-circle" aria-hidden="true"></i>
             Simpan Role
-        </button>
+        </button> --}}
     </x-admin.page-header>
 
     <form id="role-form" class="admin-form-layout" action="{{ route('roles.store') }}" method="POST">

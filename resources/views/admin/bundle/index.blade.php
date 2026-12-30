@@ -8,9 +8,9 @@
 
 <div class="page-content">
     <x-admin.page-header
-        eyebrow="Katalog · Paket"
+        eyebrow="Katalog | Paket"
         title="Data Paket Bundling"
-        description="Kelola paket berisi beberapa item yang ditampilkan di halaman publik dengan tombol Sewa via WhatsApp."
+        description=""
     >
         <a href="{{ route('catalog') }}" class="btn btn-light border" target="_blank" rel="noopener">
             <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
@@ -24,12 +24,12 @@
 
 
     <section class="admin-panel" aria-labelledby="bundle-list-title">
-        <header class="admin-panel__head">
+        {{-- <header class="admin-panel__head">
             <div>
                 <h2 class="admin-panel__title" id="bundle-list-title">Daftar paket</h2>
                 <p class="admin-panel__sub">Gambar, isi, harga, dan durasi sewa tiap paket.</p>
             </div>
-        </header>
+        </header> --}}
 
         <div class="admin-panel__body">
             @if(session('success'))

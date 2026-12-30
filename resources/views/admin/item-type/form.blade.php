@@ -9,18 +9,18 @@
 
 <div class="page-content">
     <x-admin.page-header
-        eyebrow="Katalog · Jenis"
+        eyebrow="Katalog | Jenis"
         :title="$isEdit ? 'Edit Jenis' : 'Tambah Jenis'"
-        description="Atur nama, slug, urutan, dan status jenis item yang dapat dipilih admin."
+        description=""
     >
         <a href="{{ route('item-types.index') }}" class="btn btn-light border">
             <i class="bi bi-arrow-left" aria-hidden="true"></i>
             Kembali
         </a>
-        <button type="submit" form="item-type-form" class="btn btn-primary">
+        {{-- <button type="submit" form="item-type-form" class="btn btn-primary">
             <i class="bi bi-check2-circle" aria-hidden="true"></i>
             {{ $isEdit ? 'Simpan Perubahan' : 'Simpan Jenis' }}
-        </button>
+        </button> --}}
     </x-admin.page-header>
 
     <form

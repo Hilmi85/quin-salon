@@ -7,9 +7,9 @@
 @section('content')
 <div class="page-content">
     <x-admin.page-header
-        eyebrow="Katalog · Kategori"
+        eyebrow="Katalog | Kategori"
         title="Data Kategori"
-        description="Kategori menentukan menu navigasi dan pengelompokan katalog seperti pakaian adat, karnaval, pernikahan, aksesoris, dan jasa."
+        description=""
     >
         <a href="{{ route('catalog') }}" class="btn btn-light border" target="_blank" rel="noopener">
             <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
@@ -22,12 +22,12 @@
     </x-admin.page-header>
 
     <section class="admin-panel" aria-labelledby="category-list-title">
-        <header class="admin-panel__head">
+        {{-- <header class="admin-panel__head">
             <div>
                 <h2 class="admin-panel__title" id="category-list-title">Daftar kategori</h2>
                 <p class="admin-panel__sub">Urutan, jumlah item, dan tampilan navigasi tiap kategori.</p>
             </div>
-        </header>
+        </header> --}}
 
         <div class="admin-panel__body">
             @if(session('success'))
@@ -49,7 +49,7 @@
             <x-admin.table-controls
                 :action="route('categories.index')"
                 :paginator="$categories"
-                search-placeholder="Nama, slug, atau deskripsi"
+                search-placeholder="Cari kategori"
                 search-id="categories-search"
                 per-page-id="categories-per-page"
                 filter-id="categories-filters"

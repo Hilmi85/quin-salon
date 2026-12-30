@@ -10,18 +10,18 @@
 
 <div class="page-content">
     <x-admin.page-header
-        eyebrow="Katalog · Item"
+        eyebrow="Katalog | Item"
         :title="$isEdit ? 'Edit Item' : 'Tambah Item'"
-        description="Lengkapi informasi item, harga, dan gambar yang tampil di katalog publik."
+        description=""
     >
         <a href="{{ route('items.index') }}" class="btn btn-light border">
             <i class="bi bi-arrow-left" aria-hidden="true"></i>
             Kembali
         </a>
-        <button type="submit" form="item-form" class="btn btn-primary">
+        {{-- <button type="submit" form="item-form" class="btn btn-primary">
             <i class="bi bi-check2-circle" aria-hidden="true"></i>
             {{ $isEdit ? 'Simpan Perubahan' : 'Simpan Item' }}
-        </button>
+        </button> --}}
     </x-admin.page-header>
 
     <form

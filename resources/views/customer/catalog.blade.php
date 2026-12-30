@@ -35,7 +35,7 @@
                 <li class="breadcrumb-item"><a href="{{ route('home') }}">Beranda</a></li>
                 @if($catalogGroup || $activeCategory)
                     <li class="breadcrumb-item"><a href="{{ $allCatalogUrl }}">Katalog</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">{{ $pageTitle }}</li>
+                    {{-- <li class="breadcrumb-item active" aria-current="page">{{ $pageTitle }}</li> --}}
                 @else
                     <li class="breadcrumb-item active" aria-current="page">Katalog</li>
                 @endif

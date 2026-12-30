@@ -5,9 +5,9 @@
 
 <div class="page-content">
     <x-admin.page-header
-        eyebrow="Pengguna · Akun"
+        eyebrow="Pengguna | Akun"
         title="Data User"
-        description="Kelola akun admin yang dapat mengakses panel administrasi Quin Salon."
+        description=""
     >
         <a href="{{ route('roles.index') }}" class="btn btn-light border">
             <i class="bi bi-shield-lock" aria-hidden="true"></i>
@@ -21,12 +21,12 @@
 
 
     <section class="admin-panel" aria-labelledby="user-list-title">
-        <header class="admin-panel__head">
+        {{-- <header class="admin-panel__head">
             <div>
                 <h2 class="admin-panel__title" id="user-list-title">Daftar user</h2>
                 <p class="admin-panel__sub">Akun beserta role dan kontak yang terdaftar.</p>
             </div>
-        </header>
+        </header> --}}
 
         <div class="admin-panel__body">
             @if(session('success'))

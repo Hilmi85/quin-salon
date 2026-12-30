@@ -60,16 +60,16 @@
     <section class="qd-hero" aria-labelledby="qd-dashboard-title">
         <div class="qd-hero-copy">
             <span class="qd-hero-eyebrow">
-                <i class="bi bi-house-heart" aria-hidden="true"></i>
-                Pusat Kendali Quin Salon
+                <i class="bi bi-person" aria-hidden="true"></i>
+                Halo, {{ $adminName }}
             </span>
             <h1 class="qd-hero-title" id="qd-dashboard-title">Dashboard</h1>
             <p class="qd-hero-desc">Ringkasan katalog dan informasi persewaan Quin Salon.</p>
             <div class="qd-hero-meta">
-                <span class="qd-hero-pill">
+                {{-- <span class="qd-hero-pill">
                     <i class="bi bi-person-circle" aria-hidden="true"></i>
                     Halo, {{ $adminName }}
-                </span>
+                </span> --}}
                 <span class="qd-hero-pill">
                     <i class="bi bi-clock" aria-hidden="true"></i>
                     {{ $today->translatedFormat('l, j F Y') }}

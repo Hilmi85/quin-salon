@@ -25,10 +25,10 @@
                         </svg>
                     </button>
 
-                    <div class="admin-topbar-context">
+                    {{-- <div class="admin-topbar-context">
                         <span class="admin-topbar-overline">Quin Salon</span>
                         <span class="admin-topbar-crumb">@yield('title', 'Panel Administrasi')</span>
-                    </div>
+                    </div> --}}
                 </div>
 
                 <div class="admin-topbar-user-guest">

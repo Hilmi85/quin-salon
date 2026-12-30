@@ -8,9 +8,9 @@
 
 <div class="page-content">
     <x-admin.page-header
-        eyebrow="Pengguna · Role"
+        eyebrow="Pengguna | Role"
         title="Data Role"
-        description="Kelola role pengguna pada sistem Quin Salon, seperti admin dan customer."
+        description=""
     >
         <a href="{{ route('users.index') }}" class="btn btn-light border">
             <i class="bi bi-people" aria-hidden="true"></i>
@@ -24,12 +24,12 @@
 
 
     <section class="admin-panel" aria-labelledby="role-list-title">
-        <header class="admin-panel__head">
+        {{-- <header class="admin-panel__head">
             <div>
                 <h2 class="admin-panel__title" id="role-list-title">Daftar role</h2>
                 <p class="admin-panel__sub">Nama role dan deskripsi tanggung jawabnya.</p>
             </div>
-        </header>
+        </header> --}}
 
         <div class="admin-panel__body">
             @if(session('success'))
