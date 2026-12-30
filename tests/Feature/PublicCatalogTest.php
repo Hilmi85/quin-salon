@@ -118,10 +118,10 @@ test('mobile catalog typography makes item titles more prominent than chips and 
 
     expect($css)
         ->toMatch('/\.qs-catalog-section \.qs-item-title \{\s*font-size: clamp\(1\.05rem, 4\.8vw, 1\.125rem\);/')
-        ->toMatch('/\.qs-catalog-section \.qs-item-chips \.catalog-chip \{\s*font-size: 0\.625rem;/')
+        ->toMatch('/\.qs-catalog-section \.qs-item-chips \.catalog-chip \{\s*font-size: 0\.5625rem;/')
         ->toMatch('/\.qs-catalog-section \.qs-item-price small \{\s*margin-bottom: 0\.15rem;\s*font-size: 0\.625rem;/')
         ->toMatch('/\.qs-page-home \.qs-item-title \{\s*font-size: clamp\(1\.05rem, 4\.8vw, 1\.125rem\);/')
-        ->toMatch('/\.qs-page-home \.qs-item-chips \.catalog-chip \{\s*font-size: 0\.625rem;/')
+        ->toMatch('/\.qs-page-home \.qs-item-chips \.catalog-chip \{\s*font-size: 0\.5625rem;/')
         ->toMatch('/\.qs-page-home \.qs-item-price small \{\s*margin-bottom: 0\.15rem;\s*font-size: 0\.625rem;/');
 });
 
@@ -160,13 +160,16 @@ test('item cards omit price label text while bundle info stays visible', functio
         ->not->toContain('Harga</small>');
 });
 
-test('item card chips keep plain editorial styling without tag background or border', function () {
+test('item card chips use compact pill borders with distinct category and type colors', function () {
     $css = (string) file_get_contents(public_path('assets/customer/css/customer-modern.css'));
 
     expect($css)
-        ->toMatch('/\.qs-item-chips \.catalog-chip \{\s*padding: 0;\s*border: 0;\s*border-radius: 0;\s*background: transparent;\s*color: var\(--qs-muted\);/')
-        ->toMatch('/\.qs-item-chips \.catalog-chip-primary \{\s*color: var\(--qs-primary-3\);\s*\}/')
-        ->toMatch('/\.qs-item-card-dark \.qs-item-chips \.catalog-chip \{\s*color: var\(--qs-accent\);\s*\}/');
+        ->toMatch('/\.qs-item-chips \.catalog-chip \{\s*padding: 0\.05rem 0\.42rem;\s*border: 1px solid #2563eb;\s*border-radius: 999px;\s*background: transparent;/')
+        ->toMatch('/\.qs-item-chips \.catalog-chip-primary \{\s*border-color: #f59e0b;\s*\}/')
+        ->toMatch('/\.qs-item-card-dark \.qs-item-chips \.catalog-chip \{\s*border-color: #60a5fa;/')
+        ->toMatch('/\.qs-item-card-dark \.qs-item-chips \.catalog-chip-primary \{\s*border-color: #f59e0b;\s*\}/')
+        ->toMatch('/\.qs-catalog-section \.qs-item-chips \.catalog-chip \{\s*font-size: 0\.5625rem;\s*padding: 0\.03rem 0\.34rem;/')
+        ->toMatch('/\.qs-page-home \.qs-item-chips \.catalog-chip \{\s*font-size: 0\.5625rem;\s*padding: 0\.03rem 0\.34rem;/');
 });
 
 test('item cards render price amount and unit as separate elements', function () {
