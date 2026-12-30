@@ -125,6 +125,36 @@ test('mobile catalog typography makes item titles more prominent than chips and 
         ->toMatch('/\.qs-page-home \.qs-item-price small \{\s*margin-bottom: 0\.15rem;\s*font-size: 0\.625rem;/');
 });
 
+test('mobile card price labels are hidden while bundle info stays visible', function () {
+    $css = (string) file_get_contents(public_path('assets/customer/css/customer-modern.css'));
+
+    expect($css)
+        ->toMatch('/\.qs-catalog-section \.qs-item-price small\.qs-item-price-label \{\s*display: none;/')
+        ->toMatch('/\.qs-page-home \.qs-item-price small\.qs-item-price-label \{\s*display: none;/')
+        ->toMatch('/\.qs-catalog-section \.qs-item-price small \{\s*margin-bottom: 0\.15rem;\s*font-size: 0\.625rem;/')
+        ->toMatch('/\.qs-page-home \.qs-item-price small \{\s*margin-bottom: 0\.15rem;\s*font-size: 0\.625rem;/');
+
+    $this->get(route('catalog'))
+        ->assertOk()
+        ->assertSee('class="qs-item-price-label"', false);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('class="qs-item-price-label"', false);
+
+    expect((string) file_get_contents(resource_path('views/customer/l2-skincare.blade.php')))
+        ->toContain('class="qs-item-price-label"');
+});
+
+test('item card chips use tinted background and border as category tags', function () {
+    $css = (string) file_get_contents(public_path('assets/customer/css/customer-modern.css'));
+
+    expect($css)
+        ->toMatch('/\.qs-item-chips \.catalog-chip \{\s*padding: 0\.12rem 0\.36rem;\s*border: 1px solid var\(--qs-line-300\);\s*border-radius: 3px;\s*background: var\(--qs-cream\);/')
+        ->toMatch('/\.qs-item-chips \.catalog-chip-primary \{\s*border-color: var\(--qs-primary-2\);\s*background: var\(--qs-primary-soft\);/')
+        ->toMatch('/\.qs-item-card-dark \.qs-item-chips \.catalog-chip \{\s*border-color: rgba\(var\(--quin-sand-400-rgb\), 0\.5\);\s*background: rgba\(var\(--quin-sand-400-rgb\), 0\.14\);/');
+});
+
 test('item cards render price amount and unit as separate elements', function () {
     $this->get(route('catalog'))
         ->assertOk()

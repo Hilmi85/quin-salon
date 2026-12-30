@@ -345,7 +345,7 @@
 
                                 <div class="qs-item-foot">
                                     <span class="qs-item-price">
-                                        <small>Harga sewa</small>
+                                        <small class="qs-item-price-label">Harga sewa</small>
                                         <span class="qs-item-price-line">
                                             <span class="qs-item-price-amount">{{ $formatPrice($item->price) }}</span>
                                             @if($item->price_unit)

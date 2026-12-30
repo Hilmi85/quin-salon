@@ -1802,18 +1802,20 @@ body.customer-site .qs-item-chips {
 }
 
 body.customer-site .qs-item-chips .catalog-chip {
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    color: var(--qs-muted);
+    padding: 0.12rem 0.36rem;
+    border: 1px solid var(--qs-line-300);
+    border-radius: 3px;
+    background: var(--qs-cream);
+    color: var(--qs-ink-2);
     font-size: 0.6875rem;
     font-weight: 800;
-    letter-spacing: 0.07em;
+    letter-spacing: 0.06em;
     line-height: 1.3;
 }
 
 body.customer-site .qs-item-chips .catalog-chip-primary {
+    border-color: var(--qs-primary-2);
+    background: var(--qs-primary-soft);
     color: var(--qs-primary-3);
 }
 
@@ -2026,6 +2028,8 @@ body.customer-site .qs-item-card-dark .qs-item-plate {
 }
 
 body.customer-site .qs-item-card-dark .qs-item-chips .catalog-chip {
+    border-color: rgba(var(--quin-sand-400-rgb), 0.5);
+    background: rgba(var(--quin-sand-400-rgb), 0.14);
     color: var(--qs-accent);
 }
 
@@ -5350,6 +5354,7 @@ body.customer-site .qs-hover-zoom:hover img {
 
     body.customer-site .qs-catalog-section .qs-item-chips .catalog-chip {
         font-size: 0.625rem;
+        padding: 0.1rem 0.3rem;
         letter-spacing: 0.05em;
         line-height: 1.3;
     }
@@ -5374,6 +5379,10 @@ body.customer-site .qs-hover-zoom:hover img {
         font-size: 0.625rem;
         letter-spacing: 0.05em;
         line-height: 1.35;
+    }
+
+    body.customer-site .qs-catalog-section .qs-item-price small.qs-item-price-label {
+        display: none;
     }
 
     body.customer-site .qs-catalog-section .qs-item-arrow {
@@ -5450,6 +5459,7 @@ body.customer-site .qs-hover-zoom:hover img {
 
     body.customer-site.qs-page-home .qs-item-chips .catalog-chip {
         font-size: 0.625rem;
+        padding: 0.1rem 0.3rem;
         letter-spacing: 0.05em;
         line-height: 1.3;
     }
@@ -5479,6 +5489,10 @@ body.customer-site .qs-hover-zoom:hover img {
         font-size: 0.625rem;
         letter-spacing: 0.05em;
         line-height: 1.35;
+    }
+
+    body.customer-site.qs-page-home .qs-item-price small.qs-item-price-label {
+        display: none;
     }
 
     body.customer-site.qs-page-home .qs-item-arrow {
