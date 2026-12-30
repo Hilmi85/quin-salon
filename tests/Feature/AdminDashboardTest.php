@@ -77,6 +77,9 @@ test('dashboard stylesheet stays scoped and responsive', function () {
         ->toContain('@media (max-width: 767.98px)')
         ->toContain('@media (max-width: 575.98px)')
         ->toContain('prefers-reduced-motion')
+        ->toContain('html:root .admin-dashboard .bi')
+        ->toContain('html:root .admin-dashboard .bi::before')
+        ->toContain('width: 1em;')
         ->not->toContain('.admin-page-head')
         ->not->toContain('.admin-panel')
         ->not->toContain('.table-responsive');

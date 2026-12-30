@@ -76,6 +76,33 @@ html[data-bs-theme="dark"] .admin-dashboard {
 }
 
 /* ==========================================================================
+   Ikon dashboard
+   Samakan kotak ikon dengan font-size induknya dan pusatkan glyph agar tidak
+   bergeser oleh width/height 1rem global atau line-height yang diwarisi.
+   ========================================================================== */
+
+html:root .admin-dashboard .bi {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 1em;
+    height: 1em;
+    line-height: 1;
+    letter-spacing: 0;
+    vertical-align: middle;
+}
+
+html:root .admin-dashboard .bi::before {
+    display: block;
+    width: 1em;
+    height: 1em;
+    line-height: 1;
+    letter-spacing: 0;
+    vertical-align: 0;
+}
+
+/* ==========================================================================
    Hero
    ========================================================================== */
 
