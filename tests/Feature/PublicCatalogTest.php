@@ -125,25 +125,30 @@ test('mobile catalog typography makes item titles more prominent than chips and 
         ->toMatch('/\.qs-page-home \.qs-item-price small \{\s*margin-bottom: 0\.15rem;\s*font-size: 0\.625rem;/');
 });
 
-test('mobile card price labels are hidden while bundle info stays visible', function () {
+test('item cards omit price label text while bundle info stays visible', function () {
     $css = (string) file_get_contents(public_path('assets/customer/css/customer-modern.css'));
 
     expect($css)
-        ->toMatch('/\.qs-catalog-section \.qs-item-price small\.qs-item-price-label \{\s*display: none;/')
-        ->toMatch('/\.qs-page-home \.qs-item-price small\.qs-item-price-label \{\s*display: none;/')
+        ->not->toMatch('/qs-item-price-label/')
         ->toMatch('/\.qs-catalog-section \.qs-item-price small \{\s*margin-bottom: 0\.15rem;\s*font-size: 0\.625rem;/')
         ->toMatch('/\.qs-page-home \.qs-item-price small \{\s*margin-bottom: 0\.15rem;\s*font-size: 0\.625rem;/');
 
     $this->get(route('catalog'))
         ->assertOk()
-        ->assertSee('class="qs-item-price-label"', false);
+        ->assertDontSee('qs-item-price-label', false)
+        ->assertDontSee('Harga sewa</small>', false)
+        ->assertSee('class="qs-item-price-line"', false);
 
     $this->get(route('home'))
         ->assertOk()
-        ->assertSee('class="qs-item-price-label"', false);
+        ->assertDontSee('qs-item-price-label', false)
+        ->assertDontSee('Harga sewa</small>', false)
+        ->assertSee('class="qs-item-price-line"', false);
 
-    expect((string) file_get_contents(resource_path('views/customer/l2-skincare.blade.php')))
-        ->toContain('class="qs-item-price-label"');
+    $skincareView = (string) file_get_contents(resource_path('views/customer/l2-skincare.blade.php'));
+    expect($skincareView)
+        ->not->toContain('qs-item-price-label')
+        ->not->toContain('Harga</small>');
 });
 
 test('item card chips keep plain editorial styling without tag background or border', function () {

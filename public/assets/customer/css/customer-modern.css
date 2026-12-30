@@ -5376,10 +5376,6 @@ body.customer-site .qs-hover-zoom:hover img {
         line-height: 1.35;
     }
 
-    body.customer-site .qs-catalog-section .qs-item-price small.qs-item-price-label {
-        display: none;
-    }
-
     body.customer-site .qs-catalog-section .qs-item-arrow {
         width: 36px;
         height: 36px;
@@ -5483,10 +5479,6 @@ body.customer-site .qs-hover-zoom:hover img {
         font-size: 0.625rem;
         letter-spacing: 0.05em;
         line-height: 1.35;
-    }
-
-    body.customer-site.qs-page-home .qs-item-price small.qs-item-price-label {
-        display: none;
     }
 
     body.customer-site.qs-page-home .qs-item-arrow {
