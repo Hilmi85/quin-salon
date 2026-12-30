@@ -16,5 +16,6 @@
 
     <link rel="stylesheet" href="{{ asset('assets/admin/css/admin-fonts.css') }}?v={{ filemtime(public_path('assets/admin/css/admin-fonts.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/admin/css/admin.head.min.css') }}?v={{ filemtime(public_path('assets/admin/css/admin.head.min.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/admin/css/admin-mobile-account.css') }}?v={{ filemtime(public_path('assets/admin/css/admin-mobile-account.css')) }}">
     @yield('css')
 </head>

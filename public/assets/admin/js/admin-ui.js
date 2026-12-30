@@ -223,8 +223,79 @@
         document.addEventListener("dblclick", preventZoom, { passive: false });
     }
 
+    function initAdminAccountMenu() {
+        var toggle = document.getElementById("admin-account-toggle");
+        var card = document.getElementById("admin-account-card");
+
+        if (!toggle || !card || !window.matchMedia) {
+            return;
+        }
+
+        var mobile = window.matchMedia("(max-width: 767.98px)");
+
+        function setExpanded(expanded) {
+            toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
+            card.hidden = !expanded;
+        }
+
+        function closeMenu() {
+            if (!card.hidden || toggle.getAttribute("aria-expanded") === "true") {
+                setExpanded(false);
+            }
+        }
+
+        function syncViewport() {
+            if (mobile.matches) {
+                toggle.disabled = false;
+                toggle.removeAttribute("aria-hidden");
+                return;
+            }
+
+            closeMenu();
+            toggle.disabled = true;
+            toggle.setAttribute("aria-hidden", "true");
+        }
+
+        toggle.addEventListener("click", function (event) {
+            if (!mobile.matches) {
+                return;
+            }
+
+            event.stopPropagation();
+            setExpanded(card.hidden);
+        });
+
+        document.addEventListener("click", function (event) {
+            if (card.hidden || !mobile.matches) {
+                return;
+            }
+
+            if (!event.target.closest || !event.target.closest(".admin-account-menu")) {
+                closeMenu();
+            }
+        });
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key !== "Escape" || card.hidden) {
+                return;
+            }
+
+            closeMenu();
+            toggle.focus();
+        });
+
+        if (typeof mobile.addEventListener === "function") {
+            mobile.addEventListener("change", syncViewport);
+        } else if (typeof mobile.addListener === "function") {
+            mobile.addListener(syncViewport);
+        }
+
+        syncViewport();
+    }
+
     function initAdminUi() {
         initAdminZoomLock();
+        initAdminAccountMenu();
 
         // Sidebar desktop tetap terkunci terbuka.
         (function () {

@@ -52,7 +52,43 @@
                     </div>
 
                     <div class="admin-topbar-user" role="group" aria-label="Akun administrator">
-                        <span class="admin-topbar-avatar" aria-hidden="true">{{ strtoupper(substr($adminDisplayName, 0, 1)) }}</span>
+                        <div class="admin-account-menu">
+                            <button
+                                type="button"
+                                class="admin-topbar-avatar admin-account-toggle"
+                                id="admin-account-toggle"
+                                aria-label="Menu akun administrator"
+                                aria-haspopup="true"
+                                aria-expanded="false"
+                                aria-controls="admin-account-card"
+                                aria-hidden="true"
+                                disabled
+                            >
+                                <span aria-hidden="true">{{ strtoupper(substr($adminDisplayName, 0, 1)) }}</span>
+                                <span class="admin-account-caret" aria-hidden="true">
+                                    <i class="bi bi-chevron-right"></i>
+                                </span>
+                            </button>
+
+                            <div class="admin-account-card" id="admin-account-card" hidden>
+                                <a href="{{ route('settings.edit') }}" class="admin-account-card__item">
+                                    <span class="admin-account-card__icon" aria-hidden="true">
+                                        <i class="bi bi-gear"></i>
+                                    </span>
+                                    <span>Setting</span>
+                                </a>
+
+                                <form method="POST" action="{{ route('admin.logout') }}" class="admin-account-card__form">
+                                    @csrf
+                                    <button type="submit" class="admin-account-card__item admin-account-card__item--danger">
+                                        <span class="admin-account-card__icon" aria-hidden="true">
+                                            <i class="bi bi-box-arrow-right"></i>
+                                        </span>
+                                        <span>Logout</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
                         <span class="admin-topbar-user-copy">
                             <span class="admin-topbar-user-name">{{ $adminDisplayName }}</span>
                             <span class="admin-topbar-user-role">{{ Auth::user()->role->role_name ?? 'Admin' }}</span>
