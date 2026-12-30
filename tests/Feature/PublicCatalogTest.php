@@ -118,10 +118,10 @@ test('mobile catalog typography makes item titles more prominent than chips and 
 
     expect($css)
         ->toMatch('/\.qs-catalog-section \.qs-item-title \{\s*font-size: clamp\(1\.05rem, 4\.8vw, 1\.125rem\);/')
-        ->toMatch('/\.qs-catalog-section \.qs-item-chips \.catalog-chip \{\s*font-size: 0\.5625rem;/')
+        ->toMatch('/\.qs-catalog-section \.qs-item-chips \.catalog-chip \{\s*font-size: 0\.5rem;/')
         ->toMatch('/\.qs-catalog-section \.qs-item-price small \{\s*margin-bottom: 0\.15rem;\s*font-size: 0\.625rem;/')
         ->toMatch('/\.qs-page-home \.qs-item-title \{\s*font-size: clamp\(1\.05rem, 4\.8vw, 1\.125rem\);/')
-        ->toMatch('/\.qs-page-home \.qs-item-chips \.catalog-chip \{\s*font-size: 0\.5625rem;/')
+        ->toMatch('/\.qs-page-home \.qs-item-chips \.catalog-chip \{\s*font-size: 0\.5rem;/')
         ->toMatch('/\.qs-page-home \.qs-item-price small \{\s*margin-bottom: 0\.15rem;\s*font-size: 0\.625rem;/');
 });
 
@@ -168,8 +168,8 @@ test('item card chips use compact pill borders with distinct category and type c
         ->toMatch('/\.qs-item-chips \.catalog-chip-primary \{\s*border-color: #f59e0b;\s*\}/')
         ->toMatch('/\.qs-item-card-dark \.qs-item-chips \.catalog-chip \{\s*border-color: #60a5fa;/')
         ->toMatch('/\.qs-item-card-dark \.qs-item-chips \.catalog-chip-primary \{\s*border-color: #f59e0b;\s*\}/')
-        ->toMatch('/\.qs-catalog-section \.qs-item-chips \.catalog-chip \{\s*font-size: 0\.5625rem;\s*padding: 0\.03rem 0\.34rem;/')
-        ->toMatch('/\.qs-page-home \.qs-item-chips \.catalog-chip \{\s*font-size: 0\.5625rem;\s*padding: 0\.03rem 0\.34rem;/');
+        ->toMatch('/\.qs-catalog-section \.qs-item-chips \.catalog-chip \{\s*font-size: 0\.5rem;\s*padding: 0\.03rem 0\.34rem;/')
+        ->toMatch('/\.qs-page-home \.qs-item-chips \.catalog-chip \{\s*font-size: 0\.5rem;\s*padding: 0\.03rem 0\.34rem;/');
 });
 
 test('item cards render price amount and unit as separate elements', function () {
