@@ -43,10 +43,10 @@
 
         <div class="qs-catalog-hero-grid">
             <div class="qs-catalog-hero-copy qs-reveal is-visible">
-                <div class="qs-catalog-kicker">
+                {{-- <div class="qs-catalog-kicker">
                     <span class="qs-catalog-kicker-line" aria-hidden="true"></span>
                     <span class="qs-catalog-eyebrow">Koleksi {{ $siteName }}</span>
-                </div>
+                </div> --}}
 
                 <h1 class="qs-catalog-title">
                     {{ $catalogGroup || $activeCategory ? $pageTitle : 'Temukan Item untuk Acara Anda' }}
@@ -69,7 +69,7 @@
 
 <section class="container-fluid qs-catalog-section section-cream">
     <div class="container">
-        {{-- <div class="qs-cat-chips qs-reveal" role="navigation" aria-label="Kategori katalog">
+        <div class="qs-cat-chips qs-reveal" role="navigation" aria-label="Kategori katalog">
             <a
                 href="{{ $allCatalogUrl }}"
                 class="qs-cat-chip {{ ! $catalogGroup && ! $activeCategory ? 'is-active' : '' }}"
@@ -87,7 +87,7 @@
                     {{ $group['label'] }}
                 </a>
             @endforeach
-        </div> --}}
+        </div>
 
         <div id="katalog-item" class="qs-result-head">
             <div>
@@ -145,7 +145,7 @@
                                         decoding="async"
                                         data-image-fallback="{{ asset('img_item_upload/default.jpg') }}"
                                     >
-                                    <span class="qs-item-plate">N° {{ str_pad(($items->firstItem() ?? 1) + $loop->index, 2, '0', STR_PAD_LEFT) }}</span>
+                                    <span class="qs-item-plate">{{ str_pad(($items->firstItem() ?? 1) + $loop->index, 2, '0', STR_PAD_LEFT) }}</span>
                                 </div>
 
                                 <div class="qs-item-body">

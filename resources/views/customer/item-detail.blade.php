@@ -31,7 +31,7 @@
 
             <nav aria-label="breadcrumb" class="qs-detail-breadcrumb">
                 <ol class="breadcrumb mb-0">
-                    <li class="breadcrumb-item"><a href="{{ route('home') }}">Beranda</a></li>
+                    {{-- <li class="breadcrumb-item"><a href="{{ route('home') }}">Beranda</a></li> --}}
                     <li class="breadcrumb-item"><a href="{{ route('catalog') }}">Katalog</a></li>
                     @if($item->category)
                         <li class="breadcrumb-item"><a href="{{ route('catalog.category', $item->category->slug) }}">{{ $item->category->cat_name }}</a></li>
@@ -43,17 +43,17 @@
 
         <div class="qs-detail-hero-grid">
             <div class="qs-detail-hero-copy qs-reveal is-visible">
-                <div class="qs-detail-kicker">
+                {{-- <div class="qs-detail-kicker">
                     <span class="qs-detail-kicker-line" aria-hidden="true"></span>
                     <span class="qs-detail-eyebrow">{{ $typeLabel }}</span>
-                </div>
+                </div> --}}
                 <h1 class="display-5 mb-0">{{ $item->name }}</h1>
             </div>
 
-            <p class="qs-detail-hero-meta mb-0">
+            {{-- <p class="qs-detail-hero-meta mb-0">
                 {{ $item->category->cat_name ?? 'Koleksi Quin Salon' }}
                 @if($item->adat_category) &middot; {{ $item->adat_category }} @endif
-            </p>
+            </p> --}}
         </div>
     </div>
 </section>
@@ -77,7 +77,7 @@
                             <i class="fa {{ $typeIcon }}" aria-hidden="true"></i>
                             {{ $typeLabel }}
                         </span>
-                        <span class="qs-detail-plate-index" aria-hidden="true">N° 01</span>
+                        <span class="qs-detail-plate-index" aria-hidden="true">01</span>
                     </div>
                     <span class="qs-detail-media-caption">
                         <span>Quin Salon — Koleksi {{ $item->category->cat_name ?? 'Pilihan' }}</span>
@@ -118,7 +118,7 @@
                             <dd>{{ $item->category->cat_name ?? '-' }}</dd>
                         </div>
                         <div class="qs-meta-row">
-                            <dt>Tema / Adat</dt>
+                            <dt>Tema </dt>
                             <dd>{{ $item->adat_category ?: '-' }}</dd>
                         </div>
                         <div class="qs-meta-row">

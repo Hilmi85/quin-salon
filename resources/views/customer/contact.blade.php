@@ -61,8 +61,8 @@
         <div class="qs-contact-hero-grid">
             <div class="qs-contact-hero-copy qs-reveal is-visible">
                 <div class="qs-contact-kicker">
-                    <span class="qs-contact-kicker-line" aria-hidden="true"></span>
-                    <span class="qs-contact-eyebrow">Kontak &amp; Lokasi</span>
+                    {{-- <span class="qs-contact-kicker-line" aria-hidden="true"></span>
+                    <span class="qs-contact-eyebrow">Kontak &amp; Lokasi</span> --}}
                 </div>
 
                 <h1 class="qs-contact-title">Mampir, <em>chat</em>, atau <em>kepoin</em> kami dulu.</h1>
@@ -80,11 +80,11 @@
         <div class="row g-4 g-lg-5 align-items-start">
             <div class="col-lg-5">
                 <div class="qs-contact-intro qs-reveal">
-                    <span class="section-eyebrow mb-2">Langsung terhubung</span>
-                    <h2 class="section-title mb-2">Pilih cara paling nyaman.</h2>
-                    <p class="text-soft mb-0">
+                    {{-- <span class="section-eyebrow mb-2">Langsung terhubung</span>
+                    <h2 class="section-title mb-2">Pilih cara paling nyaman.</h2> --}}
+                    {{-- <p class="text-soft mb-0">
                         Balasan tercepat lewat WhatsApp. Ikuti sosial media kami untuk melihat koleksi terbaru.
-                    </p>
+                    </p> --}}
                 </div>
 
                 <div class="contact-channels qs-reveal">

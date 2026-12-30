@@ -25,10 +25,10 @@
 
         <div class="qs-catalog-hero-grid">
             <div class="qs-catalog-hero-copy qs-reveal is-visible">
-                <div class="qs-catalog-kicker">
+                {{-- <div class="qs-catalog-kicker">
                     <span class="qs-catalog-kicker-line" aria-hidden="true"></span>
                     <span class="qs-catalog-eyebrow">Koleksi {{ $siteName }}</span>
-                </div>
+                </div> --}}
 
                 <h1 class="qs-catalog-title">{{ $pageTitle }}</h1>
 

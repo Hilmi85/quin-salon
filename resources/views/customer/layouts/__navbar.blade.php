@@ -92,55 +92,12 @@
                     <div class="nav-item dropdown qs-nav-dropdown">
                         <a
                             href="{{ route('catalog') }}"
-                            class="nav-link nav-brand-link dropdown-toggle {{ $isCatalogMenuActive ? 'active is-current' : '' }}"
-                            id="catalogDropdown"
-                            role="button"
-                            data-bs-toggle="dropdown"
-                            aria-expanded="false"
+                            class="nav-item nav-link nav-brand-link {{ $isCatalogMenuActive ? 'active is-current' : '' }}"
+                            @if($isCatalogMenuActive) aria-current="page" @endif
                         >
                             Katalog
                         </a>
-
-                        <div class="dropdown-menu qs-dropdown-menu" aria-labelledby="catalogDropdown">
-                            <a
-                                href="{{ route('catalog') }}"
-                                class="dropdown-item qs-dropdown-item {{ request()->routeIs('catalog') ? 'active' : '' }}"
-                                @if(request()->routeIs('catalog')) aria-current="page" @endif
-                            >
-                                <i class="fa fa-tag" aria-hidden="true"></i>
-                                <span>Semua katalog</span>
-                            </a>
-                            <div class="dropdown-divider"></div>
-                            @foreach(\App\Http\Controllers\IndexController::CATALOG_GROUPS as $groupKey => $group)
-                                @php
-                                    $groupRoute = 'catalog.' . $groupKey;
-                                    $groupIsActive = request()->routeIs($groupRoute)
-                                        || (request()->routeIs('catalog.category')
-                                            && in_array(request()->route('category')?->slug, $group['slugs'], true));
-                                    $groupIcon = match ($groupKey) {
-                                        'aksesoris' => 'fa-crown',
-                                        'rias' => 'fa-wand-magic-sparkles',
-                                        default => 'fa-shirt',
-                                    };
-                                @endphp
-                                <a
-                                    href="{{ route($groupRoute) }}"
-                                    class="dropdown-item qs-dropdown-item {{ $groupIsActive ? 'active' : '' }}"
-                                    @if($groupIsActive) aria-current="page" @endif
-                                >
-                                    <i class="fa {{ $groupIcon }}" aria-hidden="true"></i>
-                                    <span>{{ $group['label'] }}</span>
-                                </a>
-                            @endforeach
-                        </div>
                     </div>
-                    <a
-                        href="{{ route('catalog.skincare') }}"
-                        class="nav-item nav-link nav-brand-link {{ $isSkincareMenuActive ? 'active is-current' : '' }}"
-                        @if($isSkincareMenuActive) aria-current="page" @endif
-                    >
-                        L2 Skincare
-                    </a>
 
                     <a
                         href="{{ route('catalog.bundles') }}"
@@ -148,6 +105,14 @@
                         @if($isBundleMenuActive) aria-current="page" @endif
                     >
                         Paket Bundling
+                    </a>
+
+                    <a
+                        href="{{ route('catalog.skincare') }}"
+                        class="nav-item nav-link nav-brand-link {{ $isSkincareMenuActive ? 'active is-current' : '' }}"
+                        @if($isSkincareMenuActive) aria-current="page" @endif
+                    >
+                        L2 Skincare
                     </a>
 
                     <a

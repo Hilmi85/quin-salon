@@ -34,10 +34,10 @@
 
         <div class="qs-catalog-hero-grid">
             <div class="qs-catalog-hero-copy qs-reveal is-visible">
-                <div class="qs-catalog-kicker">
+                {{-- <div class="qs-catalog-kicker">
                     <span class="qs-catalog-kicker-line" aria-hidden="true"></span>
                     <span class="qs-catalog-eyebrow">Koleksi {{ $siteName }}</span>
-                </div>
+                </div> --}}
 
                 <h1 class="qs-catalog-title">Paket Bundling untuk Acara Anda</h1>
 
@@ -58,13 +58,13 @@
     </div>
 </section>
 
-<section id="paket-bundling" class="container-fluid qs-catalog-section section-cream">
+<section id="paket-bundling" class="container-fluid qs-catalog-section">
     <div class="container">
-        <div class="qs-filter-panel qs-reveal">
-            <div class="qs-filter-head">
+        <div class="">
+            {{-- <div class="qs-filter-head">
                 <span class="section-eyebrow mb-1">Cari paket</span>
                 <p class="qs-filter-note mb-0">Saring paket berdasarkan kategori acara, kata kunci, atau urutan harga.</p>
-            </div>
+            </div> --}}
 
             @if($packageCategories->isNotEmpty())
                 <div class="qs-cat-chips" role="navigation" aria-label="Kategori paket">
@@ -88,7 +88,7 @@
                 </div>
             @endif
 
-            <form action="{{ $allBundlesUrl }}" method="GET" class="qs-filter-form" role="search">
+            {{-- <form action="{{ $allBundlesUrl }}" method="GET" class="qs-filter-form" role="search">
                 @if($activePackageCategory !== '')
                     <input type="hidden" name="kategori" value="{{ $activePackageCategory }}">
                 @endif
@@ -142,7 +142,7 @@
                         <a href="{{ $allBundlesUrl }}" class="btn btn-sm btn-brand-outline qs-filter-reset">Reset</a>
                     </div>
                 @endif
-            </form>
+            </form> --}}
         </div>
 
         <div class="qs-result-head">

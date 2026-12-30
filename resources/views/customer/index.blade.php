@@ -69,7 +69,7 @@
                     <span class="qs-hero-kicker-line" aria-hidden="true"></span>
                     <span class="badge badge-glass">
                         <span class="qs-live-dot me-2" aria-hidden="true"></span>
-                        Katalog persewaan {{ $siteName }}
+                        Beranda {{ $siteName }}
                     </span>
                 </div>
 
@@ -228,39 +228,11 @@
     </div>
 </div>
 
-{{-- <section class="container qs-info-wrap">
-    <div class="qs-info-strip qs-reveal">
-        <div class="qs-info-item">
-            <span class="qs-info-icon" aria-hidden="true"><i class="fa fa-clock-rotate-left"></i></span>
-            <div>
-                <strong>Jam operasional</strong>
-                <span>{{ $openingHours }}</span>
-            </div>
-        </div>
-
-        <div class="qs-info-item">
-            <span class="qs-info-icon" aria-hidden="true"><i class="fa fa-location-dot"></i></span>
-            <div>
-                <strong>Lokasi</strong>
-                <span>{{ $site['address'] ?? 'Sebani, Gadingrejo, Kota Pasuruan' }}</span>
-            </div>
-        </div>
-
-        <div class="qs-info-item">
-            <span class="qs-info-icon" aria-hidden="true"><i class="fab fa-whatsapp"></i></span>
-            <div>
-                <strong>Pemesanan</strong>
-                <span>Konfirmasi ketersediaan langsung melalui WhatsApp admin.</span>
-            </div>
-        </div>
-    </div>
-</section> --}}
-
 <section class="container-fluid qs-categories-section section-cream">
     <div class="container">
         <div class="qs-section-head qs-reveal">
             <div>
-                <span class="section-eyebrow mb-2">Indeks kategori</span>
+                {{-- <span class="section-eyebrow mb-2">Indeks kategori</span> --}}
                 <h1 class="section-title mb-2">Mau acara apa <span class="qs-title-accent">hari ini?</span></h1>
                 <p class="text-soft mb-0 max-w-760">
                     Pilih kategori untuk melihat koleksi. Setiap halaman item punya tombol Sewa yang langsung terhubung ke WhatsApp admin.
@@ -296,7 +268,7 @@
     <div class="container">
         <div class="qs-section-head qs-reveal">
             <div>
-                <span class="section-eyebrow mb-2">Koleksi terbaru</span>
+                {{-- <span class="section-eyebrow mb-2">Koleksi terbaru</span> --}}
                 <h2 class="section-title mb-2">Item pilihan</h2>
                 <p class="text-soft mb-0 max-w-760">Ketuk kartu untuk melihat harga, detail item, dan tombol sewa via WhatsApp.</p>
             </div>
@@ -330,7 +302,7 @@
                                     decoding="async"
                                     data-image-fallback="{{ asset('img_item_upload/default.jpg') }}"
                                 >
-                                <span class="qs-item-plate">N° {{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                                <span class="qs-item-plate"> {{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                             </div>
 
                             <div class="qs-item-body">
@@ -389,15 +361,15 @@
         <div class="container position-relative">
             <div class="qs-section-head qs-section-head-dark qs-reveal">
                 <div>
-                    <span class="section-eyebrow mb-2">Paket bundling</span>
-                    <h2 class="section-title mb-2">Paket siap sewa</h2>
-                    <p class="qs-on-dark mb-0 max-w-760">Paket berisi beberapa item sekaligus. Tanyakan ketersediaan dan detail paket melalui WhatsApp.</p>
+                    <h2 class="section-title mb-2">Paket Bundling</h2>
+                    <h2 class="section-title mb-2">Siap Sewa</h2>
+                    <p class="qs-on-dark mb-0 max-w-760">Paket berisi beberapa item sekaligus. Bundling pilihan yang sesuai dengan jenis acara kamu. Tanyakan ketersediaan dan detail paket melalui WhatsApp.</p>
                 </div>
                 <div class="qs-section-aside">
-                    <span class="qs-bundle-note">
+                    {{-- <span class="qs-bundle-note">
                         <i class="fa fa-gift" aria-hidden="true"></i>
                         Satu paket, beberapa item
-                    </span>
+                    </span> --}}
                     <a href="{{ route('catalog.bundles') }}" class="qs-section-link">
                         Lihat semua paket
                         <i class="fa fa-arrow-right" aria-hidden="true"></i>
@@ -464,7 +436,7 @@
 <section class="container qs-benefits-section">
     <div class="qs-benefits-head qs-reveal">
         <div>
-            <span class="section-eyebrow mb-2">Pengalaman sewa</span>
+            {{-- <span class="section-eyebrow mb-2">Pengalaman sewa</span> --}}
             <h2 class="section-title mb-0">Sewa lebih mudah, fokus ke acara.</h2>
         </div>
         <p class="mb-0">
@@ -488,7 +460,7 @@
         <span class="qs-promo-seal" aria-hidden="true">Q</span>
 
         <div class="qs-promo-copy">
-            <span class="section-eyebrow mb-2">Konsultasi via WhatsApp</span>
+            {{-- <span class="section-eyebrow mb-2">Konsultasi via WhatsApp</span> --}}
             <h2 class="section-title mb-2">Belum yakin memilih item atau paket?</h2>
             <p class="mb-3">
                 Ceritakan tema acara, ukuran, atau tanggal sewa. Admin {{ $siteName }} siap membantu mengecek ketersediaan koleksi dan paket yang paling sesuai.
@@ -523,7 +495,7 @@
 <section class="container qs-flow-section">
     <div class="qs-flow-head qs-reveal">
         <div>
-            <span class="section-eyebrow mb-2">Alur sewa</span>
+            {{-- <span class="section-eyebrow mb-2">Alur sewa</span> --}}
             <h2 class="section-title mb-2">Tiga langkah, langsung terhubung ke admin.</h2>
             <p class="text-soft mb-0 max-w-760">
                 Tidak perlu membuat akun. Telusuri katalog, buka detail item, lalu kirim pertanyaan ketersediaan melalui WhatsApp dengan satu klik.

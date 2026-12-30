@@ -15,7 +15,7 @@
     <div class="container position-relative">
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb mb-0">
-                <li class="breadcrumb-item"><a href="{{ route('home') }}">Beranda</a></li>
+                {{-- <li class="breadcrumb-item"><a href="{{ route('home') }}">Beranda</a></li> --}}
                 <li class="breadcrumb-item"><a href="{{ route('catalog.bundles') }}">Paket Bundling</a></li>
                 <li class="breadcrumb-item active" aria-current="page">{{ $bundle->bundle_name }}</li>
             </ol>
@@ -24,12 +24,12 @@
         <div class="qs-detail-hero-grid">
             <div class="qs-detail-hero-copy qs-reveal is-visible">
                 <span class="badge badge-glass">
-                    <i class="fa fa-gift me-2" aria-hidden="true"></i>{{ $bundle->package_category ?: 'Paket Persewaan' }}
+                    {{-- <i class="fa fa-gift me-2" aria-hidden="true"></i>{{ $bundle->package_category ?: 'Paket Persewaan' }} --}}
                 </span>
                 <h1 class="display-5 mb-0">{{ $bundle->bundle_name }}</h1>
             </div>
 
-            <p class="qs-detail-hero-meta mb-0">Kode paket: {{ $bundle->bundle_code }}</p>
+            {{-- <p class="qs-detail-hero-meta mb-0">Kode paket: {{ $bundle->bundle_code }}</p> --}}
         </div>
     </div>
 </section>
@@ -39,14 +39,15 @@
         <div class="row g-4 g-lg-5 align-items-start">
             <div class="col-lg-5">
                 <div class="qs-detail-media-wrap qs-reveal is-visible">
-                    <div class="qs-detail-media ratio ratio-4x3">
+                    <div class="qs-detail-media">
                         <img
-                            src="{{ $bundle->image_url }}"
-                            width="{{ $bundle->image_dimensions['width'] }}"
-                            height="{{ $bundle->image_dimensions['height'] }}"
-                            alt="{{ $bundle->bundle_name }}"
-                            decoding="async"
-                            data-image-fallback="{{ asset('img_item_upload/default.jpg') }}"
+                                src="{{ $bundle->image_url }}"
+                                @if($bundle->image_srcset) srcset="{{ $bundle->image_srcset }}" sizes="(max-width: 991.98px) 92vw, 42vw" @endif
+                                width="{{ $bundle->image_dimensions['width'] }}"
+                                height="{{ $bundle->image_dimensions['height'] }}"
+                                alt="{{ $bundle->bundle_name }}"
+                                decoding="async"
+                                data-image-fallback="{{ asset('img_item_upload/default.jpg') }}"
                         >
                         <span class="qs-detail-media-tag">
                             <i class="fa fa-gift" aria-hidden="true"></i>
@@ -105,9 +106,9 @@
                             <i class="fab fa-whatsapp" aria-hidden="true"></i>
                             Sewa / Tanya Ketersediaan Paket
                         </a>
-                        <p class="text-soft small text-center mt-3 mb-0">
+                        {{-- <p class="text-soft small text-center mt-3 mb-0">
                             Pesan WhatsApp otomatis berisi nama paket, harga, kategori, link, foto, dan daftar komponen.
-                        </p>
+                        </p> --}}
 
                         <ul class="qs-assurance">
                             <li><i class="fa fa-circle-check" aria-hidden="true"></i>Tanpa daftar akun</li>
@@ -127,7 +128,7 @@
             <div class="qs-bundle-wrap">
                 <div class="qs-subhead qs-reveal">
                     <div>
-                        <span class="section-eyebrow mb-2">Isi paket</span>
+                        {{-- <span class="section-eyebrow mb-2">Isi paket</span> --}}
                         <h2 class="section-title mb-0">Komponen dalam paket ini</h2>
                     </div>
                     <p class="text-soft small mb-0">{{ $bundleItems->count() }} komponen siap dipakai dalam satu paket.</p>
