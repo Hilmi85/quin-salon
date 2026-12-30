@@ -3941,7 +3941,8 @@ body.customer-site .footer-bottom {
     font-size: 0.75rem;
 }
 
-body.customer-site .footer-bottom span:last-child {
+body.customer-site .footer-bottom .footer-tagline,
+body.customer-site .footer-bottom .footer-credit {
     color: rgba(var(--quin-white-rgb), 0.55);
 }
 
@@ -5803,7 +5804,7 @@ body.customer-site .qs-hover-zoom:hover img {
         text-align: center;
     }
 
-    body.customer-site .footer-bottom span:last-child {
+    body.customer-site .footer-bottom .footer-tagline {
         display: none;
     }
 }

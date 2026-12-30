@@ -8,7 +8,7 @@
             </span>
         </div>
 
-        <span class="footer-edition" aria-hidden="true">&copy; {{ now()->year }} Quin Salon. Hak Cipta Dilindungi</span>
+        <span class="footer-edition" aria-hidden="true">&copy; {{ now()->year }} Quin Salon. Hak Cipta Dilindungi &middot; Crafted by QuinCode</span>
 
         <div class="footer-meta">
             <a href="{{ route('home') }}" target="_blank" rel="noopener">

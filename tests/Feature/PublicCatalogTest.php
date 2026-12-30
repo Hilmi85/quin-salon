@@ -125,6 +125,15 @@ test('mobile catalog typography makes item titles more prominent than chips and 
         ->toMatch('/\.qs-page-home \.qs-item-price small \{\s*margin-bottom: 0\.15rem;\s*font-size: 0\.625rem;/');
 });
 
+test('customer and admin footers display QuinCode credit', function () {
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('class="footer-credit">Crafted by QuinCode</span>', false);
+
+    expect((string) file_get_contents(resource_path('views/admin/layouts/__footer.blade.php')))
+        ->toContain('Crafted by QuinCode');
+});
+
 test('item cards omit price label text while bundle info stays visible', function () {
     $css = (string) file_get_contents(public_path('assets/customer/css/customer-modern.css'));
 

@@ -78,7 +78,8 @@
 
         <div class="footer-bottom item-center">
             <span>© <span id="currentYear"></span> {{ $site['site_name'] ?? 'Quin Salon' }}. Hak cipta dilindungi.</span>
-            <span>Sewa lebih mudah melalui WhatsApp.</span>
+            <span class="footer-tagline">Sewa lebih mudah melalui WhatsApp.</span>
+            <span class="footer-credit">Crafted by QuinCode</span>
         </div>
     </div>
 </footer>
