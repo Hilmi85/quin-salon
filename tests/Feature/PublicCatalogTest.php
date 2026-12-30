@@ -164,7 +164,7 @@ test('item card chips use compact pill borders with distinct category and type c
     $css = (string) file_get_contents(public_path('assets/customer/css/customer-modern.css'));
 
     expect($css)
-        ->toMatch('/\.qs-item-chips \.catalog-chip \{\s*padding: 0\.05rem 0\.42rem;\s*border: 1px solid #2563eb;\s*border-radius: 999px;\s*background: transparent;/')
+        ->toMatch('/\.qs-item-chips \.catalog-chip \{\s*padding: 0\.05rem 0\.42rem;\s*border: 1px solid #2563eb;\s*border-radius: 999px;\s*background: transparent;\s*color: var\(--qs-ink-2\);\s*font-size: 0\.5625rem;/')
         ->toMatch('/\.qs-item-chips \.catalog-chip-primary \{\s*border-color: #f59e0b;\s*\}/')
         ->toMatch('/\.qs-item-card-dark \.qs-item-chips \.catalog-chip \{\s*border-color: #60a5fa;/')
         ->toMatch('/\.qs-item-card-dark \.qs-item-chips \.catalog-chip-primary \{\s*border-color: #f59e0b;\s*\}/')
