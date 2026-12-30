@@ -150,7 +150,7 @@ test('item card chips use tinted background and border as category tags', functi
     $css = (string) file_get_contents(public_path('assets/customer/css/customer-modern.css'));
 
     expect($css)
-        ->toMatch('/\.qs-item-chips \.catalog-chip \{\s*padding: 0\.12rem 0\.36rem;\s*border: 1px solid var\(--qs-line-300\);\s*border-radius: 3px;\s*background: var\(--qs-cream\);/')
+        ->toMatch('/\.qs-item-chips \.catalog-chip \{\s*padding: 0\.12rem 0\.36rem;\s*border: 1px solid var\(--qs-accent\);\s*border-radius: 3px;\s*background: var\(--qs-cream\);/')
         ->toMatch('/\.qs-item-chips \.catalog-chip-primary \{\s*border-color: var\(--qs-primary-2\);\s*background: var\(--qs-primary-soft\);/')
         ->toMatch('/\.qs-item-card-dark \.qs-item-chips \.catalog-chip \{\s*border-color: rgba\(var\(--quin-sand-400-rgb\), 0\.5\);\s*background: rgba\(var\(--quin-sand-400-rgb\), 0\.14\);/');
 });

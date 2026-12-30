@@ -1803,7 +1803,7 @@ body.customer-site .qs-item-chips {
 
 body.customer-site .qs-item-chips .catalog-chip {
     padding: 0.12rem 0.36rem;
-    border: 1px solid var(--qs-line-300);
+    border: 1px solid var(--qs-accent);
     border-radius: 3px;
     background: var(--qs-cream);
     color: var(--qs-ink-2);
