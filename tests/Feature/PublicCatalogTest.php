@@ -113,6 +113,24 @@ test('catalog can be sorted by price', function () {
     $response->assertSeeInOrder(['Selendang dan Bros', 'Siger Pengantin', 'Kebaya Jawa Putri']);
 });
 
+test('item cards render price amount and unit as separate elements', function () {
+    $this->get(route('catalog'))
+        ->assertOk()
+        ->assertSee('class="qs-item-chips"', false)
+        ->assertSee('class="qs-item-price-line"', false)
+        ->assertSee('class="qs-item-price-amount">Rp250.000</span>', false)
+        ->assertSee('class="qs-item-price-unit">per 3 hari</span>', false);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('class="qs-item-price-amount">Rp250.000</span>', false)
+        ->assertSee('class="qs-item-price-unit">per 3 hari</span>', false);
+
+    $this->get(route('catalog.bundles'))
+        ->assertOk()
+        ->assertSee('class="qs-item-price-amount">Rp', false);
+});
+
 test('bundle listing shows active bundles and supports search, category, and sort', function () {
     Bundle::create([
         'bundle_code' => 'PAKET_NONAKTIF_UJI',

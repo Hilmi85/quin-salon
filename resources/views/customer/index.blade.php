@@ -346,7 +346,12 @@
                                 <div class="qs-item-foot">
                                     <span class="qs-item-price">
                                         <small>Harga sewa</small>
-                                        {{ $formatPrice($item->price, $item->price_unit) }}
+                                        <span class="qs-item-price-line">
+                                            <span class="qs-item-price-amount">{{ $formatPrice($item->price) }}</span>
+                                            @if($item->price_unit)
+                                                <span class="qs-item-price-unit">{{ $item->price_unit }}</span>
+                                            @endif
+                                        </span>
                                     </span>
                                     <span class="qs-item-arrow" aria-hidden="true"><i class="fa fa-arrow-right"></i></span>
                                 </div>
@@ -430,7 +435,7 @@
                                     <div class="qs-item-foot">
                                         <span class="qs-item-price">
                                             <small>{{ $bundle->bundle_items_count }} komponen{{ $bundle->rental_duration_days ? ' · ' . $bundle->rental_duration_days . ' hari' : '' }}</small>
-                                            {{ $formatPrice($bundle->price) }}
+                                            <span class="qs-item-price-amount">{{ $formatPrice($bundle->price) }}</span>
                                         </span>
                                         <span class="qs-item-arrow" aria-hidden="true"><i class="fa fa-arrow-right"></i></span>
                                     </div>

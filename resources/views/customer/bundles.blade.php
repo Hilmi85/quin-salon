@@ -217,7 +217,7 @@
                                     <div class="qs-item-foot">
                                         <span class="qs-item-price">
                                             <small>{{ $bundle->bundle_items_count }} komponen</small>
-                                            {{ $formatPrice($bundle->price) }}
+                                            <span class="qs-item-price-amount">{{ $formatPrice($bundle->price) }}</span>
                                         </span>
                                         <span class="qs-item-arrow" aria-hidden="true">
                                             <span class="qs-item-arrow-label">Detail</span>
