@@ -146,13 +146,13 @@ test('mobile card price labels are hidden while bundle info stays visible', func
         ->toContain('class="qs-item-price-label"');
 });
 
-test('item card chips use tinted background and border as category tags', function () {
+test('item card chips keep plain editorial styling without tag background or border', function () {
     $css = (string) file_get_contents(public_path('assets/customer/css/customer-modern.css'));
 
     expect($css)
-        ->toMatch('/\.qs-item-chips \.catalog-chip \{\s*padding: 0\.12rem 0\.36rem;\s*border: 1px solid var\(--qs-accent\);\s*border-radius: 3px;\s*background: var\(--qs-cream\);/')
-        ->toMatch('/\.qs-item-chips \.catalog-chip-primary \{\s*border-color: var\(--qs-primary-2\);\s*background: var\(--qs-primary-soft\);/')
-        ->toMatch('/\.qs-item-card-dark \.qs-item-chips \.catalog-chip \{\s*border-color: rgba\(var\(--quin-sand-400-rgb\), 0\.5\);\s*background: rgba\(var\(--quin-sand-400-rgb\), 0\.14\);/');
+        ->toMatch('/\.qs-item-chips \.catalog-chip \{\s*padding: 0;\s*border: 0;\s*border-radius: 0;\s*background: transparent;\s*color: var\(--qs-muted\);/')
+        ->toMatch('/\.qs-item-chips \.catalog-chip-primary \{\s*color: var\(--qs-primary-3\);\s*\}/')
+        ->toMatch('/\.qs-item-card-dark \.qs-item-chips \.catalog-chip \{\s*color: var\(--qs-accent\);\s*\}/');
 });
 
 test('item cards render price amount and unit as separate elements', function () {
