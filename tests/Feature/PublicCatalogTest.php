@@ -113,6 +113,18 @@ test('catalog can be sorted by price', function () {
     $response->assertSeeInOrder(['Selendang dan Bros', 'Siger Pengantin', 'Kebaya Jawa Putri']);
 });
 
+test('mobile catalog typography makes item titles more prominent than chips and price label', function () {
+    $css = (string) file_get_contents(public_path('assets/customer/css/customer-modern.css'));
+
+    expect($css)
+        ->toMatch('/\.qs-catalog-section \.qs-item-title \{\s*font-size: clamp\(1\.05rem, 4\.8vw, 1\.125rem\);/')
+        ->toMatch('/\.qs-catalog-section \.qs-item-chips \.catalog-chip \{\s*font-size: 0\.625rem;/')
+        ->toMatch('/\.qs-catalog-section \.qs-item-price small \{\s*margin-bottom: 0\.15rem;\s*font-size: 0\.625rem;/')
+        ->toMatch('/\.qs-page-home \.qs-item-title \{\s*font-size: clamp\(1\.05rem, 4\.8vw, 1\.125rem\);/')
+        ->toMatch('/\.qs-page-home \.qs-item-chips \.catalog-chip \{\s*font-size: 0\.625rem;/')
+        ->toMatch('/\.qs-page-home \.qs-item-price small \{\s*margin-bottom: 0\.15rem;\s*font-size: 0\.625rem;/');
+});
+
 test('item cards render price amount and unit as separate elements', function () {
     $this->get(route('catalog'))
         ->assertOk()
