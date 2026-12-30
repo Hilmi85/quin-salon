@@ -7,6 +7,7 @@
     $groupKeyBySlug = [
         'baju-adat' => 'pakaian',
         'baju-karnaval' => 'pakaian',
+        'baju-pernikahan' => 'pernikahan',
         'aksesoris' => 'aksesoris',
         'jasa-rias' => 'rias',
     ];
@@ -15,7 +16,7 @@
     $pageTitle = $groupMeta['label'] ?? $activeCategory?->cat_name ?? 'Katalog';
     $pageDescription = $groupMeta['description']
         ?? $activeCategory?->description
-        ?? 'Pilih kategori pakaian, aksesoris, atau rias untuk melihat koleksinya. Tombol Tanya terhubung langsung ke WhatsApp admin.';
+        ?? 'Pilih kategori pakaian adat, karnaval, pernikahan, aksesoris, atau rias untuk melihat koleksinya. Tombol Tanya terhubung langsung ke WhatsApp admin.';
 
     $siteName = $site['site_name'] ?? 'Quin Salon';
     $allCatalogUrl = route('catalog');

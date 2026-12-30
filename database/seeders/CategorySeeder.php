@@ -25,32 +25,39 @@ class CategorySeeder extends Seeder
                 'sort_order' => 2,
             ],
             [
+                'cat_name' => 'Pakaian Pernikahan',
+                'slug' => 'baju-pernikahan',
+                'description' => 'Koleksi pakaian pernikahan untuk pengantin, keluarga, dan tamu acara.',
+                'show_in_navbar' => true,
+                'sort_order' => 3,
+            ],
+            [
                 'cat_name' => 'Aksesoris',
                 'slug' => 'aksesoris',
                 'description' => 'Siger, selendang, bros, dan pelengkap penampilan lainnya.',
                 'show_in_navbar' => true,
-                'sort_order' => 3,
+                'sort_order' => 4,
             ],
             [
                 'cat_name' => 'Jasa Rias',
                 'slug' => 'jasa-rias',
                 'description' => 'Layanan rias pengantin, wisuda, dan acara spesial.',
                 'show_in_navbar' => true,
-                'sort_order' => 4,
+                'sort_order' => 5,
             ],
             [
                 'cat_name' => 'Jasa Lainnya',
                 'slug' => 'jasa-lainnya',
                 'description' => 'Dekorasi, dokumentasi, dan layanan pendukung acara.',
                 'show_in_navbar' => false,
-                'sort_order' => 5,
+                'sort_order' => 6,
             ],
             [
                 'cat_name' => 'L2 Skincare',
                 'slug' => 'l2-skincare',
                 'description' => 'Produk dan perawatan kulit L2 Skincare untuk melengkapi rutinitas kecantikan Anda.',
                 'show_in_navbar' => true,
-                'sort_order' => 6,
+                'sort_order' => 7,
             ],
         ];
 

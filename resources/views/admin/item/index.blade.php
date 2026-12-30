@@ -12,7 +12,7 @@
     <x-admin.page-header
         eyebrow="Katalog · Item"
         title="Data Item"
-        description="Kelola pakaian, aksesoris, jasa rias, dan layanan lain yang tampil di katalog."
+        description="Kelola pakaian adat, karnaval, pernikahan, aksesoris, jasa rias, dan layanan lain yang tampil di katalog."
     >
         <a href="{{ route('catalog') }}" class="btn btn-light border" target="_blank" rel="noopener">
             <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>

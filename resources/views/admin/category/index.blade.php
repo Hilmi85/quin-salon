@@ -9,7 +9,7 @@
     <x-admin.page-header
         eyebrow="Katalog · Kategori"
         title="Data Kategori"
-        description="Kategori menentukan menu navigasi dan pengelompokan katalog seperti baju adat, karnaval, aksesoris, dan jasa."
+        description="Kategori menentukan menu navigasi dan pengelompokan katalog seperti pakaian adat, karnaval, pernikahan, aksesoris, dan jasa."
     >
         <a href="{{ route('catalog') }}" class="btn btn-light border" target="_blank" rel="noopener">
             <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>

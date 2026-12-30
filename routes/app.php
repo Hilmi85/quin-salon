@@ -27,6 +27,7 @@ Route::middleware('throttle:public')->group(function () {
     Route::get('/', [IndexController::class, 'index'])->name('home');
     Route::get('/katalog', [IndexController::class, 'catalog'])->name('catalog');
     Route::get('/katalog/pakaian', [IndexController::class, 'catalogGroup'])->defaults('group', 'pakaian')->name('catalog.pakaian');
+    Route::get('/katalog/pernikahan', [IndexController::class, 'catalogGroup'])->defaults('group', 'pernikahan')->name('catalog.pernikahan');
     Route::get('/katalog/aksesoris', [IndexController::class, 'catalogGroup'])->defaults('group', 'aksesoris')->name('catalog.aksesoris');
     Route::get('/katalog/rias', [IndexController::class, 'catalogGroup'])->defaults('group', 'rias')->name('catalog.rias');
     Route::get('/l2-skincare', [L2SkincareController::class, 'index'])->name('catalog.skincare');

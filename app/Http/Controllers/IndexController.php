@@ -15,13 +15,18 @@ use Illuminate\View\View;
 class IndexController extends Controller
 {
     /**
-     * Halaman katalog per kelompok: pakaian (adat + karnaval), aksesoris, dan rias.
+     * Halaman katalog per kelompok: pakaian (adat + karnaval), pakaian pernikahan, aksesoris, dan rias.
      */
     public const CATALOG_GROUPS = [
         'pakaian' => [
             'label' => 'Pakaian Adat & Karnaval',
             'description' => 'Koleksi pakaian adat dan kostum karnaval untuk pernikahan, lamaran, wisuda, acara budaya, panggung, parade, dan lomba.',
             'slugs' => ['baju-adat', 'baju-karnaval'],
+        ],
+        'pernikahan' => [
+            'label' => 'Pakaian Pernikahan',
+            'description' => 'Koleksi pakaian pernikahan untuk pengantin, keluarga, dan tamu acara.',
+            'slugs' => ['baju-pernikahan'],
         ],
         'aksesoris' => [
             'label' => 'Aksesoris',
@@ -180,6 +185,7 @@ class IndexController extends Controller
             ['loc' => route('home'), 'changefreq' => 'weekly', 'priority' => '1.0'],
             ['loc' => route('catalog'), 'changefreq' => 'weekly', 'priority' => '0.9'],
             ['loc' => route('catalog.pakaian'), 'changefreq' => 'weekly', 'priority' => '0.8'],
+            ['loc' => route('catalog.pernikahan'), 'changefreq' => 'weekly', 'priority' => '0.8'],
             ['loc' => route('catalog.aksesoris'), 'changefreq' => 'weekly', 'priority' => '0.8'],
             ['loc' => route('catalog.rias'), 'changefreq' => 'weekly', 'priority' => '0.8'],
             ['loc' => route('catalog.skincare'), 'changefreq' => 'weekly', 'priority' => '0.8'],

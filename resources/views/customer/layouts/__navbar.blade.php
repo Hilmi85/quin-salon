@@ -6,6 +6,7 @@
 
     $isCatalogMenuActive = request()->routeIs('catalog')
         || request()->routeIs('catalog.pakaian')
+        || request()->routeIs('catalog.pernikahan')
         || request()->routeIs('catalog.aksesoris')
         || request()->routeIs('catalog.rias')
         || request()->routeIs('catalog.category')

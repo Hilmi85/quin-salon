@@ -16,7 +16,7 @@
                     </span>
                 </a>
                 <p class="mb-0">
-                    {{ $site['about_text'] ?? 'Persewaan pakaian adat dan karnaval, aksesoris, jasa rias, serta paket acara untuk kebutuhan Anda.' }}
+                    {{ $site['about_text'] ?? 'Persewaan pakaian adat, karnaval, pernikahan, aksesoris, jasa rias, serta paket acara untuk kebutuhan Anda.' }}
                 </p>
             </div>
 
@@ -24,7 +24,7 @@
                 <h3 class="footer-heading" id="footer-jelajahi">Jelajahi</h3>
                 <nav class="qs-footer-links" aria-labelledby="footer-jelajahi">
                     <a href="{{ route('catalog') }}">Semua katalog</a>
-                    @foreach($navCategories->take(4) as $category)
+                    @foreach($navCategories->take(5) as $category)
                         <a href="{{ route('catalog.category', $category->slug) }}">{{ $category->cat_name }}</a>
                     @endforeach
                     <a href="{{ route('catalog.bundles') }}">Paket bundling</a>

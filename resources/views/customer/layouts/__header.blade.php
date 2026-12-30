@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <title>@yield('title', 'Quin Salon')</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="@yield('description', $site['about_text'] ?? 'Quin Salon menyediakan persewaan pakaian adat, karnaval, aksesoris, serta jasa rias.')">
+    <meta name="description" content="@yield('description', $site['about_text'] ?? 'Quin Salon menyediakan persewaan pakaian adat, karnaval, pernikahan, aksesoris, serta jasa rias.')">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#f8f7f0">
 
@@ -13,7 +13,7 @@
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:site_name" content="{{ $site['site_name'] ?? 'Quin Salon' }}">
     <meta property="og:title" content="@yield('title', 'Quin Salon')">
-    <meta property="og:description" content="@yield('description', $site['about_text'] ?? 'Quin Salon menyediakan persewaan pakaian adat, karnaval, aksesoris, serta jasa rias.')">
+    <meta property="og:description" content="@yield('description', $site['about_text'] ?? 'Quin Salon menyediakan persewaan pakaian adat, karnaval, pernikahan, aksesoris, serta jasa rias.')">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:image" content="@yield('og_image', asset('img_item_upload/default.jpg'))">
     <meta name="twitter:card" content="summary_large_image">

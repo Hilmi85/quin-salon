@@ -7,8 +7,9 @@ return [
     |--------------------------------------------------------------------------
     |
     | Item_type hanya menentukan ikon dan perilaku umum (fisik vs layanan).
-    | Pengelompokan katalog seperti Baju Adat, Baju Karnaval, Aksesoris,
-    | Jasa Rias, dan Jasa Lainnya dikelola melalui tabel categories.
+    | Pengelompokan katalog seperti Pakaian Adat, Pakaian Karnaval,
+    | Pakaian Pernikahan, Aksesoris, Jasa Rias, dan Jasa Lainnya
+    | dikelola melalui tabel categories.
     */
     'item_types' => [
         'pakaian' => 'Pakaian',

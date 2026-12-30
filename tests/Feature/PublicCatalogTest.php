@@ -22,6 +22,7 @@ test('home page shows rental information, categories, and navigation', function 
         ->assertSee('Quin Salon')
         ->assertSee('Pakaian Adat')
         ->assertSee('Pakaian Karnaval')
+        ->assertSee('Pakaian Pernikahan')
         ->assertSee('Aksesoris')
         ->assertSee('Jasa Rias')
         ->assertSee('Jasa Lainnya')
@@ -49,11 +50,69 @@ test('navbar only lists active categories marked for navbar ordered by sort orde
 
     $response = $this->get(route('catalog.item', $this->item))->assertOk();
 
-    $response->assertSeeInOrder(['Beranda', 'Katalog', 'Pakaian Adat', 'Pakaian Karnaval', 'Aksesoris', 'Jasa Rias', 'Kontak']);
+    $response->assertSeeInOrder(['Beranda', 'Katalog', 'Pakaian Adat', 'Pakaian Karnaval', 'Pakaian Pernikahan', 'Aksesoris', 'Jasa Rias', 'Kontak']);
     $response->assertDontSee('Semua Katalog');
     $response->assertDontSee('Kategori Tersembunyi');
     $response->assertDontSee('Kategori Nonaktif');
     $response->assertDontSee('Jasa Lainnya');
+});
+
+test('catalog has wedding clothing group synced with category, admin data, and sitemap', function () {
+    $weddingCategory = Category::where('slug', 'baju-pernikahan')->firstOrFail();
+
+    expect($weddingCategory->cat_name)->toBe('Pakaian Pernikahan')
+        ->and($weddingCategory->sort_order)->toBe(3)
+        ->and($weddingCategory->show_in_navbar)->toBeTrue()
+        ->and($weddingCategory->is_active)->toBeTrue()
+        ->and(Category::where('slug', 'aksesoris')->value('sort_order'))->toBe(4)
+        ->and(Category::where('slug', 'jasa-rias')->value('sort_order'))->toBe(5)
+        ->and(Category::where('slug', 'jasa-lainnya')->value('sort_order'))->toBe(6)
+        ->and(Category::where('slug', 'l2-skincare')->value('sort_order'))->toBe(7);
+
+    $weddingItem = Item::create([
+        'name' => 'Kebaya Pengantin Modern',
+        'description' => 'Kebaya pernikahan modern untuk akad dan resepsi.',
+        'category_id' => $weddingCategory->id,
+        'price' => 450000,
+        'price_unit' => 'per 3 hari',
+        'item_type' => 'pakaian',
+        'adat_category' => 'Pernikahan',
+        'is_active' => true,
+        'sort_order' => 11,
+    ]);
+
+    $response = $this->get(route('catalog.pernikahan'))
+        ->assertOk()
+        ->assertSee('Pakaian Pernikahan')
+        ->assertSee('Kebaya Pengantin Modern')
+        ->assertDontSee('Kebaya Jawa Putri');
+
+    expect(route('catalog.pernikahan'))->toBe(url('/katalog/pernikahan'))
+        ->and($response->viewData('catalogGroup'))->toBe('pernikahan')
+        ->and($response->viewData('items')->total())->toBe(1)
+        ->and(collect($response->viewData('catalogGroups'))->firstWhere('key', 'pernikahan')['count'])->toBe(1);
+
+    $this->get(route('catalog.pakaian'))
+        ->assertOk()
+        ->assertDontSee('Kebaya Pengantin Modern');
+
+    $this->get(route('catalog.category', $weddingCategory->slug))
+        ->assertOk()
+        ->assertSee('Kebaya Pengantin Modern')
+        ->assertDontSee('Kebaya Jawa Putri');
+
+    $this->get(route('catalog'))
+        ->assertOk()
+        ->assertSee('Pakaian Pernikahan')
+        ->assertSee('href="' . e(route('catalog.pernikahan')) . '"', false);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('Pakaian Pernikahan');
+
+    $this->get(route('sitemap'))
+        ->assertOk()
+        ->assertSee(e(route('catalog.pernikahan')), false);
 });
 
 test('contact page shows address, map, whatsapp, and social channels', function () {

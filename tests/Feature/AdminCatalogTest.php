@@ -18,15 +18,17 @@ beforeEach(function () {
 test('admin catalog pages render successfully', function () {
     $this->get(route('dashboard'))->assertOk()->assertSee('Dashboard');
 
-    $this->get(route('categories.index'))->assertOk()->assertSee('Pakaian Adat');
+    $this->get(route('categories.index'))->assertOk()->assertSee('Pakaian Adat')->assertSee('Pakaian Pernikahan')->assertSee('baju-pernikahan');
     $this->get(route('categories.create'))->assertOk()->assertSee('Tambah Kategori');
 
     $this->get(route('item-types.index'))->assertOk()->assertSee('Pakaian');
     $this->get(route('item-types.create'))->assertOk()->assertSee('Tambah Jenis');
 
-    $this->get(route('items.index'))->assertOk()->assertSee('Kebaya Jawa Putri');
-    $this->get(route('items.create'))->assertOk()->assertSee('Tambah Item');
+    $this->get(route('items.index'))->assertOk()->assertSee('Kebaya Jawa Putri')->assertSee('Pakaian Pernikahan');
+    $this->get(route('items.create'))->assertOk()->assertSee('Tambah Item')->assertSee('Pakaian Pernikahan');
     $this->get(route('items.edit', Item::firstOrFail()))->assertOk();
+
+    $this->get(route('dashboard'))->assertOk()->assertSee('Pakaian Pernikahan');
 
     $this->get(route('bundles.index'))->assertOk()->assertSee('Paket Pengantin Jawa Lengkap');
     $this->get(route('bundles.create'))->assertOk();

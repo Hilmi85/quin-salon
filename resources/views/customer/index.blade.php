@@ -1,6 +1,6 @@
 @extends('customer.layouts.master')
 
-@section('title', ($site['site_name'] ?? 'Quin Salon') . ' - Sewa Pakaian Adat, Karnaval, dan Jasa Rias')
+@section('title', ($site['site_name'] ?? 'Quin Salon') . ' - Sewa Pakaian Adat, Karnaval, Pernikahan, dan Jasa Rias')
 
 @section('content')
 @php
@@ -47,7 +47,7 @@
             : [
                 'icon' => 'fa-shirt',
                 'title' => 'Koleksi terpadu',
-                'text' => 'Pakaian adat, karnaval, aksesoris, dan jasa rias tersedia dalam satu katalog.',
+                'text' => 'Pakaian adat, karnaval, pernikahan, aksesoris, dan jasa rias tersedia dalam satu katalog.',
             ],
         [
             'icon' => 'fa-clock-rotate-left',
@@ -78,7 +78,7 @@
                 </h1>
 
                 <p class="hero-copy">
-                    {{ $site['hero_subtitle'] ?? 'Sewa pakaian adat, karnaval, aksesoris, dan jasa rias dalam satu tempat. Cek koleksi lalu hubungi admin melalui WhatsApp.' }}
+                    {{ $site['hero_subtitle'] ?? 'Sewa pakaian adat, karnaval, pernikahan, aksesoris, dan jasa rias dalam satu tempat. Cek koleksi lalu hubungi admin melalui WhatsApp.' }}
                 </p>
 
                 <div class="qs-hero-actions">
@@ -210,7 +210,7 @@
 @php
     $marqueeItems = $navCategories->pluck('cat_name')->filter()->values();
     if ($marqueeItems->isEmpty()) {
-        $marqueeItems = collect(['Pakaian Adat', 'Pakaian Karnaval', 'Aksesoris', 'Jasa Rias', 'Paket Bundling']);
+        $marqueeItems = collect(['Pakaian Adat', 'Pakaian Karnaval', 'Pakaian Pernikahan', 'Aksesoris', 'Jasa Rias', 'Paket Bundling']);
     }
     $marqueeItems->push('Sewa via WhatsApp');
 @endphp
