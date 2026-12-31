@@ -1,5 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="16" fill="#3f4e3c"/>
-  <path d="M42 17.5a19 19 0 1 0 3.8 25.3l-5.4-3.5a12.5 12.5 0 1 1-2.1-16.1z" fill="#fff"/>
-  <path d="m37.5 36.7 13 11.8h-9.6l-9.3-8.8z" fill="#c6ad82"/>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Quin Salon">
+  <defs>
+    <linearGradient id="qs-bg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#763a55"/>
+      <stop offset="0.55" stop-color="#4a1f34"/>
+      <stop offset="1" stop-color="#331323"/>
+    </linearGradient>
+    <linearGradient id="qs-gold" x1="12" y1="10" x2="52" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f3e2c8"/>
+      <stop offset="1" stop-color="#c39b65"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#qs-bg)"/>
+  <rect x="3.4" y="3.4" width="57.2" height="57.2" rx="16.6" fill="none" stroke="url(#qs-gold)" stroke-width="2.6"/>
+  <circle cx="30.5" cy="30.5" r="15.2" fill="none" stroke="#fff7f3" stroke-width="5.4"/>
+  <path d="M38 38 47.8 48.2" fill="none" stroke="#fff7f3" stroke-width="5.4" stroke-linecap="round"/>
+  <path d="M14.5 15.8 19 12.6" fill="none" stroke="#e9adc1" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="50.2" cy="14.2" r="2" fill="#e9adc1"/>
 </svg>

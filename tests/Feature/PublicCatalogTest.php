@@ -31,6 +31,42 @@ test('home page shows rental information, categories, and navigation', function 
         ->assertSee('wa.me/6289662103060', false);
 });
 
+test('home page exposes a branded share image and complete social meta tags', function () {
+    $shareImage = public_path('assets/customer/img/og-quin-salon.jpg');
+    expect(is_file($shareImage))->toBeTrue();
+
+    $size = getimagesize($shareImage);
+    expect($size)->not->toBeFalse()
+        ->and($size[0])->toBe(1200)
+        ->and($size[1])->toBe(630)
+        ->and(filesize($shareImage))->toBeLessThan(300 * 1024);
+
+    $html = $this->get(route('home'))->assertOk()->getContent();
+    $shareUrl = asset('assets/customer/img/og-quin-salon.jpg');
+
+    expect($html)
+        ->toContain('property="og:image" content="' . $shareUrl . '"')
+        ->toContain('property="og:image:secure_url" content="' . $shareUrl . '"')
+        ->toContain('property="og:image:type" content="image/jpeg"')
+        ->toContain('property="og:image:width" content="1200"')
+        ->toContain('property="og:image:height" content="630"')
+        ->toContain('property="og:image:alt"')
+        ->toContain('name="twitter:card" content="summary_large_image"')
+        ->toContain('name="twitter:image" content="' . $shareUrl . '"')
+        ->toContain('rel="apple-touch-icon"')
+        ->toContain('favicon-32x32.png');
+
+    expect(is_file(public_path('favicon.svg')))->toBeTrue()
+        ->and(is_file(public_path('favicon.ico')))->toBeTrue()
+        ->and(is_file(public_path('favicon-32x32.png')))->toBeTrue()
+        ->and(is_file(public_path('apple-touch-icon.png')))->toBeTrue();
+
+    $itemHtml = $this->get(route('catalog.item', $this->item))->assertOk()->getContent();
+    expect($itemHtml)
+        ->toContain('property="og:image" content="' . $this->item->image_url . '"')
+        ->not->toContain('property="og:image:width" content="1200"');
+});
+
 test('mobile homepage hero wallpaper rotates through all slides even with reduced motion', function () {
     $html = $this->get(route('home'))->assertOk()->getContent();
 

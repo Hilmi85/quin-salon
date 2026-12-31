@@ -239,10 +239,15 @@ html:root body.customer-site .brand-navbar.is-open {
 }
 
 html:root body.customer-site .brand-monogram {
+    padding-bottom: 1px;
+    border: 2px solid var(--cq-champagne);
     border-radius: 50%;
     background: linear-gradient(145deg, var(--cq-plum-700), var(--cq-plum-900));
     color: #fff7f3;
-    box-shadow: 0 8px 18px -12px rgba(74, 31, 52, 0.65);
+    box-shadow: 0 8px 18px -12px rgba(74, 31, 52, 0.65), inset 0 0 0 1px rgba(255, 247, 243, 0.12);
+    font-family: var(--qs-font-display);
+    font-weight: 600;
+    line-height: 1;
 }
 
 html:root body.customer-site .brand-title {
