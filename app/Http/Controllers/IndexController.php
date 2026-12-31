@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Bundle;
 use App\Models\Category;
 use App\Models\Item;
+use App\Models\Testimonial;
 use App\Support\ItemOptions;
 use App\Support\QueryString;
 use Illuminate\Http\RedirectResponse;
@@ -60,10 +61,16 @@ class IndexController extends Controller
             ->take(3)
             ->get();
 
+        $testimonials = Testimonial::active()
+            ->ordered()
+            ->take(6)
+            ->get();
+
         return view('customer.index', [
             'categories' => $categories,
             'featuredItems' => $featuredItems,
             'featuredBundles' => $featuredBundles,
+            'testimonials' => $testimonials,
             'totalItems' => Item::visible()->count(),
             'totalBundles' => Bundle::active()->count(),
             'totalCategories' => $categories->count(),
@@ -183,6 +190,18 @@ class IndexController extends Controller
         return view('customer.bundle-detail', compact('bundle'));
     }
 
+    public function testimonials(Request $request): View
+    {
+        $testimonials = Testimonial::active()
+            ->ordered()
+            ->paginate(12)
+            ->withQueryString();
+
+        return view('customer.testimonials', [
+            'testimonials' => $testimonials,
+        ]);
+    }
+
     public function contact(): View
     {
         return view('customer.contact');
@@ -200,6 +219,7 @@ class IndexController extends Controller
             ['loc' => route('catalog.skincare'), 'changefreq' => 'weekly', 'priority' => '0.8'],
             ['loc' => route('catalog.treatments'), 'changefreq' => 'weekly', 'priority' => '0.8'],
             ['loc' => route('catalog.bundles'), 'changefreq' => 'weekly', 'priority' => '0.8'],
+            ['loc' => route('testimonials'), 'changefreq' => 'weekly', 'priority' => '0.6'],
             ['loc' => route('contact'), 'changefreq' => 'monthly', 'priority' => '0.5'],
         ];
 

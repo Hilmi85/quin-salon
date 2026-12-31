@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Bundle;
 use App\Models\Item;
+use App\Models\Testimonial;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
@@ -215,7 +216,8 @@ class ItemImage
         $filename = basename($filename);
 
         $stillReferenced = Item::withTrashed()->where('img', $filename)->exists()
-            || Bundle::withTrashed()->where('image_path', $filename)->exists();
+            || Bundle::withTrashed()->where('image_path', $filename)->exists()
+            || Testimonial::withTrashed()->where('image_path', $filename)->exists();
 
         if (! $stillReferenced) {
             self::delete($filename);

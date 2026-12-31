@@ -110,6 +110,20 @@
                         @endif
                     </dl>
 
+                    <x-customer.pick-button
+                        variant="detail"
+                        class="mt-4"
+                        :pick-id="'bundle-' . $bundle->id"
+                        pick-type="bundle"
+                        :name="$bundle->bundle_name"
+                        :price="$bundle->price"
+                        :unit="$bundle->rental_duration_days ? 'per ' . $bundle->rental_duration_days . ' hari' : null"
+                        :url="route('catalog.bundle', $bundle)"
+                        :image="$bundle->image_url"
+                        :meta="$bundle->package_category ?: 'Paket'"
+                        label="Tambah ke daftar pilihan"
+                    />
+
                     @if($waUrl)
                         <a
                             href="{{ $waUrl }}"

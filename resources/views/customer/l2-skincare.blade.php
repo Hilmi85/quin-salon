@@ -169,6 +169,17 @@
                                     <span class="qs-item-wa-label">Tanya</span>
                                 </a>
                             @endif
+
+                            <x-customer.pick-button
+                                :pick-id="'item-' . $item->id"
+                                pick-type="item"
+                                :name="$item->name"
+                                :price="$item->price"
+                                :unit="$item->price_unit"
+                                :url="route('catalog.skincare.detail', $item)"
+                                :image="$item->image_url"
+                                :meta="$item->category->cat_name ?? 'L2 Skincare'"
+                            />
                         </article>
                     </div>
                 @endforeach

@@ -33,6 +33,7 @@
                     <a href="{{ route('catalog.skincare') }}">L2 Skincare</a>
                     <a href="{{ route('catalog.treatments') }}">Layanan Perawatan</a>
                     <a href="{{ route('catalog.bundles') }}">Paket bundling</a>
+                    <a href="{{ route('testimonials') }}">Testimoni pelanggan</a>
                     <a href="{{ route('contact') }}">Kontak &amp; lokasi</a>
                 </nav>
             </div>

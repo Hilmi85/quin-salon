@@ -131,6 +131,20 @@
                         </div>
                     </dl>
 
+                    <x-customer.pick-button
+                        variant="detail"
+                        class="mt-4"
+                        :pick-id="'item-' . $item->id"
+                        pick-type="item"
+                        :name="$item->name"
+                        :price="$item->price"
+                        :unit="$item->price_unit"
+                        :url="route('catalog.item', $item)"
+                        :image="$item->image_url"
+                        :meta="$item->category->cat_name ?? 'Item'"
+                        label="Tambah ke daftar pilihan"
+                    />
+
                     @if($waUrl)
                         <a
                             href="{{ $waUrl }}"

@@ -433,6 +433,7 @@
 
         bindImagePreview("img", "item-image-preview");
         bindImagePreview("image", "bundle-image-preview");
+        bindImagePreview("testimonial_image", "testimonial-image-preview");
         initBundlePicker();
         initSettingsNav();
     }

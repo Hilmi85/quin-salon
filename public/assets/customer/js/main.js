@@ -68,7 +68,696 @@
 
     window.QuinUI = QuinUI;
 
+    const sanitizeSameOriginUrl = (value) => {
+        if (typeof value !== "string" || value.trim() === "") return "";
+
+        try {
+            const parsed = new URL(value, window.location.href);
+
+            if (parsed.origin !== window.location.origin) return "";
+
+            return parsed.pathname + parsed.search + parsed.hash;
+        } catch (error) {
+            return "";
+        }
+    };
+
+    const sanitizeImageUrl = (value) => {
+        if (typeof value !== "string" || value.trim() === "") return "";
+
+        try {
+            const parsed = new URL(value, window.location.href);
+
+            if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "";
+
+            return parsed.href;
+        } catch (error) {
+            return "";
+        }
+    };
+
+    const formatPickRupiah = (value) => "Rp" + Math.round(Number(value) || 0).toLocaleString("id-ID");
+
+    const initPickList = () => {
+        const root = qs("[data-pick-root]");
+
+        if (!root) return;
+
+        const maxItems = 40;
+        const maxQty = 99;
+        const storageKey = root.getAttribute("data-pick-storage") || "quin_pick_list_v1";
+        const waNumber = (root.getAttribute("data-pick-wa") || "").replace(/\D+/g, "");
+        const contactName = root.getAttribute("data-pick-contact") || "Admin";
+        const fab = qs("[data-pick-open]", root);
+        const panel = qs(".qs-pick-panel", root);
+        const backdrop = qs(".qs-pick-backdrop", root);
+        const list = qs("[data-pick-items]", root);
+        const emptyState = qs("[data-pick-empty]", root);
+        const foot = qs("[data-pick-foot]", root);
+        const totalEl = qs("[data-pick-total]", root);
+        const sendLink = qs("[data-pick-send]", root);
+        const note = qs("[data-pick-note]", root);
+        const clearButton = qs("[data-pick-clear]", root);
+        const toast = qs("[data-pick-toast]", root);
+        const countEls = qsa("[data-pick-count]");
+
+        function loadPickItems() {
+            try {
+                const raw = window.localStorage.getItem(storageKey);
+
+                if (!raw) return [];
+
+                const parsed = JSON.parse(raw);
+
+                if (!Array.isArray(parsed)) return [];
+
+                return parsed
+                    .filter((entry) => entry
+                        && typeof entry === "object"
+                        && typeof entry.id === "string"
+                        && entry.id !== ""
+                        && typeof entry.name === "string"
+                        && entry.name.trim() !== "")
+                    .slice(0, maxItems)
+                    .map((entry) => ({
+                        id: entry.id.slice(0, 80),
+                        type: entry.type === "bundle" ? "bundle" : "item",
+                        name: entry.name.trim().slice(0, 140),
+                        price: Math.max(0, Number(entry.price) || 0),
+                        unit: typeof entry.unit === "string" ? entry.unit.trim().slice(0, 60) : "",
+                        url: sanitizeSameOriginUrl(entry.url),
+                        image: sanitizeImageUrl(entry.image),
+                        meta: typeof entry.meta === "string" ? entry.meta.trim().slice(0, 80) : "",
+                        qty: Math.min(maxQty, Math.max(1, Math.round(Number(entry.qty) || 1)))
+                    }));
+            } catch (error) {
+                return [];
+            }
+        }
+
+        let items = loadPickItems();
+        let toastTimer = null;
+        let lastFocus = null;
+
+        const savePickItems = () => {
+            try {
+                window.localStorage.setItem(storageKey, JSON.stringify(items));
+            } catch (error) {
+                // localStorage bisa diblokir (mode privat); daftar tetap berfungsi selama sesi.
+            }
+        };
+
+        const totalQuantity = () => items.reduce((sum, entry) => sum + entry.qty, 0);
+        const totalPrice = () => items.reduce((sum, entry) => sum + entry.price * entry.qty, 0);
+
+        const buildMessage = () => {
+            const lines = [`Halo ${contactName}, saya ingin menanyakan ketersediaan pilihan berikut:`, ""];
+
+            items.forEach((entry, index) => {
+                const kind = entry.type === "bundle" ? "Paket" : "Item";
+                const price = formatPickRupiah(entry.price) + (entry.unit ? " " + entry.unit : "");
+
+                lines.push(`${index + 1}. ${entry.name} (${kind}) x${entry.qty}`);
+                lines.push(`   Harga : ${price}`);
+
+                if (entry.meta) {
+                    lines.push(`   Kategori : ${entry.meta}`);
+                }
+
+                if (entry.url) {
+                    lines.push(`   Link : ${window.location.origin + entry.url}`);
+                }
+            });
+
+            lines.push("");
+            lines.push(`Total perkiraan: ${formatPickRupiah(totalPrice())} (dikonfirmasi admin)`);
+            lines.push("");
+            lines.push("Terima kasih.");
+
+            return lines.join("\n");
+        };
+
+        const syncButtons = () => {
+            const byId = new Map(items.map((entry) => [entry.id, entry]));
+
+            qsa("[data-pick-add]").forEach((button) => {
+                const entry = byId.get(button.getAttribute("data-pick-id"));
+                const added = Boolean(entry);
+                const label = qs("[data-pick-add-label]", button);
+                const icon = qs("i.fa", button) || qs("i", button);
+
+                if (!button.dataset.pickLabelBase) {
+                    button.dataset.pickLabelBase = label ? label.textContent.trim() : "";
+                }
+
+                button.classList.toggle("is-added", added);
+
+                if (label) {
+                    label.textContent = added
+                        ? "Ada di daftar" + (entry.qty > 1 ? ` · ${entry.qty}` : "")
+                        : button.dataset.pickLabelBase;
+                }
+
+                if (icon) {
+                    icon.classList.toggle("fa-bag-shopping", !added);
+                    icon.classList.toggle("fa-check", added);
+                }
+            });
+        };
+
+        const createPickRow = (entry) => {
+            const li = document.createElement("li");
+
+            li.className = "qs-pick-item";
+            li.setAttribute("data-pick-item", entry.id);
+
+            if (entry.image) {
+                const thumb = document.createElement("img");
+                thumb.className = "qs-pick-thumb";
+                thumb.src = entry.image;
+                thumb.alt = "";
+                thumb.width = 64;
+                thumb.height = 64;
+                thumb.loading = "lazy";
+                thumb.decoding = "async";
+                li.appendChild(thumb);
+            } else {
+                const placeholder = document.createElement("span");
+                const placeholderIcon = document.createElement("i");
+
+                placeholder.className = "qs-pick-thumb is-placeholder";
+                placeholder.setAttribute("aria-hidden", "true");
+                placeholderIcon.className = entry.type === "bundle" ? "fa fa-gift" : "fa fa-bag-shopping";
+                placeholder.appendChild(placeholderIcon);
+                li.appendChild(placeholder);
+            }
+
+            const info = document.createElement("div");
+            const nameEl = document.createElement(entry.url ? "a" : "span");
+
+            info.className = "qs-pick-info";
+            nameEl.className = "qs-pick-name";
+            nameEl.textContent = entry.name;
+
+            if (entry.url) {
+                nameEl.setAttribute("href", entry.url);
+            }
+
+            info.appendChild(nameEl);
+
+            if (entry.meta) {
+                const metaEl = document.createElement("span");
+                metaEl.className = "qs-pick-meta";
+                metaEl.textContent = entry.meta;
+                info.appendChild(metaEl);
+            }
+
+            const priceEl = document.createElement("span");
+            priceEl.className = "qs-pick-price";
+            priceEl.textContent = formatPickRupiah(entry.price);
+
+            if (entry.unit) {
+                const unitEl = document.createElement("small");
+                unitEl.textContent = " " + entry.unit;
+                priceEl.appendChild(unitEl);
+            }
+
+            info.appendChild(priceEl);
+            li.appendChild(info);
+
+            const qty = document.createElement("div");
+            const dec = document.createElement("button");
+            const qtyValue = document.createElement("span");
+            const inc = document.createElement("button");
+
+            qty.className = "qs-pick-qty";
+            dec.type = "button";
+            dec.className = "qs-pick-qty-btn";
+            dec.setAttribute("data-pick-dec", "");
+            dec.setAttribute("aria-label", `Kurangi jumlah ${entry.name}`);
+            dec.textContent = "−";
+            qtyValue.className = "qs-pick-qty-value";
+            qtyValue.textContent = String(entry.qty);
+            inc.type = "button";
+            inc.className = "qs-pick-qty-btn";
+            inc.setAttribute("data-pick-inc", "");
+            inc.setAttribute("aria-label", `Tambah jumlah ${entry.name}`);
+            inc.textContent = "+";
+            qty.append(dec, qtyValue, inc);
+            li.appendChild(qty);
+
+            const remove = document.createElement("button");
+            const removeIcon = document.createElement("i");
+
+            remove.type = "button";
+            remove.className = "qs-pick-remove";
+            remove.setAttribute("data-pick-remove", "");
+            remove.setAttribute("aria-label", `Hapus ${entry.name} dari daftar`);
+            removeIcon.className = "fa fa-trash";
+            removeIcon.setAttribute("aria-hidden", "true");
+            remove.appendChild(removeIcon);
+            li.appendChild(remove);
+
+            return li;
+        };
+
+        const renderPickList = () => {
+            const count = totalQuantity();
+            const hasItems = items.length > 0;
+
+            countEls.forEach((el) => {
+                el.textContent = String(count);
+            });
+
+            root.classList.toggle("has-items", count > 0);
+
+            if (fab) {
+                fab.setAttribute("aria-label", count > 0 ? `Buka daftar pilihan (${count} item)` : "Buka daftar pilihan");
+            }
+
+            if (list) {
+                list.textContent = "";
+                list.hidden = !hasItems;
+
+                if (hasItems) {
+                    const fragment = document.createDocumentFragment();
+
+                    items.forEach((entry) => fragment.appendChild(createPickRow(entry)));
+                    list.appendChild(fragment);
+                }
+            }
+
+            if (emptyState) emptyState.hidden = hasItems;
+            if (foot) foot.hidden = !hasItems;
+
+            if (totalEl) {
+                totalEl.textContent = formatPickRupiah(totalPrice());
+            }
+
+            if (sendLink) {
+                if (waNumber) {
+                    sendLink.href = `https://wa.me/${waNumber}?text=${encodeURIComponent(buildMessage())}`;
+                    sendLink.classList.remove("is-disabled");
+                    sendLink.removeAttribute("aria-disabled");
+                    sendLink.removeAttribute("tabindex");
+                } else {
+                    sendLink.href = "#";
+                    sendLink.classList.add("is-disabled");
+                    sendLink.setAttribute("aria-disabled", "true");
+                    sendLink.setAttribute("tabindex", "-1");
+                }
+            }
+
+            if (note) note.hidden = Boolean(waNumber);
+            if (clearButton) clearButton.hidden = !hasItems;
+        };
+
+        const panelIsOpen = () => Boolean(panel && root.classList.contains("is-open"));
+
+        const openPanel = () => {
+            if (!panel || !backdrop) return;
+
+            lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+            panel.hidden = false;
+            backdrop.hidden = false;
+            root.classList.add("is-open");
+            document.body.classList.add("qs-pick-open");
+
+            if (fab) fab.setAttribute("aria-expanded", "true");
+
+            void panel.offsetWidth;
+            panel.classList.add("is-visible");
+
+            const focusTarget = qs(".qs-pick-close", panel) || panel;
+            focusTarget.focus({ preventScroll: true });
+        };
+
+        const closePanel = (restoreFocus = true) => {
+            if (!panel || !backdrop || !panelIsOpen()) return;
+
+            panel.classList.remove("is-visible");
+            root.classList.remove("is-open");
+            document.body.classList.remove("qs-pick-open");
+
+            if (fab) fab.setAttribute("aria-expanded", "false");
+
+            window.setTimeout(() => {
+                if (!root.classList.contains("is-open")) {
+                    panel.hidden = true;
+                    backdrop.hidden = true;
+                }
+            }, prefersReducedMotion ? 0 : 240);
+
+            if (restoreFocus && lastFocus && typeof lastFocus.focus === "function") {
+                lastFocus.focus({ preventScroll: true });
+            }
+
+            lastFocus = null;
+        };
+
+        const showPickToast = (message) => {
+            if (!toast) return;
+
+            toast.textContent = message;
+            toast.hidden = false;
+            toast.classList.add("is-visible");
+            window.clearTimeout(toastTimer);
+            toastTimer = window.setTimeout(() => {
+                toast.classList.remove("is-visible");
+                window.setTimeout(() => {
+                    toast.hidden = true;
+                }, prefersReducedMotion ? 0 : 220);
+            }, 2200);
+        };
+
+        const addFromButton = (button) => {
+            const id = button.getAttribute("data-pick-id") || "";
+
+            if (!id) return;
+
+            const existing = items.find((entry) => entry.id === id);
+
+            if (existing) {
+                renderPickList();
+                openPanel();
+                const row = qsa("[data-pick-item]", list || root)
+                    .find((element) => element.getAttribute("data-pick-item") === id);
+
+                if (row) {
+                    row.classList.add("is-highlight");
+                    row.scrollIntoView({ block: "nearest", behavior: prefersReducedMotion ? "auto" : "smooth" });
+                    window.setTimeout(() => row.classList.remove("is-highlight"), 1400);
+                }
+
+                return;
+            }
+
+            if (items.length >= maxItems) {
+                showPickToast(`Daftar pilihan maksimal ${maxItems} item.`);
+                return;
+            }
+
+            const entry = {
+                id: id.slice(0, 80),
+                type: button.getAttribute("data-pick-type") === "bundle" ? "bundle" : "item",
+                name: (button.getAttribute("data-pick-name") || "").trim().slice(0, 140),
+                price: Math.max(0, Number(button.getAttribute("data-pick-price")) || 0),
+                unit: (button.getAttribute("data-pick-unit") || "").trim().slice(0, 60),
+                url: sanitizeSameOriginUrl(button.getAttribute("data-pick-url") || ""),
+                image: sanitizeImageUrl(button.getAttribute("data-pick-image") || ""),
+                meta: (button.getAttribute("data-pick-meta") || "").trim().slice(0, 80),
+                qty: 1
+            };
+
+            if (!entry.name) return;
+
+            items.push(entry);
+            savePickItems();
+            renderPickList();
+            syncButtons();
+            showPickToast(`${entry.name} ditambahkan ke daftar pilihan.`);
+
+            if (fab) {
+                fab.classList.remove("is-bump");
+                void fab.offsetWidth;
+                fab.classList.add("is-bump");
+            }
+        };
+
+        const updateQuantity = (id, delta) => {
+            const index = items.findIndex((entry) => entry.id === id);
+
+            if (index < 0) return;
+
+            const nextQty = items[index].qty + delta;
+
+            if (nextQty < 1) {
+                items.splice(index, 1);
+            } else {
+                items[index].qty = Math.min(maxQty, nextQty);
+            }
+
+            savePickItems();
+            renderPickList();
+            syncButtons();
+        };
+
+        const removePickItem = (id) => {
+            const index = items.findIndex((entry) => entry.id === id);
+
+            if (index < 0) return;
+
+            items.splice(index, 1);
+            savePickItems();
+            renderPickList();
+            syncButtons();
+        };
+
+        document.addEventListener("click", (event) => {
+            if (!(event.target instanceof Element)) return;
+
+            const addButton = event.target.closest("[data-pick-add]");
+
+            if (addButton) {
+                event.preventDefault();
+                addFromButton(addButton);
+                return;
+            }
+
+            if (event.target.closest("[data-pick-open]")) {
+                event.preventDefault();
+                renderPickList();
+                openPanel();
+                return;
+            }
+
+            if (event.target.closest("[data-pick-close]")) {
+                event.preventDefault();
+                closePanel();
+                return;
+            }
+
+            if (event.target.closest("[data-pick-clear]")) {
+                event.preventDefault();
+                items = [];
+                savePickItems();
+                renderPickList();
+                syncButtons();
+                showPickToast("Daftar pilihan dikosongkan.");
+                return;
+            }
+
+            const row = event.target.closest("[data-pick-item]");
+
+            if (!row || !list || !list.contains(row)) return;
+
+            const id = row.getAttribute("data-pick-item") || "";
+
+            if (event.target.closest("[data-pick-inc]")) {
+                event.preventDefault();
+                updateQuantity(id, 1);
+            } else if (event.target.closest("[data-pick-dec]")) {
+                event.preventDefault();
+                updateQuantity(id, -1);
+            } else if (event.target.closest("[data-pick-remove]")) {
+                event.preventDefault();
+                removePickItem(id);
+            }
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (!panelIsOpen()) return;
+
+            if (event.key === "Escape") {
+                event.preventDefault();
+                closePanel();
+                return;
+            }
+
+            if (event.key !== "Tab" || !panel) return;
+
+            const focusable = qsa("a[href], button:not([disabled]), [tabindex]:not([tabindex='-1'])", panel)
+                .filter((el) => !el.hidden && el.offsetParent !== null);
+
+            if (!focusable.length) return;
+
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        });
+
+        window.addEventListener("storage", (event) => {
+            if (event.key !== storageKey) return;
+
+            items = loadPickItems();
+            renderPickList();
+            syncButtons();
+        });
+
+        renderPickList();
+        syncButtons();
+    };
+
+    const initLightbox = () => {
+        const lightbox = qs("[data-lightbox]");
+
+        if (!lightbox) return;
+
+        const image = qs("[data-lightbox-image]", lightbox);
+        const nameEl = qs("[data-lightbox-name]", lightbox);
+        const eventEl = qs("[data-lightbox-event]", lightbox);
+        const quoteEl = qs("[data-lightbox-quote]", lightbox);
+        const closeBtn = qs(".qs-lightbox-close", lightbox);
+        const prevBtn = qs("[data-lightbox-prev]", lightbox);
+        const nextBtn = qs("[data-lightbox-next]", lightbox);
+        let triggers = [];
+        let currentIndex = -1;
+        let lastFocus = null;
+
+        const collectTriggers = () => qsa("[data-gallery-open]").filter((el) => !lightbox.contains(el));
+
+        const showSlide = (index) => {
+            if (!triggers.length || !image) return;
+
+            currentIndex = (index + triggers.length) % triggers.length;
+
+            const trigger = triggers[currentIndex];
+            const src = sanitizeImageUrl(trigger.getAttribute("data-gallery-src") || "");
+            const srcset = trigger.getAttribute("data-gallery-srcset") || "";
+            const name = trigger.getAttribute("data-gallery-name") || "";
+            const eventLabel = trigger.getAttribute("data-gallery-event") || "";
+            const quote = trigger.getAttribute("data-gallery-quote") || "";
+
+            if (src) image.src = src;
+
+            if (srcset) {
+                image.srcset = srcset;
+                image.sizes = "(max-width: 991.98px) 94vw, 860px";
+            } else {
+                image.removeAttribute("srcset");
+                image.removeAttribute("sizes");
+            }
+
+            image.alt = name ? `Foto ${name}${eventLabel ? " — " + eventLabel : ""}` : "Foto pelanggan";
+
+            if (nameEl) nameEl.textContent = name;
+
+            if (eventEl) {
+                eventEl.textContent = eventLabel;
+                eventEl.hidden = !eventLabel;
+            }
+
+            if (quoteEl) {
+                quoteEl.textContent = quote;
+                quoteEl.hidden = !quote;
+            }
+
+            const multiple = triggers.length > 1;
+
+            if (prevBtn) prevBtn.hidden = !multiple;
+            if (nextBtn) nextBtn.hidden = !multiple;
+        };
+
+        const openLightbox = (trigger) => {
+            triggers = collectTriggers();
+
+            const index = triggers.indexOf(trigger);
+
+            if (index < 0) return;
+
+            lastFocus = trigger;
+            lightbox.hidden = false;
+            document.body.classList.add("qs-lightbox-open");
+            showSlide(index);
+            void lightbox.offsetWidth;
+            lightbox.classList.add("is-visible");
+            (closeBtn || lightbox).focus({ preventScroll: true });
+        };
+
+        const closeLightbox = () => {
+            if (lightbox.hidden) return;
+
+            lightbox.classList.remove("is-visible");
+            document.body.classList.remove("qs-lightbox-open");
+
+            window.setTimeout(() => {
+                if (!lightbox.classList.contains("is-visible")) {
+                    lightbox.hidden = true;
+                }
+            }, prefersReducedMotion ? 0 : 180);
+
+            if (lastFocus && typeof lastFocus.focus === "function") {
+                lastFocus.focus({ preventScroll: true });
+            }
+
+            lastFocus = null;
+        };
+
+        document.addEventListener("click", (event) => {
+            if (!(event.target instanceof Element)) return;
+
+            const trigger = event.target.closest("[data-gallery-open]");
+
+            if (trigger) {
+                event.preventDefault();
+                openLightbox(trigger);
+                return;
+            }
+
+            if (lightbox.hidden) return;
+
+            if (event.target.closest("[data-lightbox-close]")) {
+                event.preventDefault();
+                closeLightbox();
+            } else if (event.target.closest("[data-lightbox-prev]")) {
+                event.preventDefault();
+                showSlide(currentIndex - 1);
+            } else if (event.target.closest("[data-lightbox-next]")) {
+                event.preventDefault();
+                showSlide(currentIndex + 1);
+            }
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (lightbox.hidden) return;
+
+            if (event.key === "Escape") {
+                event.preventDefault();
+                closeLightbox();
+            } else if (event.key === "ArrowLeft") {
+                showSlide(currentIndex - 1);
+            } else if (event.key === "ArrowRight") {
+                showSlide(currentIndex + 1);
+            } else if (event.key === "Tab") {
+                const focusable = [closeBtn, prevBtn, nextBtn].filter((el) => el && !el.hidden);
+
+                if (!focusable.length) return;
+
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
+
+                if (event.shiftKey && document.activeElement === first) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault();
+                    first.focus();
+                }
+            }
+        });
+    };
+
     document.addEventListener("DOMContentLoaded", function () {
+        initPickList();
+        initLightbox();
+
         const navbar = qs(".brand-navbar");
         const backToTop = qs(".back-to-top");
         const year = qs("#currentYear");

@@ -39,7 +39,10 @@ const icons = {
     'instagram': 'brands/instagram',
     'location-dot': 'solid/map-marker-alt',
     'magnifying-glass': 'solid/search',
+    'minus': 'solid/minus',
     'mobile-screen': 'solid/mobile-alt',
+    'plus': 'solid/plus',
+    'quote-left': 'solid/quote-left',
     'rotate': 'solid/sync',
     'rotate-left': 'solid/undo',
     'shield-halved': 'solid/shield-alt',
@@ -47,13 +50,16 @@ const icons = {
     'sliders': 'solid/sliders-h',
     'spa': 'solid/spa',
     'sparkles': 'solid/star',
+    'star': 'solid/star',
     'tag': 'solid/tag',
     'tiktok': 'brands/tiktok',
+    'trash': 'solid/trash',
     'triangle-exclamation': 'solid/exclamation-triangle',
     'user-group': 'solid/users',
     'wand-magic-sparkles': 'solid/magic',
     'warning': 'solid/exclamation-triangle',
     'whatsapp': 'brands/whatsapp',
+    'xmark': 'solid/times',
 };
 
 const encode = (svg) =>

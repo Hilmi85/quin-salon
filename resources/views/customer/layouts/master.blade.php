@@ -19,6 +19,9 @@
 
     @include('customer.layouts.__footer')
 
+    @include('customer.layouts.__picklist')
+    @include('customer.layouts.__lightbox')
+
     <button type="button" class="btn btn-brand back-to-top" aria-label="Kembali ke atas">
         <i class="fa fa-arrow-up" aria-hidden="true"></i>
     </button>

@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             SkincareSeeder::class,
             TreatmentSeeder::class,
             BundleSeeder::class,
+            TestimonialSeeder::class,
         ]);
     }
 }

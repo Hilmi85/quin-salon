@@ -344,6 +344,17 @@
                                 <span class="qs-item-wa-label">Tanya</span>
                             </a>
                         @endif
+
+                        <x-customer.pick-button
+                            :pick-id="'item-' . $item->id"
+                            pick-type="item"
+                            :name="$item->name"
+                            :price="$item->price"
+                            :unit="$item->price_unit"
+                            :url="$item->publicUrl()"
+                            :image="$item->image_url"
+                            :meta="$item->category->cat_name ?? 'Item'"
+                        />
                     </article>
                 </div>
             @empty
@@ -428,10 +439,44 @@
                                     <span class="qs-item-wa-label">Tanya</span>
                                 </a>
                             @endif
+
+                            <x-customer.pick-button
+                                :pick-id="'bundle-' . $bundle->id"
+                                pick-type="bundle"
+                                :name="$bundle->bundle_name"
+                                :price="$bundle->price"
+                                :unit="$bundle->rental_duration_days ? 'per ' . $bundle->rental_duration_days . ' hari' : null"
+                                :url="route('catalog.bundle', $bundle)"
+                                :image="$bundle->image_url"
+                                :meta="$bundle->package_category ?: 'Paket'"
+                            />
                         </article>
                     </div>
                 @endforeach
             </div>
+        </div>
+    </section>
+@endif
+
+@if($testimonials->isNotEmpty())
+    <section class="container-fluid qs-testimonial-section qs-home-testimonials" aria-labelledby="home-testimoni-title">
+        <div class="container">
+            <div class="qs-section-head qs-reveal">
+                <div>
+                    <span class="section-eyebrow mb-2">Cerita pelanggan</span>
+                    <h2 class="section-title mb-2" id="home-testimoni-title">Testimoni &amp; galeri pelanggan</h2>
+                    <p class="text-soft mb-0 max-w-760">Momen nyata pelanggan {{ $siteName }} setelah menyewa pakaian, memakai jasa rias, dan merawat diri. Ketuk foto untuk memperbesar.</p>
+                </div>
+
+                <div class="qs-section-aside">
+                    <a href="{{ route('testimonials') }}" class="btn btn-brand-outline">
+                        Lihat semua testimoni
+                        <i class="fa fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </div>
+            </div>
+
+            @include('customer._testimonials', ['testimonials' => $testimonials])
         </div>
     </section>
 @endif

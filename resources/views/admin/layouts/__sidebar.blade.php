@@ -66,6 +66,14 @@
                     </a>
                 </li>
 
+                <li class="sidebar-title">Konten</li>
+                <li class="sidebar-item {{ request()->routeIs('testimonials.*') ? 'active' : '' }}">
+                    <a href="{{ route('testimonials.index') }}" class="sidebar-link" @if(request()->routeIs('testimonials.*')) aria-current="page" @endif>
+                        <i class="bi bi-card-text" aria-hidden="true"></i>
+                        <span>Testimoni</span>
+                    </a>
+                </li>
+
                 <li class="sidebar-title">Pengaturan</li>
                 <li class="sidebar-item {{ request()->routeIs('settings.*') ? 'active' : '' }}">
                     <a href="{{ route('settings.edit') }}" class="sidebar-link" @if(request()->routeIs('settings.*')) aria-current="page" @endif>
