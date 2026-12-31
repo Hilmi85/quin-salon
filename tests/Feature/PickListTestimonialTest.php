@@ -169,12 +169,146 @@ test('testimonials page lists only active testimonials and supports text-only ca
         ->assertSee('class="qs-testimonial-grid"', false)
         ->assertDontSee('data-testimonial-marquee', false)
         ->assertSee('data-lightbox', false)
+        ->assertSee('data-testimonial-form', false)
+        ->assertSee(route('testimonials.submit'), false)
         ->assertDontSee('Nonaktif QA')
         ->assertDontSee('Disembunyikan dari halaman testimoni.');
 
     $this->get(route('sitemap'))
         ->assertOk()
         ->assertSee(route('testimonials'), false);
+});
+
+test('home page places the testimonial section below the three-step flow and keeps the form visible when empty', function () {
+    $html = $this->get(route('home'))->assertOk()->getContent();
+
+    $flowPosition = strpos($html, 'Tiga langkah, langsung terhubung ke admin.');
+    $testimonialPosition = strpos($html, 'Testimoni &amp; galeri pelanggan');
+
+    expect($flowPosition)->not->toBeFalse()
+        ->and($testimonialPosition)->not->toBeFalse()
+        ->and($testimonialPosition)->toBeGreaterThan($flowPosition)
+        ->and($html)
+            ->toContain('data-testimonial-form')
+            ->toContain('action="' . route('testimonials.submit') . '"')
+            ->toContain('enctype="multipart/form-data"')
+            ->toContain('name="website"')
+            ->toContain('name="quote"')
+            ->toContain('name="rating"')
+            ->toContain('name="image"')
+            ->toContain('Kirim testimoni');
+
+    Testimonial::query()->update(['is_active' => false]);
+
+    $emptyHtml = $this->get(route('home'))->assertOk()->getContent();
+
+    expect($emptyHtml)
+        ->toContain('Belum ada testimoni yang tampil.')
+        ->toContain('data-testimonial-form')
+        ->not->toContain('data-testimonial-marquee');
+
+    $mainJs = (string) file_get_contents(public_path('assets/customer/js/main.js'));
+    $builtJs = (string) file_get_contents(public_path('assets/customer/js/main.min.js'));
+    $roseCss = (string) file_get_contents(public_path('assets/customer/css/customer-rose-theme.css'));
+
+    expect($mainJs)
+        ->toContain('initTestimonialForm')
+        ->toContain('data-testimonial-preview')
+        ->and($builtJs)
+        ->toContain('data-testimonial-form')
+        ->toContain('data-testimonial-count')
+        ->and($roseCss)
+        ->toContain('.qs-testimonial-form-card')
+        ->toContain('.qs-rating-option')
+        ->toContain('.qs-testimonial-hp');
+});
+
+test('customer can submit a testimonial with a photo and admin can publish it', function () {
+    $admin = User::where('email', 'admin@quinsalon.com')->firstOrFail();
+    $cleanup = [];
+
+    try {
+        $this->from(route('home'))
+            ->post(route('testimonials.submit'), [
+                'name' => '  Sari   Pelanggan  ',
+                'event_label' => '  Akad   Nikah ',
+                'quote' => "  Riasan rapi dan tahan lama.\nTerima kasih Quin Salon!  ",
+                'rating' => 5,
+                'image' => UploadedFile::fake()->image('testimoni-publik.jpg', 800, 600),
+            ])
+            ->assertRedirect(route('home') . '#form-testimoni')
+            ->assertSessionHas('testimonial_success');
+
+        $testimonial = Testimonial::where('name', 'Sari Pelanggan')->firstOrFail();
+        $cleanup[] = $testimonial->image_path;
+
+        expect($testimonial->is_active)->toBeFalse()
+            ->and($testimonial->event_label)->toBe('Akad Nikah')
+            ->and($testimonial->quote)->toBe("Riasan rapi dan tahan lama.\nTerima kasih Quin Salon!")
+            ->and($testimonial->rating)->toBe(5)
+            ->and($testimonial->image_path)->not->toBeNull()
+            ->and($testimonial->sort_order)->toBe(0);
+
+        $this->get(route('home'))->assertOk()->assertDontSee('Sari Pelanggan');
+        $this->get(route('testimonials'))->assertOk()->assertDontSee('Sari Pelanggan');
+
+        $this->actingAs($admin)
+            ->put(route('testimonials.update', $testimonial), [
+                'name' => 'Sari Pelanggan',
+                'event_label' => 'Akad Nikah',
+                'quote' => "Riasan rapi dan tahan lama.\nTerima kasih Quin Salon!",
+                'rating' => 5,
+                'sort_order' => $testimonial->sort_order,
+                'is_active' => '1',
+            ])
+            ->assertRedirect(route('testimonials.index'));
+
+        $testimonial->refresh();
+
+        expect($testimonial->is_active)->toBeTrue()
+            ->and($testimonial->image_path)->not->toBeNull();
+
+        $this->get(route('home'))->assertOk()
+            ->assertSee('Sari Pelanggan')
+            ->assertSee('Akad Nikah')
+            ->assertSee('Riasan rapi dan tahan lama.')
+            ->assertSee('data-testimonial-marquee', false);
+    } finally {
+        foreach (array_filter($cleanup) as $name) {
+            ItemImage::delete($name);
+        }
+    }
+});
+
+test('public testimonial submission validates input and silently drops honeypot spam', function () {
+    $before = Testimonial::count();
+
+    $this->from(route('home'))
+        ->post(route('testimonials.submit'), [
+            'name' => '',
+            'event_label' => str_repeat('a', 81),
+            'quote' => 'x',
+            'rating' => 9,
+            'image' => UploadedFile::fake()->create('dokumen.pdf', 100, 'application/pdf'),
+        ])
+        ->assertRedirect(route('home') . '#form-testimoni')
+        ->assertSessionHasErrors(['name', 'event_label', 'quote', 'rating', 'image']);
+
+    expect(Testimonial::count())->toBe($before);
+
+    $this->from(route('home'))
+        ->post(route('testimonials.submit'), [
+            'name' => 'Spam Bot',
+            'event_label' => 'Promo',
+            'quote' => 'Isi spam yang tidak boleh tersimpan.',
+            'rating' => 5,
+            'website' => 'https://spam.example',
+        ])
+        ->assertRedirect(route('home') . '#form-testimoni')
+        ->assertSessionHas('testimonial_success');
+
+    expect(Testimonial::count())->toBe($before)
+        ->and(Testimonial::where('name', 'Spam Bot')->exists())->toBeFalse();
 });
 
 test('guest is redirected from admin testimonials', function () {

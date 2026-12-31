@@ -605,6 +605,52 @@
         syncButtons();
     };
 
+    const initTestimonialForm = () => {
+        const forms = qsa("[data-testimonial-form]");
+
+        if (!forms.length) return;
+
+        forms.forEach((form) => {
+            const textarea = qs("[data-testimonial-quote]", form);
+            const counter = qs("[data-testimonial-count]", form);
+            const imageInput = qs("[data-testimonial-image]", form);
+            const previewWrap = qs("[data-testimonial-preview]", form);
+            const previewImage = qs("[data-testimonial-preview-image]", form);
+
+            if (textarea && counter) {
+                const syncCount = () => {
+                    counter.textContent = String(textarea.value.length);
+                };
+
+                textarea.addEventListener("input", syncCount);
+                syncCount();
+            }
+
+            if (imageInput && previewWrap && previewImage) {
+                imageInput.addEventListener("change", () => {
+                    const file = imageInput.files && imageInput.files[0];
+
+                    if (!file || !file.type || !file.type.startsWith("image/")) {
+                        previewWrap.hidden = true;
+                        previewImage.removeAttribute("src");
+                        return;
+                    }
+
+                    const reader = new FileReader();
+
+                    reader.onload = (event) => {
+                        if (typeof event.target?.result === "string") {
+                            previewImage.src = event.target.result;
+                            previewWrap.hidden = false;
+                        }
+                    };
+
+                    reader.readAsDataURL(file);
+                });
+            }
+        });
+    };
+
     const initTestimonialMarquee = () => {
         const marquees = qsa("[data-testimonial-marquee]");
 
@@ -860,6 +906,7 @@
 
     document.addEventListener("DOMContentLoaded", function () {
         initPickList();
+        initTestimonialForm();
         initTestimonialMarquee();
         initLightbox();
 

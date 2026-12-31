@@ -79,6 +79,8 @@
                 </div>
             @endif
         @endif
+
+        @include('customer._testimonial-form')
     </div>
 </section>
 @endsection

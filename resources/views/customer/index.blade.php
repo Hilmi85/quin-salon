@@ -458,29 +458,6 @@
     </section>
 @endif
 
-@if($testimonials->isNotEmpty())
-    <section class="container-fluid qs-testimonial-section qs-home-testimonials" aria-labelledby="home-testimoni-title">
-        <div class="container">
-            <div class="qs-section-head qs-reveal">
-                <div>
-                    {{-- <span class="section-eyebrow mb-2">Cerita pelanggan</span> --}}
-                    <h2 class="section-title mb-2" id="home-testimoni-title">Testimoni &amp; galeri pelanggan</h2>
-                    <p class="text-soft mb-0 max-w-760">Momen nyata pelanggan {{ $siteName }} setelah menyewa pakaian, memakai jasa rias, dan merawat diri. Ketuk foto untuk memperbesar.</p>
-                </div>
-
-                <div class="qs-section-aside">
-                    <a href="{{ route('testimonials') }}" class="btn btn-brand-outline">
-                        Lihat semua testimoni
-                        <i class="fa fa-arrow-right" aria-hidden="true"></i>
-                    </a>
-                </div>
-            </div>
-
-            @include('customer._testimonials', ['testimonials' => $testimonials, 'marquee' => true])
-        </div>
-    </section>
-@endif
-
 <section class="container qs-benefits-section">
     <div class="qs-benefits-head qs-reveal">
         <div>
@@ -566,5 +543,38 @@
             </li>
         @endforeach
     </ol>
+</section>
+
+<section class="container-fluid qs-testimonial-section qs-home-testimonials" aria-labelledby="home-testimoni-title">
+    <div class="container">
+        <div class="qs-section-head qs-reveal">
+            <div>
+                {{-- <span class="section-eyebrow mb-2">Cerita pelanggan</span> --}}
+                <h2 class="section-title mb-2" id="home-testimoni-title">Testimoni &amp; galeri pelanggan</h2>
+                <p class="text-soft mb-0 max-w-760">Momen nyata pelanggan {{ $siteName }} setelah menyewa pakaian, memakai jasa rias, dan merawat diri. Ketuk foto untuk memperbesar, atau bagikan cerita Anda sendiri di bawah.</p>
+            </div>
+
+            <div class="qs-section-aside">
+                <a href="{{ route('testimonials') }}" class="btn btn-brand-outline">
+                    Lihat semua testimoni
+                    <i class="fa fa-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
+        </div>
+
+        @if($testimonials->isNotEmpty())
+            @include('customer._testimonials', ['testimonials' => $testimonials, 'marquee' => true])
+        @else
+            <div class="qs-testimonial-empty qs-reveal">
+                <span class="qs-testimonial-empty-icon" aria-hidden="true"><i class="fa fa-quote-left"></i></span>
+                <div>
+                    <strong>Belum ada testimoni yang tampil.</strong>
+                    <p class="mb-0">Jadilah yang pertama berbagi pengalaman menggunakan layanan {{ $siteName }}.</p>
+                </div>
+            </div>
+        @endif
+
+        @include('customer._testimonial-form')
+    </div>
 </section>
 @endsection

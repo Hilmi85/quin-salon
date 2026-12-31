@@ -10,6 +10,7 @@ use App\Http\Controllers\L2SkincareController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\TestimonialController;
+use App\Http\Controllers\TestimonialSubmissionController;
 use App\Http\Controllers\TreatmentController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\AdminAuditLog;
@@ -49,6 +50,9 @@ Route::middleware('throttle:public')->group(function () {
     Route::get('/paket', [IndexController::class, 'bundles'])->name('catalog.bundles');
     Route::get('/paket/{bundle:bundle_code}', [IndexController::class, 'showBundle'])->name('catalog.bundle');
     Route::get('/testimoni', [IndexController::class, 'testimonials'])->name('testimonials');
+    Route::post('/testimoni', [TestimonialSubmissionController::class, 'store'])
+        ->middleware('throttle:5,10')
+        ->name('testimonials.submit');
     Route::get('/kontak', [IndexController::class, 'contact'])->name('contact');
     Route::get('/sitemap.xml', [IndexController::class, 'sitemap'])->name('sitemap');
 });

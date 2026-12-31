@@ -52,7 +52,7 @@
                     <select id="testimonials-status" name="is_active" class="form-select">
                         <option value="">Semua status</option>
                         <option value="1" @selected(request('is_active') === '1')>Aktif</option>
-                        <option value="0" @selected(request('is_active') === '0')>Tidak Aktif</option>
+                        <option value="0" @selected(request('is_active') === '0')>Tidak Aktif / Menunggu</option>
                     </select>
                 </div>
             </x-admin.table-controls>
@@ -112,7 +112,7 @@
                                     <x-admin.active-status
                                         :active="$testimonial->is_active"
                                         active-description="Tampil di halaman publik."
-                                        inactive-description="Disembunyikan dari publik."
+                                        inactive-description="Disembunyikan dari publik, termasuk kiriman pelanggan yang menunggu persetujuan."
                                     />
                                 </td>
                                 <td data-label="Aksi" data-actions>
