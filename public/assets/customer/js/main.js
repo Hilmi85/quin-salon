@@ -605,6 +605,93 @@
         syncButtons();
     };
 
+    const initTestimonialMarquee = () => {
+        const marquees = qsa("[data-testimonial-marquee]");
+
+        if (!marquees.length) return;
+
+        const speed = 72;
+        const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+        marquees.forEach((marquee) => {
+            const track = qs("[data-testimonial-track]", marquee);
+            const originalGroup = track ? qs(".qs-testimonial-group:not([data-testimonial-clone])", track) : null;
+
+            if (!track || !originalGroup) return;
+
+            const makeClone = () => {
+                const clone = originalGroup.cloneNode(true);
+
+                clone.setAttribute("data-testimonial-clone", "");
+                clone.setAttribute("aria-hidden", "true");
+                qsa("button, a, input, select, textarea, [tabindex]", clone).forEach((el) => {
+                    el.setAttribute("tabindex", "-1");
+                });
+
+                return clone;
+            };
+
+            const layout = () => {
+                qsa(".qs-testimonial-group[data-testimonial-clone]", track).forEach((group) => group.remove());
+                track.style.removeProperty("--qs-testimonial-marquee-duration");
+
+                if (motionQuery.matches) return;
+
+                const viewport = marquee.clientWidth;
+                const groupWidth = originalGroup.getBoundingClientRect().width;
+
+                if (!viewport || !groupWidth) return;
+
+                const minHalfWidth = viewport + 24;
+                let totalGroups = 1;
+
+                // Jumlah grup dibuat genap agar translasi -50% tersambung mulus.
+                while (
+                    totalGroups < 2 ||
+                    totalGroups % 2 !== 0 ||
+                    (totalGroups / 2) * groupWidth < minHalfWidth
+                ) {
+                    track.appendChild(makeClone());
+                    totalGroups += 1;
+
+                    if (totalGroups >= 40) break;
+                }
+
+                const duration = ((totalGroups / 2) * groupWidth) / speed;
+
+                track.style.setProperty("--qs-testimonial-marquee-duration", `${duration.toFixed(2)}s`);
+            };
+
+            let resizeTimer = null;
+            const scheduleLayout = () => {
+                window.clearTimeout(resizeTimer);
+                resizeTimer = window.setTimeout(layout, 150);
+            };
+
+            if ("ResizeObserver" in window) {
+                let lastWidth = 0;
+                const observer = new ResizeObserver((entries) => {
+                    const width = Math.round(entries[0].contentRect.width);
+
+                    if (width === lastWidth) return;
+
+                    lastWidth = width;
+                    scheduleLayout();
+                });
+
+                observer.observe(marquee);
+            } else {
+                window.addEventListener("resize", scheduleLayout);
+            }
+
+            if (typeof motionQuery.addEventListener === "function") {
+                motionQuery.addEventListener("change", layout);
+            }
+
+            layout();
+        });
+    };
+
     const initLightbox = () => {
         const lightbox = qs("[data-lightbox]");
 
@@ -621,7 +708,24 @@
         let currentIndex = -1;
         let lastFocus = null;
 
-        const collectTriggers = () => qsa("[data-gallery-open]").filter((el) => !lightbox.contains(el));
+        const collectTriggers = () => qsa("[data-gallery-open]").filter(
+            (el) => !lightbox.contains(el) && !el.closest("[data-testimonial-clone]")
+        );
+
+        const resolveTrigger = (trigger) => {
+            const cloneGroup = trigger.closest("[data-testimonial-clone]");
+
+            if (!cloneGroup || !cloneGroup.parentElement) return trigger;
+
+            const originalGroup = qs(".qs-testimonial-group:not([data-testimonial-clone])", cloneGroup.parentElement);
+
+            if (!originalGroup) return trigger;
+
+            const position = qsa("[data-gallery-open]", cloneGroup).indexOf(trigger);
+            const originalButtons = qsa("[data-gallery-open]", originalGroup);
+
+            return position >= 0 && originalButtons[position] ? originalButtons[position] : trigger;
+        };
 
         const showSlide = (index) => {
             if (!triggers.length || !image) return;
@@ -707,7 +811,7 @@
 
             if (trigger) {
                 event.preventDefault();
-                openLightbox(trigger);
+                openLightbox(resolveTrigger(trigger));
                 return;
             }
 
@@ -756,6 +860,7 @@
 
     document.addEventListener("DOMContentLoaded", function () {
         initPickList();
+        initTestimonialMarquee();
         initLightbox();
 
         const navbar = qs(".brand-navbar");

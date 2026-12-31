@@ -66,14 +66,21 @@ test('public catalog pages provide WhatsApp pick list controls and assets', func
         ->toContain('quin_pick_list_v1')
         ->toContain('data-pick-add')
         ->toContain('https://wa.me/')
-        ->toContain('data-gallery-open');
+        ->toContain('data-gallery-open')
+        ->toContain('initTestimonialMarquee')
+        ->toContain('--qs-testimonial-marquee-duration');
     expect($builtJs)
         ->toContain('quin_pick_list_v1')
         ->toContain('data-pick-add')
-        ->toContain('data-gallery-open');
+        ->toContain('data-gallery-open')
+        ->toContain('data-testimonial-marquee')
+        ->toContain('--qs-testimonial-marquee-duration');
     expect($roseCss)
         ->toContain('.qs-pick-panel')
         ->toContain('.qs-testimonial-grid')
+        ->toContain('.qs-testimonial-marquee')
+        ->toContain('@keyframes qs-testimonial-marquee')
+        ->toContain('container-type: inline-size')
         ->toContain('.qs-lightbox');
 
     foreach (['plus', 'minus', 'trash', 'star', 'quote-left', 'xmark', 'check', 'bag-shopping'] as $icon) {
@@ -122,6 +129,11 @@ test('home page shows active testimonials with gallery triggers and hides inacti
         ->assertDontSee('Tidak boleh tampil di publik.')
         ->assertSee('data-gallery-open', false)
         ->assertSee('data-gallery-name="Rina"', false)
+        ->assertSee('data-testimonial-marquee', false)
+        ->assertSee('data-testimonial-track', false)
+        ->assertSee('data-testimonial-clone aria-hidden="true"', false)
+        ->assertSee('tabindex="-1"', false)
+        ->assertDontSee('class="qs-testimonial-grid"', false)
         ->assertSee('data-lightbox', false)
         ->assertSee('Lihat semua testimoni')
         ->assertSee(route('testimonials'), false);
@@ -154,6 +166,8 @@ test('testimonials page lists only active testimonials and supports text-only ca
         ->assertSee('is-text-only', false)
         ->assertSee('Rina')
         ->assertSee('data-gallery-open', false)
+        ->assertSee('class="qs-testimonial-grid"', false)
+        ->assertDontSee('data-testimonial-marquee', false)
         ->assertSee('data-lightbox', false)
         ->assertDontSee('Nonaktif QA')
         ->assertDontSee('Disembunyikan dari halaman testimoni.');

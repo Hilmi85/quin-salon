@@ -1,62 +1,34 @@
 @php
     $testimonialItems = $testimonials ?? [];
+    $isTestimonialMarquee = !empty($marquee);
 @endphp
 
-<div class="qs-testimonial-grid">
-    @foreach($testimonialItems as $testimonial)
-        <article class="qs-testimonial-card{{ $testimonial->has_image ? ' has-media' : ' is-text-only' }}">
-            @if($testimonial->has_image)
-                <button
-                    type="button"
-                    class="qs-testimonial-media"
-                    data-gallery-open
-                    data-gallery-src="{{ $testimonial->image_url }}"
-                    @if($testimonial->image_srcset) data-gallery-srcset="{{ $testimonial->image_srcset }}" @endif
-                    data-gallery-name="{{ $testimonial->name }}"
-                    data-gallery-event="{{ $testimonial->event_label }}"
-                    data-gallery-quote="{{ $testimonial->quote }}"
-                    aria-label="Perbesar foto {{ $testimonial->name }}{{ $testimonial->event_label ? ' — ' . $testimonial->event_label : '' }}"
+@if($isTestimonialMarquee)
+    <div class="qs-testimonial-marquee" data-testimonial-marquee>
+        <div class="qs-testimonial-track" data-testimonial-track>
+            @for($testimonialLoop = 0; $testimonialLoop < 2; $testimonialLoop++)
+                @php
+                    $isTestimonialClone = $testimonialLoop > 0;
+                @endphp
+                <div
+                    class="qs-testimonial-group"
+                    @if($isTestimonialClone) data-testimonial-clone aria-hidden="true" @endif
                 >
-                    <img
-                        src="{{ $testimonial->image_url }}"
-                        @if($testimonial->image_srcset) srcset="{{ $testimonial->image_srcset }}" sizes="(max-width: 575.98px) 92vw, (max-width: 991.98px) 44vw, 30vw" @endif
-                        width="{{ $testimonial->image_dimensions['width'] }}"
-                        height="{{ $testimonial->image_dimensions['height'] }}"
-                        alt="Foto {{ $testimonial->name }}{{ $testimonial->event_label ? ' — ' . $testimonial->event_label : '' }}"
-                        loading="lazy"
-                        decoding="async"
-                        data-image-fallback="{{ asset('img_item_upload/default.jpg') }}"
-                    >
-                    <span class="qs-testimonial-zoom" aria-hidden="true">
-                        <i class="fa fa-magnifying-glass"></i>
-                    </span>
-                </button>
-            @endif
-
-            <div class="qs-testimonial-body">
-                <div class="qs-testimonial-stars" role="img" aria-label="Rating {{ $testimonial->rating }} dari 5">
-                    @for($star = 1; $star <= 5; $star++)
-                        <i class="fa fa-star{{ $star <= $testimonial->rating ? '' : ' is-empty' }}" aria-hidden="true"></i>
-                    @endfor
+                    @foreach($testimonialItems as $testimonial)
+                        @include('customer._testimonial-card', [
+                            'testimonial' => $testimonial,
+                            'isClone' => $isTestimonialClone,
+                            'imageSizes' => '(max-width: 575.98px) 46vw, (max-width: 991.98px) 46vw, 31vw',
+                        ])
+                    @endforeach
                 </div>
-
-                @if($testimonial->quote)
-                    <blockquote class="qs-testimonial-quote">
-                        <i class="fa fa-quote-left" aria-hidden="true"></i>
-                        <p>{{ $testimonial->quote }}</p>
-                    </blockquote>
-                @endif
-
-                <footer class="qs-testimonial-author">
-                    <span class="qs-testimonial-seal" aria-hidden="true">{{ $testimonial->initial }}</span>
-                    <span class="qs-testimonial-who">
-                        <strong>{{ $testimonial->name }}</strong>
-                        @if($testimonial->event_label)
-                            <small>{{ $testimonial->event_label }}</small>
-                        @endif
-                    </span>
-                </footer>
-            </div>
-        </article>
-    @endforeach
-</div>
+            @endfor
+        </div>
+    </div>
+@else
+    <div class="qs-testimonial-grid">
+        @foreach($testimonialItems as $testimonial)
+            @include('customer._testimonial-card', ['testimonial' => $testimonial])
+        @endforeach
+    </div>
+@endif

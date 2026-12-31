@@ -463,7 +463,7 @@
         <div class="container">
             <div class="qs-section-head qs-reveal">
                 <div>
-                    <span class="section-eyebrow mb-2">Cerita pelanggan</span>
+                    {{-- <span class="section-eyebrow mb-2">Cerita pelanggan</span> --}}
                     <h2 class="section-title mb-2" id="home-testimoni-title">Testimoni &amp; galeri pelanggan</h2>
                     <p class="text-soft mb-0 max-w-760">Momen nyata pelanggan {{ $siteName }} setelah menyewa pakaian, memakai jasa rias, dan merawat diri. Ketuk foto untuk memperbesar.</p>
                 </div>
@@ -476,7 +476,7 @@
                 </div>
             </div>
 
-            @include('customer._testimonials', ['testimonials' => $testimonials])
+            @include('customer._testimonials', ['testimonials' => $testimonials, 'marquee' => true])
         </div>
     </section>
 @endif
