@@ -857,6 +857,24 @@ html:root body.customer-site .qs-bundle-section .qs-item-card-dark .qs-item-body
     html:root body.customer-site .qs-catalog-section .row > .col-sm-6 {
         width: 33.333333%;
     }
+
+    /* Gambar kartu 4:3 dan isi kartu lebih ringkas di tablet. */
+    html:root body.customer-site .qs-item-media {
+        aspect-ratio: 4 / 3;
+    }
+
+    html:root body.customer-site .qs-item-media img {
+        object-position: center top;
+    }
+
+    html:root body.customer-site .qs-item-body,
+    html:root body.customer-site .qs-featured-section .qs-item-body,
+    html:root body.customer-site .qs-catalog-section .qs-item-body,
+    html:root body.customer-site .qs-item-card-dark .qs-item-body,
+    html:root body.customer-site .qs-bundle-section .qs-item-card-dark .qs-item-body {
+        gap: 0.4rem;
+        padding: 0.75rem 0.75rem 0.8rem !important;
+    }
 }
 
 @media (min-width: 992px) {
@@ -876,6 +894,24 @@ html:root body.customer-site .qs-bundle-section .qs-item-card-dark .qs-item-body
     /* Paket bundling beranda berisi tiga kartu: ratakan di tengah. */
     html:root body.customer-site.qs-page-home .qs-bundle-section .row {
         justify-content: center;
+    }
+
+    /* Gambar kartu 4:3 dan isi kartu lebih ringkas di desktop. */
+    html:root body.customer-site .qs-item-media {
+        aspect-ratio: 4 / 3;
+    }
+
+    html:root body.customer-site .qs-item-media img {
+        object-position: center top;
+    }
+
+    html:root body.customer-site .qs-item-body,
+    html:root body.customer-site .qs-featured-section .qs-item-body,
+    html:root body.customer-site .qs-catalog-section .qs-item-body,
+    html:root body.customer-site .qs-item-card-dark .qs-item-body,
+    html:root body.customer-site .qs-bundle-section .qs-item-card-dark .qs-item-body {
+        gap: 0.4rem;
+        padding: 0.75rem 0.8rem 0.85rem !important;
     }
 }
 
@@ -3106,6 +3142,32 @@ html:root body.customer-site .qs-testimonial-marquee:has(:focus-visible) .qs-tes
 
     html:root body.customer-site .qs-testimonial-marquee .qs-testimonial-card {
         flex-basis: calc((100cqw - 1.5rem) / 3);
+    }
+
+    /* Kartu testimoni lebih pendek di tablet dan desktop. */
+    html:root body.customer-site .qs-testimonial-media {
+        aspect-ratio: 16 / 9;
+    }
+
+    html:root body.customer-site .qs-testimonial-media img {
+        object-position: center top;
+    }
+
+    html:root body.customer-site .qs-testimonial-body {
+        gap: 0.5rem;
+        padding: 0.75rem 0.8rem 0.8rem;
+    }
+
+    html:root body.customer-site .qs-testimonial-quote > i {
+        margin-bottom: 0.2rem;
+    }
+
+    html:root body.customer-site .qs-testimonial-quote p {
+        -webkit-line-clamp: 4;
+    }
+
+    html:root body.customer-site .qs-testimonial-author {
+        padding-top: 0.6rem;
     }
 }
 
