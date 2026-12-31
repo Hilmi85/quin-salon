@@ -13,6 +13,8 @@
             @if($testimonial->image_srcset) data-gallery-srcset="{{ $testimonial->image_srcset }}" @endif
             data-gallery-name="{{ $testimonial->name }}"
             data-gallery-event="{{ $testimonial->event_label }}"
+            data-gallery-date="{{ $testimonial->created_at_label }}"
+            data-gallery-date-iso="{{ $testimonial->created_at?->toIso8601String() }}"
             data-gallery-quote="{{ $testimonial->quote }}"
             aria-label="Perbesar foto {{ $testimonial->name }}{{ $testimonial->event_label ? ' — ' . $testimonial->event_label : '' }}"
             @if($isClone) tabindex="-1" @endif
@@ -54,6 +56,13 @@
                 @if($testimonial->event_label)
                     <small>{{ $testimonial->event_label }}</small>
                 @endif
+                <time
+                    class="qs-testimonial-date"
+                    @if($testimonial->created_at) datetime="{{ $testimonial->created_at->toIso8601String() }}" @endif
+                >
+                    <i class="fa fa-clock" aria-hidden="true"></i>
+                    <span>{{ $testimonial->created_at_label }}</span>
+                </time>
             </span>
         </footer>
     </div>

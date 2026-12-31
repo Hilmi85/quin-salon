@@ -33,6 +33,7 @@
             <span class="qs-lightbox-who">
                 <strong id="qsLightboxName" data-lightbox-name></strong>
                 <small data-lightbox-event></small>
+                <time class="qs-lightbox-date" data-lightbox-date hidden></time>
             </span>
             <p data-lightbox-quote></p>
         </figcaption>

@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Support\ItemImage;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 
 beforeEach(function () {
     $this->seed(DatabaseSeeder::class);
@@ -130,6 +131,8 @@ test('home page shows active testimonials with gallery triggers and hides inacti
         ->assertDontSee('Tidak boleh tampil di publik.')
         ->assertSee('data-gallery-open', false)
         ->assertSee('data-gallery-name="Rina"', false)
+        ->assertSee('data-gallery-date=', false)
+        ->assertSee('class="qs-testimonial-date"', false)
         ->assertSee('data-testimonial-marquee', false)
         ->assertSee('data-testimonial-track', false)
         ->assertSee('data-testimonial-clone aria-hidden="true"', false)
@@ -312,6 +315,35 @@ test('testimonial seeder provides active gallery cards for the home page', funct
         ->assertOk()
         ->assertSee('Rina')
         ->assertSee('data-testimonial-marquee', false);
+});
+
+test('testimonial cards display the submission date and time in WIB', function () {
+    $this->travelTo(Carbon::parse('2026-12-31 22:56:00', 'Asia/Jakarta'));
+
+    Testimonial::query()->update(['is_active' => false]);
+
+    Testimonial::create([
+        'name' => 'Waktu QA',
+        'event_label' => 'Akad Nikah',
+        'quote' => 'Testimoni dengan waktu kirim.',
+        'rating' => 5,
+        'sort_order' => 0,
+        'is_active' => true,
+    ]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('Waktu QA')
+        ->assertSee('31 Des 2026, 22.56 WIB')
+        ->assertSee('datetime="2026-12-31T22:56:00+07:00"', false)
+        ->assertSee('class="qs-testimonial-date"', false);
+
+    $admin = User::where('email', 'admin@quinsalon.com')->firstOrFail();
+
+    $this->actingAs($admin)
+        ->get(route('testimonials.index'))
+        ->assertOk()
+        ->assertSee('31 Des 2026, 22.56 WIB');
 });
 
 test('public testimonial submission validates input and silently drops honeypot spam', function () {

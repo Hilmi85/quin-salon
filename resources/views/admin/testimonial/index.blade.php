@@ -91,6 +91,7 @@
                                 <td data-primary data-label="Pelanggan">
                                     <span class="admin-cell-name">{{ $testimonial->name }}</span>
                                     <span class="admin-cell-sub">{{ $testimonial->event_label ?: 'Tanpa keterangan acara' }}</span>
+                                    <span class="admin-cell-sub">{{ $testimonial->created_at_label }}</span>
                                 </td>
                                 <td data-label="Testimoni">
                                     @if($testimonial->quote)

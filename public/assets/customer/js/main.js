@@ -739,6 +739,7 @@
         const image = qs("[data-lightbox-image]", lightbox);
         const nameEl = qs("[data-lightbox-name]", lightbox);
         const eventEl = qs("[data-lightbox-event]", lightbox);
+        const dateEl = qs("[data-lightbox-date]", lightbox);
         const quoteEl = qs("[data-lightbox-quote]", lightbox);
         const closeBtn = qs(".qs-lightbox-close", lightbox);
         const prevBtn = qs("[data-lightbox-prev]", lightbox);
@@ -776,6 +777,8 @@
             const srcset = trigger.getAttribute("data-gallery-srcset") || "";
             const name = trigger.getAttribute("data-gallery-name") || "";
             const eventLabel = trigger.getAttribute("data-gallery-event") || "";
+            const dateLabel = trigger.getAttribute("data-gallery-date") || "";
+            const dateIso = trigger.getAttribute("data-gallery-date-iso") || "";
             const quote = trigger.getAttribute("data-gallery-quote") || "";
 
             if (src) image.src = src;
@@ -795,6 +798,17 @@
             if (eventEl) {
                 eventEl.textContent = eventLabel;
                 eventEl.hidden = !eventLabel;
+            }
+
+            if (dateEl) {
+                dateEl.textContent = dateLabel;
+                dateEl.hidden = !dateLabel;
+
+                if (dateIso) {
+                    dateEl.setAttribute("datetime", dateIso);
+                } else {
+                    dateEl.removeAttribute("datetime");
+                }
             }
 
             if (quoteEl) {

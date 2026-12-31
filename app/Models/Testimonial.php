@@ -52,6 +52,19 @@ class Testimonial extends Model
         return strtoupper(mb_substr(trim((string) $this->name), 0, 1) ?: 'Q');
     }
 
+    public function getCreatedAtLabelAttribute(): string
+    {
+        if (! $this->created_at) {
+            return '-';
+        }
+
+        return $this->created_at
+            ->copy()
+            ->timezone('Asia/Jakarta')
+            ->locale('id')
+            ->translatedFormat('d M Y, H.i').' WIB';
+    }
+
     public function scopeActive($query)
     {
         return $query->where('is_active', true);
