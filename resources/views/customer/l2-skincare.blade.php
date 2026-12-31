@@ -35,12 +35,12 @@
                 <div class="qs-catalog-hero-foot">
                     <p class="qs-catalog-desc">{{ $pageDescription }}</p>
 
-                    <div class="qs-catalog-hero-actions">
+                    {{-- <div class="qs-catalog-hero-actions">
                         <a href="#katalog-item" class="btn btn-brand btn-lg">
                             <span>Lihat Koleksi</span>
                             <i class="fa fa-arrow-down" aria-hidden="true"></i>
                         </a>
-                    </div>
+                    </div> --}}
                 </div>
             </div>
         </div>

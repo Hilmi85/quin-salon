@@ -46,12 +46,12 @@
                         Beberapa item dirangkai dalam satu paket agar kebutuhan acara lebih praktis. Pilih paket, lihat komponennya, lalu tanyakan ketersediaan melalui WhatsApp admin.
                     </p>
 
-                    <div class="qs-catalog-hero-actions">
+                    {{-- <div class="qs-catalog-hero-actions">
                         <a href="#paket-bundling" class="btn btn-brand btn-lg">
                             <span>Lihat Paket</span>
                             <i class="fa fa-arrow-down" aria-hidden="true"></i>
                         </a>
-                    </div>
+                    </div> --}}
                 </div>
             </div>
         </div>
