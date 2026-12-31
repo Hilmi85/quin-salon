@@ -346,6 +346,45 @@ test('testimonial cards display the submission date and time in WIB', function (
         ->assertSee('31 Des 2026, 22.56 WIB');
 });
 
+test('customer submitted testimonial is stored on the admin page and can be deleted by admin', function () {
+    $admin = User::where('email', 'admin@quinsalon.com')->firstOrFail();
+    $cleanup = [];
+
+    try {
+        $this->post(route('testimonials.submit'), [
+            'name' => 'Hapus Admin QA',
+            'event_label' => 'Akad Nikah',
+            'quote' => 'Testimoni pelanggan yang nanti dihapus admin.',
+            'rating' => 5,
+            'image' => UploadedFile::fake()->image('testimoni-hapus-admin.jpg', 800, 600),
+        ])->assertRedirect(route('home') . '#home-testimoni-title');
+
+        $testimonial = Testimonial::where('name', 'Hapus Admin QA')->firstOrFail();
+        $cleanup[] = $testimonial->image_path;
+
+        $this->get(route('home'))->assertOk()->assertSee('Hapus Admin QA');
+
+        $this->actingAs($admin)
+            ->get(route('testimonials.index'))
+            ->assertOk()
+            ->assertSee('Hapus Admin QA')
+            ->assertSee(route('testimonials.destroy', $testimonial), false)
+            ->assertSee('data-confirm="Yakin ingin menghapus testimoni ini?"', false);
+
+        $this->delete(route('testimonials.destroy', $testimonial))
+            ->assertRedirect(route('testimonials.index'));
+
+        expect(Testimonial::withTrashed()->find($testimonial->id)?->trashed())->toBeTrue();
+
+        $this->get(route('home'))->assertOk()->assertDontSee('Hapus Admin QA');
+        $this->get(route('testimonials.index'))->assertOk()->assertDontSee('Hapus Admin QA');
+    } finally {
+        foreach (array_filter($cleanup) as $name) {
+            ItemImage::delete($name);
+        }
+    }
+});
+
 test('public testimonial submission validates input and silently drops honeypot spam', function () {
     $before = Testimonial::count();
 
