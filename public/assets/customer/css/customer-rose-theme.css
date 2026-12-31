@@ -3043,13 +3043,10 @@ html:root body.customer-site .qs-testimonial-group .qs-testimonial-card {
 }
 
 @media (hover: hover) and (pointer: fine) {
-    html:root body.customer-site .qs-testimonial-marquee:hover .qs-testimonial-track {
+    html:root body.customer-site .qs-testimonial-marquee:hover .qs-testimonial-track,
+    html:root body.customer-site .qs-testimonial-marquee:has(:focus-visible) .qs-testimonial-track {
         animation-play-state: paused;
     }
-}
-
-html:root body.customer-site .qs-testimonial-marquee:has(:focus-visible) .qs-testimonial-track {
-    animation-play-state: paused;
 }
 
 @media (max-width: 575.98px) {
@@ -3805,23 +3802,4 @@ html:root body.customer-site .qs-lightbox-caption p {
         transform: none;
     }
 
-    html:root body.customer-site .qs-testimonial-marquee {
-        overflow-x: auto;
-        scrollbar-width: none;
-        -webkit-mask-image: none;
-        mask-image: none;
-    }
-
-    html:root body.customer-site .qs-testimonial-marquee::-webkit-scrollbar {
-        display: none;
-    }
-
-    html:root body.customer-site .qs-testimonial-marquee .qs-testimonial-track {
-        animation: none !important;
-        will-change: auto;
-    }
-
-    html:root body.customer-site .qs-testimonial-marquee .qs-testimonial-group[data-testimonial-clone] {
-        display: none;
-    }
 }

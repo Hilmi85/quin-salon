@@ -657,7 +657,6 @@
         if (!marquees.length) return;
 
         const speed = 72;
-        const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
         marquees.forEach((marquee) => {
             const track = qs("[data-testimonial-track]", marquee);
@@ -680,8 +679,6 @@
             const layout = () => {
                 qsa(".qs-testimonial-group[data-testimonial-clone]", track).forEach((group) => group.remove());
                 track.style.removeProperty("--qs-testimonial-marquee-duration");
-
-                if (motionQuery.matches) return;
 
                 const viewport = marquee.clientWidth;
                 const groupWidth = originalGroup.getBoundingClientRect().width;
@@ -728,10 +725,6 @@
                 observer.observe(marquee);
             } else {
                 window.addEventListener("resize", scheduleLayout);
-            }
-
-            if (typeof motionQuery.addEventListener === "function") {
-                motionQuery.addEventListener("change", layout);
             }
 
             layout();

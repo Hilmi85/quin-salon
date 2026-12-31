@@ -15,12 +15,12 @@ class TestimonialSubmissionController extends Controller
 {
     public function store(Request $request): RedirectResponse
     {
-        $successMessage = 'Terima kasih! Testimoni Anda sudah kami terima dan akan tampil setelah ditinjau admin.';
+        $successMessage = 'Terima kasih! Testimoni Anda sudah tampil di kartu bergerak di atas formulir.';
 
         // Honeypot: bot biasanya mengisi field tersembunyi. Diamkan saja
         // tanpa menyimpan data agar pengirim spam tidak tahu ia terdeteksi.
         if (filled($request->input('website'))) {
-            return back()->withFragment('form-testimoni')->with('testimonial_success', $successMessage);
+            return redirect()->route('home')->withFragment('home-testimoni-title')->with('testimonial_success', $successMessage);
         }
 
         $request->merge([
@@ -75,11 +75,10 @@ class TestimonialSubmissionController extends Controller
                     'quote' => $validated['quote'],
                     'image_path' => $image,
                     'rating' => (int) $validated['rating'],
-                    // Urutan 0 membuat kiriman terbaru langsung tampil paling
-                    // awal di beranda setelah admin mengaktifkannya.
+                    // Urutan 0 + aktif langsung membuat kiriman terbaru tampil
+                    // paling awal di kartu bergerak beranda.
                     'sort_order' => 0,
-                    // Kiriman pelanggan wajib ditinjau admin sebelum tampil.
-                    'is_active' => false,
+                    'is_active' => true,
                 ]);
             });
         } catch (Throwable $exception) {
@@ -92,6 +91,6 @@ class TestimonialSubmissionController extends Controller
                 ->with('error', 'Testimoni belum berhasil dikirim. Periksa data dan gambar lalu coba kembali.');
         }
 
-        return back()->withFragment('form-testimoni')->with('testimonial_success', $successMessage);
+        return redirect()->route('home')->withFragment('home-testimoni-title')->with('testimonial_success', $successMessage);
     }
 }

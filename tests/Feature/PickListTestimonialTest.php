@@ -68,7 +68,8 @@ test('public catalog pages provide WhatsApp pick list controls and assets', func
         ->toContain('https://wa.me/')
         ->toContain('data-gallery-open')
         ->toContain('initTestimonialMarquee')
-        ->toContain('--qs-testimonial-marquee-duration');
+        ->toContain('--qs-testimonial-marquee-duration')
+        ->not->toContain('if (motionQuery.matches) return;');
     expect($builtJs)
         ->toContain('quin_pick_list_v1')
         ->toContain('data-pick-add')
@@ -192,6 +193,7 @@ test('home page places the testimonial section below the three-step flow and kee
         ->and($testimonialPosition)->toBeGreaterThan($flowPosition)
         ->and($html)
             ->toContain('data-testimonial-form')
+            ->toContain('Langsung tampil di kartu bergerak beranda')
             ->toContain('action="' . route('testimonials.submit') . '"')
             ->toContain('enctype="multipart/form-data"')
             ->toContain('name="website"')
@@ -232,7 +234,7 @@ test('home page places the testimonial section below the three-step flow and kee
         ->toContain('sizes="(max-width: 575.98px) 46vw, (max-width: 767.98px) 31vw, (max-width: 991.98px) 29vw, 23vw"');
 });
 
-test('customer can submit a testimonial with a photo and admin can publish it', function () {
+test('customer can submit a testimonial with a photo and it appears immediately in the home marquee', function () {
     $admin = User::where('email', 'admin@quinsalon.com')->firstOrFail();
     $cleanup = [];
 
@@ -245,20 +247,28 @@ test('customer can submit a testimonial with a photo and admin can publish it', 
                 'rating' => 5,
                 'image' => UploadedFile::fake()->image('testimoni-publik.jpg', 800, 600),
             ])
-            ->assertRedirect(route('home') . '#form-testimoni')
+            ->assertRedirect(route('home') . '#home-testimoni-title')
             ->assertSessionHas('testimonial_success');
 
         $testimonial = Testimonial::where('name', 'Sari Pelanggan')->firstOrFail();
         $cleanup[] = $testimonial->image_path;
 
-        expect($testimonial->is_active)->toBeFalse()
+        expect($testimonial->is_active)->toBeTrue()
             ->and($testimonial->event_label)->toBe('Akad Nikah')
             ->and($testimonial->quote)->toBe("Riasan rapi dan tahan lama.\nTerima kasih Quin Salon!")
             ->and($testimonial->rating)->toBe(5)
             ->and($testimonial->image_path)->not->toBeNull()
             ->and($testimonial->sort_order)->toBe(0);
 
-        $this->get(route('home'))->assertOk()->assertDontSee('Sari Pelanggan');
+        $homeHtml = $this->get(route('home'))->assertOk()->getContent();
+
+        expect($homeHtml)
+            ->toContain('Sari Pelanggan')
+            ->toContain('Akad Nikah')
+            ->toContain('Riasan rapi dan tahan lama.')
+            ->toContain('data-testimonial-marquee')
+            ->toContain('Terima kasih!')
+            ->and(strpos($homeHtml, 'Sari Pelanggan'))->toBeLessThan(strpos($homeHtml, 'Rina'));
 
         $this->actingAs($admin)
             ->put(route('testimonials.update', $testimonial), [
@@ -267,25 +277,41 @@ test('customer can submit a testimonial with a photo and admin can publish it', 
                 'quote' => "Riasan rapi dan tahan lama.\nTerima kasih Quin Salon!",
                 'rating' => 5,
                 'sort_order' => $testimonial->sort_order,
-                'is_active' => '1',
+                'is_active' => '0',
             ])
             ->assertRedirect(route('testimonials.index'));
 
         $testimonial->refresh();
 
-        expect($testimonial->is_active)->toBeTrue()
+        expect($testimonial->is_active)->toBeFalse()
             ->and($testimonial->image_path)->not->toBeNull();
 
         $this->get(route('home'))->assertOk()
-            ->assertSee('Sari Pelanggan')
-            ->assertSee('Akad Nikah')
-            ->assertSee('Riasan rapi dan tahan lama.')
-            ->assertSee('data-testimonial-marquee', false);
+            ->assertDontSee('Sari Pelanggan');
     } finally {
         foreach (array_filter($cleanup) as $name) {
             ItemImage::delete($name);
         }
     }
+});
+
+test('testimonial seeder provides active gallery cards for the home page', function () {
+    $seeded = Testimonial::query()
+        ->whereIn('name', ['Rina', 'Dewi', 'Siti', 'Nurul', 'Lestari', 'Ayu'])
+        ->where('is_active', true)
+        ->get();
+
+    expect($seeded)->toHaveCount(6);
+
+    foreach ($seeded as $testimonial) {
+        expect($testimonial->image_path)->not->toBeNull()
+            ->and(is_file(public_path(ItemImage::DIRECTORY . '/' . $testimonial->image_path)))->toBeTrue();
+    }
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('Rina')
+        ->assertSee('data-testimonial-marquee', false);
 });
 
 test('public testimonial submission validates input and silently drops honeypot spam', function () {
@@ -312,7 +338,7 @@ test('public testimonial submission validates input and silently drops honeypot 
             'rating' => 5,
             'website' => 'https://spam.example',
         ])
-        ->assertRedirect(route('home') . '#form-testimoni')
+        ->assertRedirect(route('home') . '#home-testimoni-title')
         ->assertSessionHas('testimonial_success');
 
     expect(Testimonial::count())->toBe($before)

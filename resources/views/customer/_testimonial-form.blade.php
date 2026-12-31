@@ -3,7 +3,6 @@
     $testimonialOldRating = (int) old('rating', 5);
     $testimonialOldQuote = (string) old('quote', '');
     $testimonialOldQuoteLength = mb_strlen($testimonialOldQuote);
-    $testimonialSuccess = session('testimonial_success');
 @endphp
 
 <section class="qs-testimonial-form-section" id="form-testimoni" aria-labelledby="testimoni-form-title">
@@ -18,21 +17,11 @@
             <ul class="qs-testimonial-form-points">
                 <li><i class="fa fa-circle-check" aria-hidden="true"></i>Tanpa daftar akun</li>
                 <li><i class="fa fa-circle-check" aria-hidden="true"></i>Foto opsional, maksimal 5 MB</li>
-                <li><i class="fa fa-circle-check" aria-hidden="true"></i>Ditinjau admin sebelum tampil</li>
+                <li><i class="fa fa-circle-check" aria-hidden="true"></i>Langsung tampil di kartu bergerak beranda</li>
             </ul>
         </div>
 
         <div class="qs-testimonial-form-body">
-            @if($testimonialSuccess)
-                <div class="qs-testimonial-form-alert is-success" role="status">
-                    <i class="fa fa-circle-check" aria-hidden="true"></i>
-                    <div>
-                        <strong>Terima kasih!</strong>
-                        <p>{{ $testimonialSuccess }}</p>
-                    </div>
-                </div>
-            @endif
-
             @if($errors->any())
                 <div class="qs-testimonial-form-alert is-error" role="alert">
                     <i class="fa fa-circle-exclamation" aria-hidden="true"></i>

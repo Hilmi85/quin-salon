@@ -555,6 +555,16 @@
             </div>
         </div>
 
+        @if(session('testimonial_success'))
+            <div class="qs-testimonial-form-alert is-success qs-reveal" role="status">
+                <i class="fa fa-circle-check" aria-hidden="true"></i>
+                <div>
+                    <strong>Terima kasih!</strong>
+                    <p>{{ session('testimonial_success') }}</p>
+                </div>
+            </div>
+        @endif
+
         @if($testimonials->isNotEmpty())
             @include('customer._testimonials', ['testimonials' => $testimonials, 'marquee' => true])
         @else
