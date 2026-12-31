@@ -404,7 +404,7 @@
                                         <span class="catalog-chip"><i class="fa fa-gift me-1"></i>{{ $bundle->package_category ?: 'Paket' }}</span>
                                     </div>
                                     <h3 class="qs-item-title">{{ $bundle->bundle_name }}</h3>
-                                    <p class="qs-item-desc">{{ \Illuminate\Support\Str::limit($bundle->description ?: 'Paket persewaan Quin Salon.', 100) }}</p>
+                                    {{-- <p class="qs-item-desc">{{ \Illuminate\Support\Str::limit($bundle->description ?: 'Paket persewaan Quin Salon.', 100) }}</p> --}}
 
                                     <div class="qs-item-foot">
                                         <span class="qs-item-price">
