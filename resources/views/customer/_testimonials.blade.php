@@ -18,7 +18,7 @@
                         @include('customer._testimonial-card', [
                             'testimonial' => $testimonial,
                             'isClone' => $isTestimonialClone,
-                            'imageSizes' => '(max-width: 575.98px) 46vw, (max-width: 991.98px) 46vw, 31vw',
+                            'imageSizes' => '(max-width: 575.98px) 46vw, (max-width: 767.98px) 31vw, (max-width: 991.98px) 29vw, 23vw',
                         ])
                     @endforeach
                 </div>

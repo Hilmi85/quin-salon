@@ -842,6 +842,43 @@ html:root body.customer-site .qs-bundle-section .qs-item-card-dark .qs-item-body
     }
 }
 
+/* Kartu item/paket: lebih rapat di tablet (3 kolom) dan desktop (4 kolom)
+   agar ukuran gambar kartu tetap proporsional dan tidak memenuhi layar. */
+@media (min-width: 768px) and (max-width: 991.98px) {
+    html:root body.customer-site .qs-featured-section .row,
+    html:root body.customer-site .qs-bundle-section .row,
+    html:root body.customer-site .qs-catalog-section .row {
+        --bs-gutter-x: 1rem;
+        --bs-gutter-y: 1.5rem;
+    }
+
+    html:root body.customer-site .qs-featured-section .row > .col-sm-6,
+    html:root body.customer-site .qs-bundle-section .row > .col-sm-6,
+    html:root body.customer-site .qs-catalog-section .row > .col-sm-6 {
+        width: 33.333333%;
+    }
+}
+
+@media (min-width: 992px) {
+    html:root body.customer-site .qs-featured-section .row,
+    html:root body.customer-site .qs-bundle-section .row,
+    html:root body.customer-site .qs-catalog-section .row {
+        --bs-gutter-x: 1.5rem;
+        --bs-gutter-y: 1.75rem;
+    }
+
+    html:root body.customer-site .qs-featured-section .row > .col-sm-6,
+    html:root body.customer-site .qs-bundle-section .row > .col-sm-6,
+    html:root body.customer-site .qs-catalog-section .row > .col-sm-6 {
+        width: 25%;
+    }
+
+    /* Paket bundling beranda berisi tiga kartu: ratakan di tengah. */
+    html:root body.customer-site.qs-page-home .qs-bundle-section .row {
+        justify-content: center;
+    }
+}
+
 html:root body.customer-site .qs-item-title {
     color: var(--cq-ink);
     font-weight: 600;
@@ -2766,24 +2803,6 @@ html:root body.customer-site .qs-home-testimonials {
     padding: 1.2rem 0 2.8rem;
 }
 
-/* Batasi lebar konten testimoni agar kartu dan form tidak melebar penuh
-   di tablet maupun desktop. */
-html:root body.customer-site .qs-testimonial-section > .container {
-    max-width: 100%;
-}
-
-@media (min-width: 576px) {
-    html:root body.customer-site .qs-testimonial-section > .container {
-        max-width: 640px;
-    }
-}
-
-@media (min-width: 992px) {
-    html:root body.customer-site .qs-testimonial-section > .container {
-        max-width: 1020px;
-    }
-}
-
 html:root body.customer-site .qs-testimonial-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -3076,7 +3095,24 @@ html:root body.customer-site .qs-testimonial-marquee:has(:focus-visible) .qs-tes
 
 @media (min-width: 576px) {
     html:root body.customer-site .qs-testimonial-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+    }
+
+    html:root body.customer-site .qs-testimonial-marquee .qs-testimonial-group {
+        gap: 0.75rem;
+        padding-right: 0.75rem;
+    }
+
+    html:root body.customer-site .qs-testimonial-marquee .qs-testimonial-card {
+        flex-basis: calc((100cqw - 1.5rem) / 3);
+    }
+}
+
+@media (min-width: 992px) {
+    html:root body.customer-site .qs-testimonial-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1.25rem;
     }
 
     html:root body.customer-site .qs-testimonial-marquee .qs-testimonial-group {
@@ -3085,23 +3121,7 @@ html:root body.customer-site .qs-testimonial-marquee:has(:focus-visible) .qs-tes
     }
 
     html:root body.customer-site .qs-testimonial-marquee .qs-testimonial-card {
-        flex-basis: calc(50cqw - 0.5rem);
-    }
-}
-
-@media (min-width: 992px) {
-    html:root body.customer-site .qs-testimonial-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 1.25rem;
-    }
-
-    html:root body.customer-site .qs-testimonial-marquee .qs-testimonial-group {
-        gap: 1.25rem;
-        padding-right: 1.25rem;
-    }
-
-    html:root body.customer-site .qs-testimonial-marquee .qs-testimonial-card {
-        flex-basis: calc((100cqw - 2.5rem) / 3);
+        flex-basis: calc((100cqw - 3rem) / 4);
     }
 }
 

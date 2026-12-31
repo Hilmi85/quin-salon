@@ -1,6 +1,6 @@
 @php
     $isClone = !empty($isClone);
-    $imageSizes = $imageSizes ?? '(max-width: 575.98px) 92vw, (max-width: 991.98px) 44vw, 30vw';
+    $imageSizes = $imageSizes ?? '(max-width: 575.98px) 92vw, (max-width: 767.98px) 31vw, (max-width: 991.98px) 29vw, 23vw';
 @endphp
 
 <article class="qs-testimonial-card{{ $testimonial->has_image ? ' has-media' : ' is-text-only' }}">

@@ -118,7 +118,7 @@
                                 <div class="qs-item-media">
                                     <img
                                         src="{{ $item->image_url }}"
-                                        @if($item->image_srcset) srcset="{{ $item->image_srcset }}" sizes="(max-width: 575.98px) 46vw, (max-width: 991.98px) 46vw, 31vw" @endif
+                                        @if($item->image_srcset) srcset="{{ $item->image_srcset }}" sizes="(max-width: 575.98px) 46vw, (max-width: 767.98px) 31vw, (max-width: 991.98px) 29vw, 23vw" @endif
                                         width="{{ $item->image_dimensions['width'] }}"
                                         height="{{ $item->image_dimensions['height'] }}"
                                         alt="{{ $item->name }}"
