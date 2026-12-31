@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="@yield('viewport', 'width=device-width, initial-scale=1.0')">
-    <meta name="theme-color" content="#f8f7f0">
+    <meta name="theme-color" content="#fbeff2">
     <meta name="description" content="Panel administrasi Quin Salon untuk mengelola katalog, paket, pengaturan situs, pengguna, dan peran.">
     <title>@yield('title', 'Admin') | Quin Salon</title>
 
@@ -18,4 +18,5 @@
     <link rel="stylesheet" href="{{ asset('assets/admin/css/admin.head.min.css') }}?v={{ filemtime(public_path('assets/admin/css/admin.head.min.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/admin/css/admin-mobile-account.css') }}?v={{ filemtime(public_path('assets/admin/css/admin-mobile-account.css')) }}">
     @yield('css')
+    <link rel="stylesheet" href="{{ asset('assets/admin/css/admin-rose-theme.css') }}?v={{ filemtime(public_path('assets/admin/css/admin-rose-theme.css')) }}">
 </head>

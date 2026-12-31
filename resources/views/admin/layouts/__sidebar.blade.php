@@ -105,6 +105,24 @@
             </ul>
         </nav>
 
+        @php
+            $sidebarUserName = Auth::user()->fullname ?: Auth::user()->username ?: 'Administrator';
+            $sidebarUserRole = Auth::user()->role->role_name ?? 'Admin';
+        @endphp
+        <div class="sidebar-account">
+            <span class="sidebar-account__avatar" aria-hidden="true">{{ strtoupper(mb_substr($sidebarUserName, 0, 1)) }}</span>
+            <span class="sidebar-account__copy">
+                <strong>{{ $sidebarUserName }}</strong>
+                <small>{{ $sidebarUserRole }}</small>
+            </span>
+            <form method="POST" action="{{ route('admin.logout') }}">
+                @csrf
+                <button type="submit" class="sidebar-account__logout" aria-label="Keluar dari akun" title="Keluar">
+                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                </button>
+            </form>
+        </div>
+
         <div class="sidebar-foot">
             <span>&copy; {{ now()->year }} Quin Salon. Hak Cipta Dilindungi</span>
         </div>
