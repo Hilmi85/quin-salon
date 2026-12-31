@@ -185,25 +185,22 @@ test('testimonials page is removed and active testimonials only render on the ho
         ->assertDontSee('<loc>' . url('/testimoni') . '</loc>', false);
 });
 
-test('home page places the testimonial section below the three-step flow and keeps the form visible when empty', function () {
+test('home page keeps the testimonial section and form visible without the three-step flow', function () {
     $html = $this->get(route('home'))->assertOk()->getContent();
 
-    $flowPosition = strpos($html, 'Tiga langkah, langsung terhubung ke admin.');
-    $testimonialPosition = strpos($html, 'Testimoni &amp; galeri pelanggan');
-
-    expect($flowPosition)->not->toBeFalse()
-        ->and($testimonialPosition)->not->toBeFalse()
-        ->and($testimonialPosition)->toBeGreaterThan($flowPosition)
-        ->and($html)
-            ->toContain('data-testimonial-form')
-            ->toContain('Langsung tampil di kartu bergerak beranda')
-            ->toContain('action="' . route('testimonials.submit') . '"')
-            ->toContain('enctype="multipart/form-data"')
-            ->toContain('name="website"')
-            ->toContain('name="quote"')
-            ->toContain('name="rating"')
-            ->toContain('name="image"')
-            ->toContain('Kirim testimoni');
+    expect($html)
+        ->not->toContain('Tiga langkah, langsung terhubung ke admin.')
+        ->not->toContain('qs-flow-section')
+        ->toContain('Testimoni &amp; galeri pelanggan')
+        ->toContain('data-testimonial-form')
+        ->toContain('Langsung tampil di kartu bergerak beranda')
+        ->toContain('action="' . route('testimonials.submit') . '"')
+        ->toContain('enctype="multipart/form-data"')
+        ->toContain('name="website"')
+        ->toContain('name="quote"')
+        ->toContain('name="rating"')
+        ->toContain('name="image"')
+        ->toContain('Kirim testimoni');
 
     Testimonial::query()->update(['is_active' => false]);
 

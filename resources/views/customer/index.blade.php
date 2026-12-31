@@ -517,34 +517,6 @@
     </div>
 </section>
 
-<section class="container qs-flow-section">
-    <div class="qs-flow-head qs-reveal">
-        <div>
-            {{-- <span class="section-eyebrow mb-2">Alur sewa</span> --}}
-            <h2 class="section-title mb-2">Tiga langkah, langsung terhubung ke admin.</h2>
-            <p class="text-soft mb-0 max-w-760">
-                Tidak perlu membuat akun. Telusuri katalog, buka detail item, lalu kirim pertanyaan ketersediaan melalui WhatsApp dengan satu klik.
-            </p>
-        </div>
-    </div>
-
-    <ol class="qs-steps qs-stagger">
-        @foreach([
-            ['title' => 'Pilih item atau paket', 'text' => 'Gunakan kategori, pencarian, atau paket bundling untuk menemukan kebutuhan acara.'],
-            ['title' => 'Periksa detail', 'text' => 'Lihat harga, satuan sewa, dan informasi item pada halaman detail.'],
-            ['title' => 'Konfirmasi via WhatsApp', 'text' => 'Tombol Sewa mengirim nama item, link produk, dan pertanyaan ketersediaan secara otomatis.'],
-        ] as $index => $step)
-            <li class="qs-step">
-                <span class="qs-step-num">0{{ $index + 1 }}</span>
-                <div>
-                    <strong>{{ $step['title'] }}</strong>
-                    <p>{{ $step['text'] }}</p>
-                </div>
-            </li>
-        @endforeach
-    </ol>
-</section>
-
 <section class="container-fluid qs-testimonial-section qs-home-testimonials" aria-labelledby="home-testimoni-title">
     <div class="container">
         <div class="qs-section-head qs-reveal">
