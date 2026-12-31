@@ -224,9 +224,8 @@ test('home page places the testimonial section below the three-step flow and kee
         ->toContain('flex-basis: calc((100cqw - 3rem) / 4)')
         ->toContain('grid-template-columns: repeat(4, minmax(0, 1fr))')
         ->toContain('width: 25%')
-        ->toContain('aspect-ratio: 4 / 3')
-        ->toContain('aspect-ratio: 16 / 9')
-        ->toContain('-webkit-line-clamp: 4')
+        ->toContain('aspect-ratio: 1 / 1')
+        ->toContain('aspect-ratio: 3 / 2')
         ->and($html)
         ->toContain('sizes="(max-width: 575.98px) 46vw, (max-width: 767.98px) 31vw, (max-width: 991.98px) 29vw, 23vw"');
 });
