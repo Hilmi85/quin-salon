@@ -146,7 +146,7 @@
                         <span>Kirim testimoni</span>
                         <i class="fa fa-arrow-right" aria-hidden="true"></i>
                     </button>
-                    <p class="qs-testimonial-form-note">Dengan mengirim, Anda setuju testimoni ditinjau admin sebelum ditampilkan di situs.</p>
+                    {{-- <p class="qs-testimonial-form-note">Dengan mengirim, Anda setuju testimoni ditinjau admin sebelum ditampilkan di situs.</p> --}}
                 </div>
             </form>
         </div>
