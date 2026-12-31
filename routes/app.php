@@ -49,7 +49,7 @@ Route::middleware('throttle:public')->group(function () {
         ->name('catalog.item');
     Route::get('/paket', [IndexController::class, 'bundles'])->name('catalog.bundles');
     Route::get('/paket/{bundle:bundle_code}', [IndexController::class, 'showBundle'])->name('catalog.bundle');
-    Route::get('/testimoni', [IndexController::class, 'testimonials'])->name('testimonials');
+    Route::redirect('/testimoni', '/#home-testimoni-title', 301);
     Route::post('/testimoni', [TestimonialSubmissionController::class, 'store'])
         ->middleware('throttle:5,10')
         ->name('testimonials.submit');

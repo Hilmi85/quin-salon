@@ -135,11 +135,11 @@ test('home page shows active testimonials with gallery triggers and hides inacti
         ->assertSee('tabindex="-1"', false)
         ->assertDontSee('class="qs-testimonial-grid"', false)
         ->assertSee('data-lightbox', false)
-        ->assertSee('Lihat semua testimoni')
-        ->assertSee(route('testimonials'), false);
+        ->assertDontSee('Lihat semua testimoni')
+        ->assertSee(route('home') . '#home-testimoni-title', false);
 });
 
-test('testimonials page lists only active testimonials and supports text-only cards', function () {
+test('testimonials page is removed and active testimonials only render on the home page', function () {
     Testimonial::create([
         'name' => 'Hanya Teks QA',
         'event_label' => 'Lamaran',
@@ -158,16 +158,18 @@ test('testimonials page lists only active testimonials and supports text-only ca
         'is_active' => false,
     ]);
 
-    $this->get(route('testimonials'))
+    $this->get('/testimoni')
+        ->assertStatus(301)
+        ->assertRedirect(url('/') . '/#home-testimoni-title');
+
+    $this->get(route('home'))
         ->assertOk()
-        ->assertSee('Testimoni & Galeri Pelanggan')
         ->assertSee('Hanya Teks QA')
         ->assertSee('Tanpa foto tetapi tetap tampil.')
         ->assertSee('is-text-only', false)
         ->assertSee('Rina')
         ->assertSee('data-gallery-open', false)
-        ->assertSee('class="qs-testimonial-grid"', false)
-        ->assertDontSee('data-testimonial-marquee', false)
+        ->assertSee('data-testimonial-marquee', false)
         ->assertSee('data-lightbox', false)
         ->assertSee('data-testimonial-form', false)
         ->assertSee(route('testimonials.submit'), false)
@@ -176,7 +178,7 @@ test('testimonials page lists only active testimonials and supports text-only ca
 
     $this->get(route('sitemap'))
         ->assertOk()
-        ->assertSee(route('testimonials'), false);
+        ->assertDontSee('<loc>' . url('/testimoni') . '</loc>', false);
 });
 
 test('home page places the testimonial section below the three-step flow and keeps the form visible when empty', function () {
@@ -257,7 +259,6 @@ test('customer can submit a testimonial with a photo and admin can publish it', 
             ->and($testimonial->sort_order)->toBe(0);
 
         $this->get(route('home'))->assertOk()->assertDontSee('Sari Pelanggan');
-        $this->get(route('testimonials'))->assertOk()->assertDontSee('Sari Pelanggan');
 
         $this->actingAs($admin)
             ->put(route('testimonials.update', $testimonial), [
@@ -397,7 +398,6 @@ test('admin can create, update, and delete a testimonial with an uploaded image'
             ->and($testimonial->image_path)->toBe($originalImage);
 
         $this->get(route('home'))->assertOk()->assertDontSee('Nadia Putri');
-        $this->get(route('testimonials'))->assertOk()->assertDontSee('Nadia Putri');
 
         $this->delete(route('testimonials.destroy', $testimonial))->assertRedirect(route('testimonials.index'));
 

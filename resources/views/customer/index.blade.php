@@ -553,13 +553,6 @@
                 <h2 class="section-title mb-2" id="home-testimoni-title">Testimoni &amp; galeri pelanggan</h2>
                 <p class="text-soft mb-0 max-w-760">Momen nyata pelanggan {{ $siteName }} setelah menyewa pakaian, memakai jasa rias, dan merawat diri. Ketuk foto untuk memperbesar, atau bagikan cerita Anda sendiri di bawah.</p>
             </div>
-
-            <div class="qs-section-aside">
-                <a href="{{ route('testimonials') }}" class="btn btn-brand-outline">
-                    Lihat semua testimoni
-                    <i class="fa fa-arrow-right" aria-hidden="true"></i>
-                </a>
-            </div>
         </div>
 
         @if($testimonials->isNotEmpty())

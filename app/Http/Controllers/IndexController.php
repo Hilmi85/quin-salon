@@ -190,18 +190,6 @@ class IndexController extends Controller
         return view('customer.bundle-detail', compact('bundle'));
     }
 
-    public function testimonials(Request $request): View
-    {
-        $testimonials = Testimonial::active()
-            ->ordered()
-            ->paginate(12)
-            ->withQueryString();
-
-        return view('customer.testimonials', [
-            'testimonials' => $testimonials,
-        ]);
-    }
-
     public function contact(): View
     {
         return view('customer.contact');
@@ -219,7 +207,6 @@ class IndexController extends Controller
             ['loc' => route('catalog.skincare'), 'changefreq' => 'weekly', 'priority' => '0.8'],
             ['loc' => route('catalog.treatments'), 'changefreq' => 'weekly', 'priority' => '0.8'],
             ['loc' => route('catalog.bundles'), 'changefreq' => 'weekly', 'priority' => '0.8'],
-            ['loc' => route('testimonials'), 'changefreq' => 'weekly', 'priority' => '0.6'],
             ['loc' => route('contact'), 'changefreq' => 'monthly', 'priority' => '0.5'],
         ];
 

@@ -11,9 +11,9 @@
         title="Data Testimoni Pelanggan"
         description=""
     >
-        <a href="{{ route('testimonials') }}" class="btn btn-light border" target="_blank" rel="noopener">
+        <a href="{{ route('home') }}#home-testimoni-title" class="btn btn-light border" target="_blank" rel="noopener">
             <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
-            Lihat halaman
+            Lihat di beranda
         </a>
         <a href="{{ route('testimonials.create') }}" class="btn btn-primary">
             <i class="bi bi-plus-lg" aria-hidden="true"></i>
