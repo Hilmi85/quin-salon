@@ -9,6 +9,7 @@ use App\Http\Controllers\ItemTypeController;
 use App\Http\Controllers\L2SkincareController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SettingController;
+use App\Http\Controllers\TreatmentController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\AdminAuditLog;
 use App\Http\Middleware\EnforceAdminIdleTimeout;
@@ -31,7 +32,15 @@ Route::middleware('throttle:public')->group(function () {
     Route::get('/katalog/aksesoris', [IndexController::class, 'catalogGroup'])->defaults('group', 'aksesoris')->name('catalog.aksesoris');
     Route::get('/katalog/rias', [IndexController::class, 'catalogGroup'])->defaults('group', 'rias')->name('catalog.rias');
     Route::get('/l2-skincare', [L2SkincareController::class, 'index'])->name('catalog.skincare');
+    Route::get('/l2-skincare/{item}', [L2SkincareController::class, 'show'])
+        ->whereNumber('item')
+        ->name('catalog.skincare.detail');
     Route::get('/katalog/l2-skincare', fn () => redirect()->route('catalog.skincare', [], 301));
+    Route::get('/layanan-perawatan', [TreatmentController::class, 'index'])->name('catalog.treatments');
+    Route::get('/layanan-perawatan/{item}', [TreatmentController::class, 'show'])
+        ->whereNumber('item')
+        ->name('catalog.treatment');
+    Route::get('/katalog/layanan-perawatan', fn () => redirect()->route('catalog.treatments', [], 301));
     Route::get('/kategori/{category:slug}', [IndexController::class, 'category'])->name('catalog.category');
     Route::get('/katalog/{item}', [IndexController::class, 'showItem'])
         ->whereNumber('item')

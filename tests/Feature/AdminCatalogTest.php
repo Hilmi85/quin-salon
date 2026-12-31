@@ -7,6 +7,7 @@ use App\Models\ItemType;
 use App\Models\Setting;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Support\Facades\Schema;
 
 beforeEach(function () {
     $this->seed(DatabaseSeeder::class);
@@ -18,8 +19,14 @@ beforeEach(function () {
 test('admin catalog pages render successfully', function () {
     $this->get(route('dashboard'))->assertOk()->assertSee('Dashboard');
 
-    $this->get(route('categories.index'))->assertOk()->assertSee('Pakaian Adat')->assertSee('Pakaian Pernikahan')->assertSee('baju-pernikahan');
-    $this->get(route('categories.create'))->assertOk()->assertSee('Tambah Kategori');
+    $this->get(route('categories.index'))->assertOk()->assertSee('Pakaian Adat')->assertSee('Pakaian Pernikahan')->assertSee('baju-pernikahan')
+        ->assertDontSee('data-label="Navbar"', false);
+    $this->get(route('categories.create'))->assertOk()->assertSee('Tambah Kategori')
+        ->assertDontSee('Tampilkan di navbar')
+        ->assertDontSee('show_in_navbar', false);
+    $this->get(route('categories.edit', Category::firstOrFail()))->assertOk()
+        ->assertDontSee('Tampilkan di navbar')
+        ->assertDontSee('show_in_navbar', false);
 
     $this->get(route('item-types.index'))->assertOk()->assertSee('Pakaian');
     $this->get(route('item-types.create'))->assertOk()->assertSee('Tambah Jenis');
@@ -42,27 +49,25 @@ test('admin can create, update, and delete a category', function () {
         'cat_name' => 'Baju Pengantin',
         'slug' => 'baju-pengantin',
         'description' => 'Koleksi khusus pengantin.',
-        'show_in_navbar' => '1',
         'sort_order' => 7,
         'is_active' => '1',
     ])->assertRedirect(route('categories.index'));
 
     $category = Category::where('slug', 'baju-pengantin')->firstOrFail();
     expect($category->cat_name)->toBe('Baju Pengantin')
-        ->and($category->show_in_navbar)->toBeTrue()
-        ->and($category->sort_order)->toBe(7);
+        ->and($category->sort_order)->toBe(7)
+        ->and($category->is_active)->toBeTrue()
+        ->and(Schema::hasColumn('categories', 'show_in_navbar'))->toBeFalse();
 
     $this->put(route('categories.update', $category), [
         'cat_name' => 'Baju Pengantin Adat',
         'slug' => 'baju-pengantin',
-        'show_in_navbar' => '0',
         'sort_order' => 8,
         'is_active' => '0',
     ])->assertRedirect(route('categories.index'));
 
     $category->refresh();
     expect($category->cat_name)->toBe('Baju Pengantin Adat')
-        ->and($category->show_in_navbar)->toBeFalse()
         ->and($category->is_active)->toBeFalse();
 
     $this->delete(route('categories.destroy', $category))

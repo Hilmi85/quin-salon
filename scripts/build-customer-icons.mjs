@@ -10,6 +10,7 @@ const output = resolve(root, 'public/assets/customer/css/customer-icons.css');
 // Nama kelas FA6 (yang dipakai di view) -> berkas SVG FA 5.15
 const icons = {
     'arrow-down': 'solid/arrow-down',
+    'arrow-down-wide-short': 'solid/sort-amount-down',
     'arrow-left': 'solid/arrow-left',
     'arrow-right': 'solid/arrow-right',
     'arrow-up': 'solid/arrow-up',
@@ -44,6 +45,7 @@ const icons = {
     'shield-halved': 'solid/shield-alt',
     'shirt': 'solid/tshirt',
     'sliders': 'solid/sliders-h',
+    'spa': 'solid/spa',
     'sparkles': 'solid/star',
     'tag': 'solid/tag',
     'tiktok': 'brands/tiktok',

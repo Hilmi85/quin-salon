@@ -41,7 +41,6 @@ class CategoryController extends Controller
     {
         $category = new Category([
             'is_active' => true,
-            'show_in_navbar' => true,
             'sort_order' => (int) Category::max('sort_order') + 1,
         ]);
 
@@ -107,7 +106,6 @@ class CategoryController extends Controller
                 Rule::unique('categories', 'slug')->ignore($category?->id),
             ],
             'description' => ['nullable', 'string', 'max:255'],
-            'show_in_navbar' => ['nullable', 'boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'is_active' => ['nullable', 'boolean'],
         ], [
@@ -115,7 +113,6 @@ class CategoryController extends Controller
             'slug.alpha_dash' => 'Slug hanya boleh berisi huruf, angka, tanda hubung, dan garis bawah.',
         ]);
 
-        $validated['show_in_navbar'] = $request->boolean('show_in_navbar');
         $validated['is_active'] = $request->boolean('is_active');
         $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
 

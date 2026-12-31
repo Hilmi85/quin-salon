@@ -7,7 +7,9 @@ use Illuminate\Support\Facades\Notification;
 test('reset password link screen can be rendered', function () {
     $response = $this->get('/forgot-password');
 
-    $response->assertStatus(200);
+    $response->assertStatus(200)
+        ->assertSee('assets/auth/css/auth-rose-theme.css', false)
+        ->assertSee('name="theme-color" content="#fbeff2"', false);
 });
 
 test('reset password link can be requested', function () {
@@ -30,7 +32,8 @@ test('reset password screen can be rendered', function () {
     Notification::assertSentTo($user, ResetPassword::class, function ($notification) {
         $response = $this->get('/reset-password/'.$notification->token);
 
-        $response->assertStatus(200);
+        $response->assertStatus(200)
+            ->assertSee('assets/auth/css/auth-rose-theme.css', false);
 
         return true;
     });

@@ -9,17 +9,31 @@
     $bundleItems = collect($bundle->bundleItems ?? []);
     $waUrl = $waService->bundleInquiry($bundle);
     $formatPrice = fn ($value, $unit = null) => 'Rp' . number_format((float) ($value ?? 0), 0, ',', '.') . ($unit ? ' ' . $unit : '');
+    $referrer = request()->headers->get('referer');
+    $sameOriginReferrer = $referrer && parse_url($referrer, PHP_URL_HOST) === request()->getHost();
+    $backUrl = $sameOriginReferrer && $referrer !== url()->current() ? $referrer : route('catalog.bundles');
 @endphp
 
 <section class="container-fluid customer-hero qs-detail-hero position-relative overflow-hidden">
     <div class="container position-relative">
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb mb-0">
-                {{-- <li class="breadcrumb-item"><a href="{{ route('home') }}">Beranda</a></li> --}}
-                <li class="breadcrumb-item"><a href="{{ route('catalog.bundles') }}">Paket Bundling</a></li>
-                <li class="breadcrumb-item active" aria-current="page">{{ $bundle->bundle_name }}</li>
-            </ol>
-        </nav>
+        <div class="qs-detail-topbar">
+            <a
+                href="{{ $backUrl }}"
+                class="qs-detail-back"
+                data-history-back
+            >
+                <i class="fa fa-arrow-left" aria-hidden="true"></i>
+                <span>Kembali</span>
+            </a>
+
+            <nav aria-label="breadcrumb" class="qs-detail-breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    {{-- <li class="breadcrumb-item"><a href="{{ route('home') }}">Beranda</a></li> --}}
+                    <li class="breadcrumb-item"><a href="{{ route('catalog.bundles') }}">Paket Bundling</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ $bundle->bundle_name }}</li>
+                </ol>
+            </nav>
+        </div>
 
         <div class="qs-detail-hero-grid">
             <div class="qs-detail-hero-copy qs-reveal is-visible">
@@ -138,7 +152,7 @@
                     @foreach($bundleItems as $bundleItem)
                         @php $item = $bundleItem->item; @endphp
                         @if($item)
-                            <a href="{{ route('catalog.item', $item) }}" class="qs-bundle-row">
+                            <a href="{{ $item->publicUrl() }}" class="qs-bundle-row">
                                 <span class="qs-bundle-index" aria-hidden="true">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                                 <span class="qs-bundle-thumb">
                                     <img

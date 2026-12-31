@@ -11,6 +11,15 @@ class Category extends Model
 {
     use HasFactory, SoftDeletes, TombstonesUniqueAttributes;
 
+    public const SLUG_SKINCARE = 'l2-skincare';
+
+    public const SLUG_TREATMENT = 'layanan-perawatan';
+
+    /**
+     * Kategori yang memiliki halaman daftar & detail sendiri di luar katalog umum.
+     */
+    public const DEDICATED_SLUGS = [self::SLUG_SKINCARE, self::SLUG_TREATMENT];
+
     protected function tombstoneAttributes(): array
     {
         return ['cat_name', 'slug'];
@@ -20,13 +29,11 @@ class Category extends Model
         'cat_name',
         'slug',
         'description',
-        'show_in_navbar',
         'sort_order',
         'is_active',
     ];
 
     protected $casts = [
-        'show_in_navbar' => 'boolean',
         'is_active' => 'boolean',
         'sort_order' => 'integer',
         'deleted_at' => 'datetime',
@@ -47,10 +54,19 @@ class Category extends Model
         return $query->orderBy('sort_order')->orderBy('cat_name');
     }
 
-    public function scopeNavbar($query)
+    public function publicRouteName(): string
     {
-        return $query->active()
-            ->where('show_in_navbar', true)
-            ->ordered();
+        return match ($this->slug) {
+            self::SLUG_SKINCARE => 'catalog.skincare',
+            self::SLUG_TREATMENT => 'catalog.treatments',
+            default => 'catalog.category',
+        };
+    }
+
+    public function publicUrl(): string
+    {
+        return $this->publicRouteName() === 'catalog.category'
+            ? route('catalog.category', $this->slug)
+            : route($this->publicRouteName());
     }
 }

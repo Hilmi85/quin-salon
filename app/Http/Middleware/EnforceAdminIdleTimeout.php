@@ -12,10 +12,10 @@ class EnforceAdminIdleTimeout
 {
     public const SESSION_KEY = 'admin_last_activity_at';
 
-    public const IDLE_TIMEOUT_MINUTES = 15;
+    public const IDLE_TIMEOUT_MINUTES = 60;
 
     /**
-     * Akhiri sesi admin jika tidak ada aktivitas admin selama 15 menit.
+     * Akhiri sesi admin jika tidak ada aktivitas admin selama 1 jam (60 menit).
      *
      * Pemeriksaan dilakukan di sisi server pada setiap request panel admin,
      * termasuk request mutasi (POST/PUT/PATCH/DELETE). Logout juga menghapus
@@ -48,7 +48,7 @@ class EnforceAdminIdleTimeout
 
             return redirect()
                 ->route('admin.login')
-                ->with('session_expired', 'Sesi Anda telah berakhir karena tidak ada aktivitas selama 15 menit. Silakan login kembali.')
+                ->with('session_expired', 'Sesi Anda telah berakhir karena tidak ada aktivitas selama 1 jam. Silakan login kembali.')
                 ->setStatusCode(303)
                 ->withHeaders([
                     'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0, private',

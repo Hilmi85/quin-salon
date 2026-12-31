@@ -161,25 +161,6 @@
                         <label class="admin-switch__label" for="is_active">Aktif</label>
                     </span>
                 </div>
-
-                <div class="admin-switch">
-                    <span class="admin-switch__copy">
-                        <strong>Tampilkan di navbar</strong>
-                        <small>Kategori muncul di menu navigasi situs publik.</small>
-                    </span>
-                    <span class="form-check form-switch">
-                        <input type="hidden" name="show_in_navbar" value="0">
-                        <input
-                            type="checkbox"
-                            class="form-check-input"
-                            id="show_in_navbar"
-                            name="show_in_navbar"
-                            value="1"
-                            @checked(old('show_in_navbar', $category->show_in_navbar ?? true))
-                        >
-                        <label class="admin-switch__label" for="show_in_navbar">Tampilkan di navbar</label>
-                    </span>
-                </div>
             </section>
 
             <section class="admin-side-card">
@@ -189,7 +170,7 @@
                 </h2>
 
                 <ul class="admin-side-list">
-                    <li><i class="bi bi-check2" aria-hidden="true"></i>Gunakan nama kategori yang pendek agar rapi di navbar.</li>
+                    <li><i class="bi bi-check2" aria-hidden="true"></i>Gunakan nama kategori yang singkat dan jelas agar mudah dikenali.</li>
                     <li><i class="bi bi-check2" aria-hidden="true"></i>Slug dipakai pada alamat halaman, misalnya <code>/katalog?category=pakaian-adat</code>.</li>
                     <li><i class="bi bi-check2" aria-hidden="true"></i>Nonaktifkan kategori yang belum siap ditampilkan.</li>
                 </ul>

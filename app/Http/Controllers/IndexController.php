@@ -79,8 +79,12 @@ class IndexController extends Controller
     {
         abort_if(! $category->is_active, 404);
 
-        if ($category->slug === 'l2-skincare') {
+        if ($category->slug === Category::SLUG_SKINCARE) {
             return redirect()->route('catalog.skincare', [], 301);
+        }
+
+        if ($category->slug === Category::SLUG_TREATMENT) {
+            return redirect()->route('catalog.treatments', [], 301);
         }
 
         return $this->listing($request, $category);
@@ -93,12 +97,17 @@ class IndexController extends Controller
         return $this->listing($request, null, $group);
     }
 
-    public function showItem(Item $item): View
+    public function showItem(Item $item): View|RedirectResponse
     {
         abort_if(! $item->is_active, 404);
 
         $item->load(['category']);
         abort_if(! $item->category || ! $item->category->is_active, 404);
+
+        // Item L2 Skincare & Layanan Perawatan memiliki halaman detail sendiri.
+        if (in_array($item->category->slug, Category::DEDICATED_SLUGS, true)) {
+            return redirect()->to($item->publicUrl(), 301);
+        }
 
         return view('customer.item-detail', compact('item'));
     }
@@ -189,12 +198,13 @@ class IndexController extends Controller
             ['loc' => route('catalog.aksesoris'), 'changefreq' => 'weekly', 'priority' => '0.8'],
             ['loc' => route('catalog.rias'), 'changefreq' => 'weekly', 'priority' => '0.8'],
             ['loc' => route('catalog.skincare'), 'changefreq' => 'weekly', 'priority' => '0.8'],
+            ['loc' => route('catalog.treatments'), 'changefreq' => 'weekly', 'priority' => '0.8'],
             ['loc' => route('catalog.bundles'), 'changefreq' => 'weekly', 'priority' => '0.8'],
             ['loc' => route('contact'), 'changefreq' => 'monthly', 'priority' => '0.5'],
         ];
 
         foreach (Category::active()->ordered()->get() as $category) {
-            if ($category->slug === 'l2-skincare') {
+            if (in_array($category->slug, Category::DEDICATED_SLUGS, true)) {
                 continue;
             }
 
@@ -206,9 +216,9 @@ class IndexController extends Controller
             ];
         }
 
-        foreach (Item::visible()->ordered()->get() as $item) {
+        foreach (Item::visible()->with('category')->ordered()->get() as $item) {
             $urls[] = [
-                'loc' => route('catalog.item', $item),
+                'loc' => $item->publicUrl(),
                 'lastmod' => $item->updated_at?->toAtomString(),
                 'changefreq' => 'weekly',
                 'priority' => '0.6',
@@ -258,6 +268,7 @@ class IndexController extends Controller
         $query = Item::query()
             ->with('category')
             ->visible()
+            ->whereHas('category', fn ($categoryQuery) => $categoryQuery->whereNotIn('slug', Category::DEDICATED_SLUGS))
             ->when($activeCategory, fn ($builder) => $builder->where('category_id', $activeCategory->id))
             ->when($catalogGroup, fn ($builder) => $builder->whereHas(
                 'category',

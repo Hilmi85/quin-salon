@@ -404,7 +404,7 @@ html[data-bs-theme="dark"] .admin-dashboard .qd-alert-link:hover {
 
 .admin-dashboard .qd-stats {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: clamp(0.7rem, 1.5vw, 1rem);
 }
 

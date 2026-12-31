@@ -109,12 +109,12 @@
             <div class="row g-4 g-lg-5 qs-stagger">
                 @foreach($items as $item)
                     @php
-                        $itemWaUrl = $waService->itemInquiry($item);
+                        $itemWaUrl = $waService->skincareInquiry($item);
                         $itemTypeLabel = $item->itemType->name ?? \App\Support\ItemOptions::label($item->item_type);
                     @endphp
                     <div class="col-sm-6 col-lg-4">
                         <article class="qs-item-card">
-                            <a href="{{ route('catalog.item', $item) }}" class="qs-item-card-link">
+                            <a href="{{ route('catalog.skincare.detail', $item) }}" class="qs-item-card-link">
                                 <div class="qs-item-media">
                                     <img
                                         src="{{ $item->image_url }}"

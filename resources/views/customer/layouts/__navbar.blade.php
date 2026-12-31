@@ -1,5 +1,4 @@
 @php
-    $navCategories = $navCategories ?? collect();
     $site = $site ?? [];
     $waService = $waService ?? app(\App\Services\WhatsappRentalService::class);
     $waGeneralUrl = $waService->generalInquiry();
@@ -11,9 +10,12 @@
         || request()->routeIs('catalog.rias')
         || request()->routeIs('catalog.category')
         || request()->routeIs('catalog.item');
-    $isSkincareMenuActive = request()->routeIs('catalog.skincare')
+    $isSkincareMenuActive = request()->routeIs('catalog.skincare', 'catalog.skincare.detail')
         || (request()->routeIs('catalog.category')
             && request()->route('category')?->slug === 'l2-skincare');
+    $isTreatmentMenuActive = request()->routeIs('catalog.treatments', 'catalog.treatment')
+        || (request()->routeIs('catalog.category')
+            && request()->route('category')?->slug === 'layanan-perawatan');
     $isBundleMenuActive = request()->routeIs('catalog.bundles') || request()->routeIs('catalog.bundle');
     $openingHours = $site['opening_hours'] ?? 'Senin - Sabtu, 08.00 - 20.00 WIB';
     $navAddress = $site['address'] ?? 'Sebani, Gadingrejo, Kota Pasuruan';
@@ -114,6 +116,14 @@
                         @if($isSkincareMenuActive) aria-current="page" @endif
                     >
                         L2 Skincare
+                    </a>
+
+                    <a
+                        href="{{ route('catalog.treatments') }}"
+                        class="nav-item nav-link nav-brand-link {{ $isTreatmentMenuActive ? 'active is-current' : '' }}"
+                        @if($isTreatmentMenuActive) aria-current="page" @endif
+                    >
+                        Layanan Perawatan
                     </a>
 
                     <a

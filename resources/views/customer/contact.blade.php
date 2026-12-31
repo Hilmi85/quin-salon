@@ -30,6 +30,23 @@
         ? 'https://www.google.com/maps?q=' . rawurlencode($mapsCoordinates) . '&z=17&output=embed'
         : 'https://www.google.com/maps?q=' . $mapQuery . '&output=embed';
 
+    /*
+     * Peta statis lokal untuk layar kecil (mobile & tablet).
+     * Iframe Google Maps lintas-domain bisa terpotong pada emulasi perangkat
+     * Chrome 159/160 (viewport OOPIF terbagi oleh devicePixelRatio), sehingga
+     * peta ditampilkan sebagai gambar statis penuh dan diketuk untuk membuka
+     * Google Maps. Iframe interaktif tetap dipakai di desktop (>= 992px).
+     */
+    $staticMapAsset = 'assets/customer/img/peta-lokasi-quin-salon.webp';
+    $useStaticMap = false;
+
+    if (filled($mapsCoordinates) && is_file(public_path($staticMapAsset))) {
+        [$mapLat, $mapLng] = array_map('floatval', explode(',', $mapsCoordinates));
+
+        $useStaticMap = abs($mapLat - (-7.6492846)) <= 0.002
+            && abs($mapLng - 112.8903835) <= 0.002;
+    }
+
     $instagramUrl = $site['instagram_url'] ?? null;
     $tiktokUrl = $site['tiktok_url'] ?? null;
     $email = $site['email'] ?? null;
@@ -144,17 +161,31 @@
 
             <div class="col-lg-7">
                 <div class="contact-map qs-reveal" data-qs-map>
-                    <button
-                        type="button"
-                        class="qs-map-facade"
-                        data-map-src="{{ $mapEmbedUrl }}"
-                        data-map-title="Peta lokasi {{ $siteName }}"
-                        aria-label="Tampilkan peta lokasi {{ $siteName }}"
-                    >
-                        <i class="fa fa-location-dot" aria-hidden="true"></i>
-                        <strong>Tampilkan peta lokasi</strong>
-                        <span>Ketuk untuk memuat Google Maps</span>
-                    </button>
+                    <div class="qs-map-stage">
+                        <button
+                            type="button"
+                            class="qs-map-facade{{ $useStaticMap ? ' qs-map-facade--static' : '' }}"
+                            data-map-src="{{ $mapEmbedUrl }}"
+                            data-map-link="{{ $mapLink }}"
+                            data-map-title="Peta lokasi {{ $siteName }}"
+                            aria-label="Tampilkan peta lokasi {{ $siteName }}"
+                        >
+                            <i class="fa fa-location-dot" aria-hidden="true"></i>
+                            <strong>Tampilkan peta lokasi</strong>
+                            <span>Ketuk untuk memuat Google Maps</span>
+                            @if($useStaticMap)
+                                <span class="qs-map-action" aria-hidden="true">Buka di Google Maps</span>
+                            @endif
+                        </button>
+                        @if($useStaticMap)
+                            <a
+                                class="qs-map-credit"
+                                href="https://www.openstreetmap.org/copyright"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >© OpenStreetMap contributors</a>
+                        @endif
+                    </div>
                     <noscript>
                         <iframe
                             src="{{ $mapEmbedUrl }}"

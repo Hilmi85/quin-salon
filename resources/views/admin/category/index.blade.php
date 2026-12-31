@@ -72,7 +72,6 @@
                             <th scope="col">Nama kategori</th>
                             <th scope="col">Slug</th>
                             <th scope="col">Item</th>
-                            <th scope="col">Navbar</th>
                             <th scope="col" class="admin-col-status-lg">Status</th>
                             <th scope="col" class="admin-col-actions text-end">Aksi</th>
                         </tr>
@@ -93,12 +92,6 @@
                                 <td data-label="Item">
                                     <span class="admin-cell-name">{{ $category->items_count }}</span>
                                     <span class="admin-cell-sub">item terdaftar</span>
-                                </td>
-                                <td data-label="Navbar">
-                                    <span class="admin-state {{ $category->show_in_navbar ? 'is-info' : 'is-inactive' }}">
-                                        <span class="admin-state__dot" aria-hidden="true"></span>
-                                        {{ $category->show_in_navbar ? 'Tampil' : 'Tidak' }}
-                                    </span>
                                 </td>
                                 <td data-label="Status">
                                     <x-admin.active-status
@@ -134,7 +127,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <x-admin.table-empty colspan="7" message="Belum ada data kategori.">
+                            <x-admin.table-empty colspan="6" message="Belum ada data kategori.">
                                 <a href="{{ route('categories.create') }}" class="btn btn-primary btn-sm">
                                     <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
                                     Tambah kategori pertama

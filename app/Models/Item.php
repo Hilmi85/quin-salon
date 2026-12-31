@@ -80,4 +80,21 @@ class Item extends Model
     {
         return $query->orderBy('sort_order')->orderBy('name');
     }
+
+    /**
+     * Nama route halaman detail publik sesuai kategori item.
+     */
+    public function publicRouteName(): string
+    {
+        return match ($this->category?->slug) {
+            Category::SLUG_SKINCARE => 'catalog.skincare.detail',
+            Category::SLUG_TREATMENT => 'catalog.treatment',
+            default => 'catalog.item',
+        };
+    }
+
+    public function publicUrl(): string
+    {
+        return route($this->publicRouteName(), $this);
+    }
 }

@@ -15,6 +15,8 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             ItemTypeSeeder::class,
             ItemSeeder::class,
+            SkincareSeeder::class,
+            TreatmentSeeder::class,
             BundleSeeder::class,
         ]);
     }

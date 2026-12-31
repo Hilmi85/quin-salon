@@ -24,6 +24,8 @@ return [
         'per orang',
         'per sesi',
         'per paket',
+        'per botol',
+        'per tube',
     ],
 
     'seed_admin_password' => env('SEED_ADMIN_PASSWORD'),

@@ -1,8 +1,13 @@
 @include('customer.layouts.__header')
 
+@php
+    $qsRouteName = request()->route()?->getName() ?? 'customer';
+    $qsUsesCatalogDetailStyle = in_array($qsRouteName, ['catalog.skincare.detail', 'catalog.treatment'], true);
+@endphp
+
 <body
-    class="customer-site qs-page-{{ str_replace('.', '-', request()->route()?->getName() ?? 'customer') }}"
-    data-qs-theme="sage"
+    class="customer-site qs-page-{{ str_replace('.', '-', $qsRouteName) }}{{ $qsUsesCatalogDetailStyle ? ' qs-page-catalog-item' : '' }}"
+    data-qs-theme="rose"
 >
     <a class="qs-skip-link" href="#main-content">Lewati ke konten utama</a>
 

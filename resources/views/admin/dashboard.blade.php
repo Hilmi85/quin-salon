@@ -9,11 +9,6 @@
 @php
     $adminName = Auth::user()->fullname ?: Auth::user()->username ?: 'Administrator';
     $today = now('Asia/Jakarta')->locale('id');
-    $navActiveCount = $categoryBreakdown
-        ->where('is_active', true)
-        ->where('show_in_navbar', true)
-        ->count();
-    $categoryActiveCount = max(1, (int) $stats['categories_active']);
     $percent = fn ($active, $total) => $total > 0
         ? max(0, min(100, (int) round(($active / $total) * 100)))
         : 0;
@@ -42,14 +37,6 @@
             'icon' => 'bi-box-seam',
             'tone' => 'amber',
             'percent' => $percent($stats['bundles_active'], $stats['bundles_total']),
-        ],
-        [
-            'label' => 'Tampil di navbar',
-            'value' => $navActiveCount,
-            'sub' => 'kategori aktif di menu',
-            'icon' => 'bi-broadcast',
-            'tone' => 'rose',
-            'percent' => $percent($navActiveCount, $categoryActiveCount),
         ],
     ];
 

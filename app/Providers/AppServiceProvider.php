@@ -32,7 +32,7 @@ class AppServiceProvider extends ServiceProvider
 
             if ($shared === null) {
                 $shared = [
-                    'navCategories' => Category::navbar()->get(),
+                    'publicCategories' => Category::active()->ordered()->get(),
                     'site' => Setting::allValues(),
                     'waService' => app(WhatsappRentalService::class),
                 ];

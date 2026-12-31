@@ -1,5 +1,8 @@
 @php
-    $navCategories = $navCategories ?? collect();
+    $publicCategories = $publicCategories ?? collect();
+    $footerCategories = $publicCategories
+        ->reject(fn ($category) => in_array($category->slug, \App\Models\Category::DEDICATED_SLUGS, true))
+        ->take(5);
     $site = $site ?? [];
     $waService = $waService ?? app(\App\Services\WhatsappRentalService::class);
     $waGeneralUrl = $waService->generalInquiry();
@@ -24,9 +27,11 @@
                 <h3 class="footer-heading" id="footer-jelajahi">Jelajahi</h3>
                 <nav class="qs-footer-links" aria-labelledby="footer-jelajahi">
                     <a href="{{ route('catalog') }}">Semua katalog</a>
-                    @foreach($navCategories->take(5) as $category)
-                        <a href="{{ route('catalog.category', $category->slug) }}">{{ $category->cat_name }}</a>
+                    @foreach($footerCategories as $category)
+                        <a href="{{ $category->publicUrl() }}">{{ $category->cat_name }}</a>
                     @endforeach
+                    <a href="{{ route('catalog.skincare') }}">L2 Skincare</a>
+                    <a href="{{ route('catalog.treatments') }}">Layanan Perawatan</a>
                     <a href="{{ route('catalog.bundles') }}">Paket bundling</a>
                     <a href="{{ route('contact') }}">Kontak &amp; lokasi</a>
                 </nav>

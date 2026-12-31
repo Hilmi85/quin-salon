@@ -1,0 +1,2123 @@
+/* ==========================================================================
+   Quin Salon — Customer Rose Theme
+   Tema parchment/ivory dengan aksen plum marun & rose pastel untuk seluruh
+   halaman customer (beranda, katalog, paket, detail, kontak, L2 Skincare).
+   Dimuat paling akhir setelah stylesheet customer lain sehingga dapat
+   menimpa token & komponen lama tanpa mengubah controller/route/JS.
+   Mobile-first: ukuran tombol, kartu, dan ritme mobile dipertahankan.
+   Semua CSS eksternal (CSP-safe, tanpa inline style).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Token warna & bayangan
+   -------------------------------------------------------------------------- */
+
+html:root {
+    color-scheme: light;
+
+    /* Palet khusus customer */
+    --cq-paper: #faf6ef;
+    --cq-paper-soft: #f4ece2;
+    --cq-card: #fffdfa;
+    --cq-blush: #fbf1f4;
+    --cq-blush-strong: #f6e1e8;
+    --cq-plum-950: #260d1b;
+    --cq-plum-900: #331323;
+    --cq-plum-800: #4a1f34;
+    --cq-plum-700: #5d2b43;
+    --cq-plum-600: #763a55;
+    --cq-plum-500: #92506d;
+    --cq-rose-600: #b04a6e;
+    --cq-rose-500: #c15b7f;
+    --cq-rose-400: #d9809e;
+    --cq-rose-300: #e9adc1;
+    --cq-rose-200: #f3cfda;
+    --cq-rose-100: #fae3ea;
+    --cq-rose-50: #fdf3f6;
+    --cq-champagne: #d9b98f;
+    --cq-champagne-soft: #f6e8d8;
+    --cq-line: #eadfd4;
+    --cq-line-strong: #dcc9bb;
+    --cq-ink: #33242b;
+    --cq-ink-soft: #4d3b43;
+    --cq-muted: #7e6b71;
+    --cq-shadow-sm: 0 10px 26px -20px rgba(74, 31, 52, 0.28);
+    --cq-shadow: 0 18px 40px -28px rgba(74, 31, 52, 0.36);
+    --cq-shadow-lg: 0 28px 60px -32px rgba(74, 31, 52, 0.42);
+
+    /* Primitif lama dipetakan ke palet plum/rose agar komponen lama ikut selaras */
+    --quin-sage-50: #fdf3f6;
+    --quin-sage-80: #fbe8ee;
+    --quin-sage-100: #fae3ea;
+    --quin-sage-150: #f4d3de;
+    --quin-sage-200: #edc0d0;
+    --quin-sage-250: #e3a8be;
+    --quin-sage-300: #d17f9c;
+    --quin-sage-400: #c06a89;
+    --quin-sage-500: #b05574;
+    --quin-sage-600: #97425f;
+    --quin-sage-650: #853854;
+    --quin-sage-700: #743049;
+    --quin-sage-750: #672b41;
+    --quin-sage-800: #4a1f34;
+    --quin-sage-850: #401a2d;
+    --quin-sage-900: #361526;
+    --quin-sage-950: #2b101e;
+
+    --quin-sage-50-rgb: 253, 243, 246;
+    --quin-sage-100-rgb: 250, 227, 234;
+    --quin-sage-300-rgb: 209, 127, 156;
+    --quin-sage-500-rgb: 176, 85, 116;
+    --quin-sage-600-rgb: 151, 66, 95;
+    --quin-sage-650-rgb: 133, 56, 84;
+    --quin-sage-800-rgb: 74, 31, 52;
+
+    --quin-sand-100: #fbf4e8;
+    --quin-sand-200: #f5e9d7;
+    --quin-sand-300: #e6cfae;
+    --quin-sand-400: #d9b98f;
+    --quin-sand-400-rgb: 217, 185, 143;
+
+    /* Parchment / ivory */
+    --quin-ivory-50: #fffdfa;
+    --quin-ivory-75: #fdf9f3;
+    --quin-ivory-100: #faf6ef;
+    --quin-ivory-150: #f6f0e7;
+    --quin-ivory-200: #f3ece2;
+    --quin-ivory-300: #efe7dc;
+    --quin-ivory-400: #ece3d7;
+    --quin-ivory-500: #e8ded1;
+    --quin-ivory-600: #e2d5c6;
+
+    --quin-line-200: #eee4da;
+    --quin-line-300: #e2d3c6;
+    --quin-line-400: #d2beb0;
+
+    /* Ink hangat */
+    --quin-ink-400: #b6a3a8;
+    --quin-ink-450: #9b888e;
+    --quin-ink-500: #8b787e;
+    --quin-ink-600: #7b686e;
+    --quin-ink-700: #5b484f;
+    --quin-ink-900: #33242b;
+    --quin-ink-950: #291b22;
+    --quin-ink-975: #21151b;
+    --quin-charcoal-800: #2e2027;
+    --quin-charcoal-900: #251920;
+
+    --quin-ink-600-rgb: 123, 104, 110;
+    --quin-ink-900-rgb: 51, 36, 43;
+    --quin-ink-975-rgb: 33, 21, 27;
+    --quin-ivory-100-rgb: 250, 246, 239;
+    --quin-line-200-rgb: 238, 228, 218;
+    --quin-white-rgb: 255, 255, 255;
+
+    /* Fokus & bayangan hangat */
+    --quin-focus-color: #b05574;
+    --quin-focus-color-strong: #97425f;
+    --quin-focus-shadow: 0 0 0 0.24rem rgba(176, 85, 116, 0.24);
+    --quin-focus-shadow-soft: 0 0 0 0.22rem rgba(176, 85, 116, 0.14);
+    --quin-shadow-xs: 0 4px 12px -8px rgba(51, 36, 43, 0.16);
+    --quin-shadow-sm: 0 14px 32px -24px rgba(74, 31, 52, 0.3);
+    --quin-shadow-md: 0 18px 40px -26px rgba(74, 31, 52, 0.35);
+    --quin-shadow-lg: 0 34px 70px -34px rgba(74, 31, 52, 0.42);
+    --quin-shadow-xl: 0 44px 88px -48px rgba(74, 31, 52, 0.5);
+
+    /* Radius customer */
+    --cq-radius-sm: 12px;
+    --cq-radius-md: 16px;
+    --cq-radius-lg: 20px;
+    --cq-radius-xl: 24px;
+    --cq-radius-pill: 999px;
+}
+
+/* --------------------------------------------------------------------------
+   2. Base, tipografi & aksen
+   -------------------------------------------------------------------------- */
+
+html:root body.customer-site {
+    background: var(--cq-paper);
+    color: var(--cq-ink);
+}
+
+html:root body.customer-site a {
+    color: var(--cq-plum-700);
+}
+
+html:root body.customer-site a:hover {
+    color: var(--cq-plum-900);
+}
+
+html:root body.customer-site ::selection {
+    background: var(--cq-rose-200);
+    color: var(--cq-plum-900);
+}
+
+html:root body.customer-site h1,
+html:root body.customer-site h2,
+html:root body.customer-site h3,
+html:root body.customer-site h4,
+html:root body.customer-site h5,
+html:root body.customer-site h6 {
+    color: var(--cq-ink);
+}
+
+/* Judul di atas permukaan gelap tetap terang */
+html:root body.customer-site .section-dark .section-title,
+html:root body.customer-site .section-dark h2,
+html:root body.customer-site .section-dark h3 {
+    color: #fff8f4;
+}
+
+
+html:root body.customer-site .qs-title-accent {
+    color: var(--cq-rose-500) !important;
+    font-style: italic;
+    font-weight: 400;
+}
+
+html:root body.customer-site .text-soft {
+    color: var(--cq-muted) !important;
+}
+
+html:root body.customer-site .text-brand {
+    color: var(--cq-plum-700) !important;
+}
+
+html:root body.customer-site .section-eyebrow {
+    color: var(--cq-plum-600);
+}
+
+html:root body.customer-site .qs-section-count {
+    color: var(--cq-muted);
+}
+
+html:root body.customer-site .qs-live-dot {
+    border-radius: 50%;
+    background: var(--cq-rose-500);
+}
+
+html:root body.customer-site .section-dark .qs-live-dot {
+    background: var(--cq-champagne);
+}
+
+/* --------------------------------------------------------------------------
+   3. Announcement bar & navbar
+   -------------------------------------------------------------------------- */
+
+html:root body.customer-site .qs-announcement {
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+    background: linear-gradient(90deg, var(--cq-plum-900), var(--cq-plum-800) 55%, #3d172a);
+    color: rgba(255, 250, 248, 0.8);
+}
+
+html:root body.customer-site .qs-announcement-item i,
+html:root body.customer-site .qs-announcement-cta {
+    color: #f2d0b4;
+}
+
+html:root body.customer-site .qs-announcement-dot {
+    border-radius: 50%;
+    background: var(--cq-rose-300);
+}
+
+html:root body.customer-site .brand-navbar {
+    border-bottom-color: var(--cq-line);
+    background: rgba(255, 253, 250, 0.94);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+}
+
+html:root body.customer-site .brand-navbar.is-scrolled {
+    border-bottom-color: var(--cq-line);
+    box-shadow: var(--cq-shadow-sm);
+}
+
+html:root body.customer-site .brand-navbar.is-open {
+    background: var(--cq-card);
+    box-shadow: var(--cq-shadow);
+}
+
+html:root body.customer-site .brand-monogram {
+    border-radius: 50%;
+    background: linear-gradient(145deg, var(--cq-plum-700), var(--cq-plum-900));
+    color: #fff7f3;
+    box-shadow: 0 8px 18px -12px rgba(74, 31, 52, 0.65);
+}
+
+html:root body.customer-site .brand-title {
+    color: var(--cq-plum-800);
+    font-family: var(--qs-font-display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+html:root body.customer-site .brand-subtitle {
+    color: var(--cq-muted);
+    letter-spacing: 0.12em;
+}
+
+html:root body.customer-site .navbar .navbar-nav .nav-link.nav-brand-link {
+    border-radius: var(--cq-radius-pill);
+    color: var(--cq-ink-soft);
+    font-weight: 600;
+}
+
+html:root body.customer-site .navbar .navbar-nav .nav-link.nav-brand-link:hover {
+    background: var(--cq-rose-50);
+    color: var(--cq-plum-800);
+}
+
+html:root body.customer-site .navbar .navbar-nav .nav-link.nav-brand-link.active,
+html:root body.customer-site .navbar .navbar-nav .nav-link.nav-brand-link.is-current {
+    background: var(--cq-blush-strong);
+    color: var(--cq-plum-800);
+}
+
+html:root body.customer-site .brand-navbar .navbar-collapse {
+    border-color: var(--cq-line);
+    border-radius: var(--cq-radius-md);
+    background: var(--cq-card);
+    box-shadow: var(--cq-shadow);
+}
+
+html:root body.customer-site .qs-mobile-nav-head,
+html:root body.customer-site .qs-nav-actions,
+html:root body.customer-site .qs-mobile-nav-meta {
+    border-color: var(--cq-line);
+}
+
+html:root body.customer-site .brand-navbar .qs-dropdown-menu {
+    border-color: var(--cq-line);
+    border-radius: var(--cq-radius-md);
+    background: var(--cq-card);
+    box-shadow: var(--cq-shadow);
+}
+
+html:root body.customer-site .brand-navbar .qs-dropdown-item {
+    border-radius: 10px;
+    color: var(--cq-ink-soft);
+}
+
+html:root body.customer-site .brand-navbar .qs-dropdown-item i {
+    color: var(--cq-plum-600);
+}
+
+html:root body.customer-site .brand-navbar .qs-dropdown-item:hover,
+html:root body.customer-site .brand-navbar .qs-dropdown-item:focus {
+    background: var(--cq-rose-50);
+    color: var(--cq-plum-800);
+}
+
+html:root body.customer-site .brand-navbar .qs-dropdown-item.active,
+html:root body.customer-site .brand-navbar .qs-dropdown-item:active {
+    background: var(--cq-blush-strong);
+    color: var(--cq-plum-800);
+}
+
+html:root body.customer-site .brand-navbar .qs-dropdown-menu .dropdown-divider {
+    border-top-color: var(--cq-line);
+}
+
+html:root body.customer-site .qs-nav-cta {
+    border-radius: var(--cq-radius-pill) !important;
+    background: var(--cq-plum-800) !important;
+    box-shadow: 0 10px 22px -14px rgba(74, 31, 52, 0.6);
+}
+
+html:root body.customer-site .qs-nav-cta:hover {
+    background: var(--cq-plum-900) !important;
+}
+
+html:root body.customer-site .navbar-toggler {
+    border-color: var(--cq-line);
+    border-radius: 50%;
+    background: var(--cq-card);
+    color: var(--cq-plum-800);
+}
+
+html:root body.customer-site .navbar-toggler:hover {
+    border-color: var(--cq-rose-300);
+    background: var(--cq-rose-50);
+    color: var(--cq-plum-800);
+}
+
+html:root body.customer-site .navbar-toggler[aria-expanded="true"] {
+    border-color: var(--cq-plum-800);
+    background: var(--cq-plum-800);
+    color: #fff;
+}
+
+@media (min-width: 1200px) {
+    html:root body.customer-site .navbar .navbar-nav .nav-link.nav-brand-link.active,
+    html:root body.customer-site .navbar .navbar-nav .nav-link.nav-brand-link.is-current {
+        background: var(--cq-plum-800);
+        color: #fffdfa;
+        text-decoration: none;
+        box-shadow: 0 10px 22px -14px rgba(74, 31, 52, 0.6);
+    }
+
+    html:root body.customer-site .navbar .navbar-nav .nav-link.nav-brand-link.active:hover,
+    html:root body.customer-site .navbar .navbar-nav .nav-link.nav-brand-link.is-current:hover {
+        background: var(--cq-plum-900);
+        color: #fffdfa;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   4. Tombol, badge, chip, form, pagination
+   -------------------------------------------------------------------------- */
+
+html:root body.customer-site .btn {
+    border-radius: var(--cq-radius-pill);
+    font-weight: 700;
+    letter-spacing: 0.005em;
+}
+
+html:root body.customer-site .btn-icon-soft {
+    border-color: var(--cq-line) !important;
+    border-radius: 50% !important;
+    background: var(--cq-card) !important;
+    color: var(--cq-plum-800) !important;
+}
+
+html:root body.customer-site .btn-icon-soft:hover {
+    border-color: var(--cq-plum-800) !important;
+    background: var(--cq-plum-800) !important;
+    color: #fff !important;
+}
+
+html:root body.customer-site .btn-brand {
+    border: 1px solid var(--cq-plum-800) !important;
+    background: var(--cq-plum-800) !important;
+    color: #fffdfa !important;
+    box-shadow: 0 12px 24px -16px rgba(74, 31, 52, 0.65);
+}
+
+html:root body.customer-site .btn-brand:hover {
+    border-color: var(--cq-plum-900) !important;
+    background: var(--cq-plum-900) !important;
+    color: #fffdfa !important;
+}
+
+html:root body.customer-site .btn-brand-outline {
+    border: 1px solid var(--cq-line-strong) !important;
+    background: rgba(255, 253, 250, 0.9) !important;
+    color: var(--cq-plum-800) !important;
+    box-shadow: none;
+}
+
+html:root body.customer-site .btn-brand-outline:hover {
+    border-color: var(--cq-plum-800) !important;
+    background: var(--cq-plum-800) !important;
+    color: #fffdfa !important;
+}
+
+html:root body.customer-site .btn-cream {
+    border-color: var(--cq-plum-800) !important;
+    background: var(--cq-plum-800) !important;
+    color: #fffdfa !important;
+}
+
+html:root body.customer-site .btn-cream:hover {
+    border-color: var(--cq-plum-900) !important;
+    background: var(--cq-plum-900) !important;
+    color: #fffdfa !important;
+}
+
+html:root body.customer-site .btn-ghost-light {
+    border-color: var(--cq-line-strong) !important;
+    background: var(--cq-card) !important;
+    color: var(--cq-plum-800) !important;
+}
+
+html:root body.customer-site .btn-ghost-light:hover {
+    border-color: var(--cq-plum-800) !important;
+    background: var(--cq-blush) !important;
+    color: var(--cq-plum-800) !important;
+}
+
+html:root body.customer-site .badge-glass {
+    border-color: var(--cq-line);
+    border-radius: var(--cq-radius-pill);
+    background: rgba(255, 253, 250, 0.94);
+    color: var(--cq-plum-700);
+}
+
+html:root body.customer-site .badge-glass.rounded-pill,
+html:root body.customer-site .rounded-pill {
+    border-radius: var(--cq-radius-pill) !important;
+}
+
+html:root body.customer-site .catalog-chip {
+    border: 1px solid #ecd5de;
+    border-radius: var(--cq-radius-pill);
+    background: var(--cq-blush);
+    color: var(--cq-plum-700);
+}
+
+html:root body.customer-site .catalog-chip-primary {
+    border-color: #e9d5c2;
+    background: #fbf2e7;
+    color: #81562f;
+}
+
+html:root body.customer-site .catalog-chip-success {
+    border-color: #c9e6d6;
+    background: #eef8f2;
+    color: #1f6646;
+}
+
+html:root body.customer-site .catalog-chip-warning {
+    border-color: #f0ddbc;
+    background: #fcf3e3;
+    color: #7c591d;
+}
+
+html:root body.customer-site .form-label {
+    color: var(--cq-plum-600);
+}
+
+html:root body.customer-site .form-control,
+html:root body.customer-site .form-select {
+    border-color: var(--cq-line-strong);
+    border-radius: var(--cq-radius-sm);
+    background-color: var(--cq-card);
+    color: var(--cq-ink);
+}
+
+html:root body.customer-site .form-control:focus,
+html:root body.customer-site .form-select:focus {
+    border-color: var(--cq-rose-500);
+    background-color: var(--cq-card);
+    box-shadow: var(--quin-focus-shadow);
+}
+
+html:root body.customer-site .input-group-text {
+    border-color: var(--cq-line-strong);
+    border-radius: var(--cq-radius-sm) 0 0 var(--cq-radius-sm);
+    background: var(--cq-paper-soft);
+    color: var(--cq-plum-700);
+}
+
+html:root body.customer-site .pagination .page-link {
+    border-color: var(--cq-line);
+    border-radius: 12px;
+    background: var(--cq-card);
+    color: var(--cq-plum-700);
+}
+
+html:root body.customer-site .pagination .page-link:hover {
+    border-color: var(--cq-rose-300);
+    background: var(--cq-rose-50);
+    color: var(--cq-plum-800);
+}
+
+html:root body.customer-site .pagination .page-item.active .page-link {
+    border-color: var(--cq-plum-800);
+    background: var(--cq-plum-800);
+    color: #fffdfa;
+}
+
+html:root body.customer-site .breadcrumb-item a {
+    color: var(--cq-muted);
+}
+
+html:root body.customer-site .breadcrumb-item a:hover {
+    color: var(--cq-plum-800);
+}
+
+html:root body.customer-site .breadcrumb-item.active {
+    color: var(--cq-ink);
+}
+
+/* --------------------------------------------------------------------------
+   5. Permukaan halaman, hero beranda & marquee
+   -------------------------------------------------------------------------- */
+
+html:root body.customer-site .qs-home-hero {
+    background:
+        radial-gradient(60rem 28rem at 88% -4%, rgba(233, 173, 193, 0.24), transparent 62%),
+        radial-gradient(48rem 24rem at -6% 104%, rgba(217, 185, 143, 0.18), transparent 58%),
+        var(--cq-paper);
+}
+
+html:root body.customer-site .qs-home-hero::before {
+    color: rgba(74, 31, 52, 0.055);
+}
+
+html:root body.customer-site .qs-featured-section {
+    border-top: 0;
+    border-bottom: 0;
+    background: var(--cq-paper);
+}
+
+html:root body.customer-site .section-cream,
+html:root body.customer-site .qs-catalog-section.section-cream,
+html:root body.customer-site .qs-detail-section.section-cream {
+    background: var(--cq-paper);
+}
+
+html:root body.customer-site .qs-bundle-section {
+    background:
+        radial-gradient(46rem 26rem at 88% 0%, rgba(193, 91, 127, 0.24), transparent 62%),
+        linear-gradient(150deg, var(--cq-plum-900) 0%, var(--cq-plum-800) 55%, var(--cq-plum-700) 100%);
+}
+
+html:root body.customer-site .qs-marquee {
+    border-top: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: linear-gradient(90deg, var(--cq-plum-900), var(--cq-plum-800) 50%, var(--cq-plum-900));
+}
+
+html:root body.customer-site .qs-marquee-group span {
+    color: rgba(255, 249, 245, 0.92);
+}
+
+html:root body.customer-site .qs-marquee-group i {
+    color: var(--cq-champagne);
+}
+
+html:root body.customer-site .qs-hero-image {
+    border: 1px solid rgba(74, 31, 52, 0.12);
+    border-radius: 24px;
+    background: var(--cq-paper-soft);
+    box-shadow: var(--cq-shadow-lg);
+}
+
+html:root body.customer-site .qs-hero-image-label {
+    border: 0;
+    border-radius: var(--cq-radius-pill);
+    background: rgba(51, 19, 35, 0.88);
+    color: #fff8f4;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
+html:root body.customer-site .qs-hero-float {
+    border-color: var(--cq-line);
+    border-radius: var(--cq-radius-pill);
+    background: rgba(255, 253, 250, 0.95);
+    color: var(--cq-plum-800);
+    box-shadow: var(--cq-shadow-sm);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
+html:root body.customer-site .qs-hero-float i {
+    color: var(--qs-wa);
+}
+
+html:root body.customer-site .qs-hero-secondary {
+    border-color: var(--cq-card);
+    border-radius: 20px;
+    outline: 0;
+    background: var(--cq-card);
+    box-shadow: 0 18px 36px -22px rgba(51, 19, 35, 0.55);
+}
+
+html:root body.customer-site .qs-hero-secondary-tag {
+    background: var(--cq-plum-800);
+    color: #fff8f4;
+}
+
+html:root body.customer-site .qs-hero-product {
+    border-color: var(--cq-line);
+    border-radius: 18px;
+    background: rgba(255, 253, 250, 0.97);
+    box-shadow: var(--cq-shadow);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+html:root body.customer-site .qs-hero-product small,
+html:root body.customer-site .qs-hero-product-price small {
+    color: var(--cq-plum-600);
+}
+
+html:root body.customer-site .qs-hero-product-price {
+    border-left-color: var(--cq-line);
+}
+
+html:root body.customer-site .qs-hero-product > a {
+    border-color: transparent;
+    border-radius: 50%;
+    background: var(--cq-plum-800);
+    color: #fffdfa;
+}
+
+html:root body.customer-site .qs-hero-product > a:hover {
+    border-color: var(--cq-plum-900);
+    background: var(--cq-plum-900);
+    color: #fffdfa;
+}
+
+/* Mobile hero memakai overlay plum agar teks tetap terbaca */
+@media (max-width: 767.98px) {
+    html:root body.customer-site.qs-page-home .qs-hero-banner {
+        border-color: rgba(255, 255, 255, 0.16);
+        border-radius: 22px;
+        background: var(--cq-plum-900);
+        box-shadow: var(--cq-shadow-lg);
+    }
+
+    html:root body.customer-site.qs-page-home .qs-hero-content .hero-title {
+        color: #fff8f4;
+    }
+
+    html:root body.customer-site.qs-page-home .qs-hero-content .hero-copy {
+        color: rgba(255, 248, 244, 0.9);
+    }
+
+    html:root body.customer-site.qs-page-home .qs-hero-banner::after {
+        background: linear-gradient(
+            180deg,
+            rgba(38, 13, 27, 0.84) 0%,
+            rgba(51, 19, 35, 0.6) 48%,
+            rgba(38, 13, 27, 0.88) 100%
+        );
+    }
+
+    html:root body.customer-site.qs-page-home .qs-hero-kicker .badge-glass {
+        border-color: transparent;
+        background: rgba(255, 253, 250, 0.94);
+        color: var(--cq-plum-800);
+    }
+
+    html:root body.customer-site.qs-page-home .qs-hero-kicker .qs-live-dot {
+        background: var(--cq-rose-500);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   6. Kategori, info strip & kartu item
+   -------------------------------------------------------------------------- */
+
+html:root body.customer-site .qs-categories-section .qs-category-list {
+    display: grid;
+    gap: 0.65rem;
+    border-top: 0;
+}
+
+html:root body.customer-site .qs-categories-section .qs-category-row {
+    border: 1px solid var(--cq-line);
+    border-bottom: 1px solid var(--cq-line);
+    border-radius: 18px;
+    background: var(--cq-card);
+    padding: 1.05rem 0.95rem 1.05rem 1rem;
+    box-shadow: 0 10px 26px -24px rgba(74, 31, 52, 0.32);
+    transition: transform 0.22s var(--qs-ease), box-shadow 0.22s ease, border-color 0.22s ease,
+        background-color 0.22s ease;
+}
+
+html:root body.customer-site .qs-categories-section .qs-category-row:hover {
+    padding-left: 1rem;
+    border-color: var(--cq-rose-300);
+    background: var(--cq-card);
+    box-shadow: var(--cq-shadow-sm);
+    transform: translateY(-2px);
+}
+
+html:root body.customer-site .qs-categories-section .qs-category-index {
+    color: var(--cq-rose-500);
+}
+
+html:root body.customer-site .qs-categories-section .qs-category-row:hover .qs-category-index {
+    color: var(--cq-plum-700);
+}
+
+html:root body.customer-site .qs-categories-section .qs-category-body strong {
+    color: var(--cq-ink);
+    font-weight: 600;
+}
+
+html:root body.customer-site .qs-categories-section .qs-category-row:hover .qs-category-body strong {
+    color: var(--cq-plum-700);
+}
+
+html:root body.customer-site .qs-categories-section .qs-category-count {
+    color: var(--cq-plum-600);
+}
+
+html:root body.customer-site .qs-categories-section .qs-category-arrow {
+    border-color: transparent;
+    border-radius: 50%;
+    background: var(--cq-blush);
+    color: var(--cq-plum-800);
+}
+
+html:root body.customer-site .qs-categories-section .qs-category-row:hover .qs-category-arrow {
+    border-color: transparent;
+    background: var(--cq-plum-800);
+    color: #fffdfa;
+}
+
+@media (max-width: 767.98px) {
+    html:root body.customer-site.qs-page-home .qs-categories-section .qs-category-row {
+        padding: 0.9rem 0.75rem 0.9rem 0.85rem;
+    }
+
+    html:root body.customer-site.qs-page-home .qs-categories-section .qs-category-row:hover {
+        padding-left: 0.85rem;
+    }
+}
+
+/* Info strip (bila dipakai) */
+html:root body.customer-site .qs-info-strip {
+    overflow: hidden;
+    border: 1px solid var(--cq-line);
+    border-radius: 18px;
+    background: var(--cq-card);
+}
+
+html:root body.customer-site .qs-info-item + .qs-info-item {
+    border-color: var(--cq-line);
+}
+
+html:root body.customer-site .qs-info-icon {
+    border-color: transparent;
+    border-radius: 50%;
+    background: var(--cq-blush);
+    color: var(--cq-plum-800);
+}
+
+html:root body.customer-site .qs-info-item strong {
+    color: var(--cq-plum-600);
+}
+
+/* Kartu item: kartu putih rounded dengan overlay pill */
+html:root body.customer-site .qs-item-card {
+    overflow: hidden;
+    border: 1px solid var(--cq-line) !important;
+    border-radius: 18px !important;
+    background: var(--cq-card) !important;
+    box-shadow: 0 10px 28px -24px rgba(74, 31, 52, 0.34);
+    transition: transform 0.22s var(--qs-ease), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+html:root body.customer-site .qs-item-card:hover {
+    border-color: var(--cq-rose-300) !important;
+    box-shadow: 0 22px 44px -26px rgba(74, 31, 52, 0.42);
+    transform: translateY(-2px);
+}
+
+html:root body.customer-site .qs-item-media,
+html:root body.customer-site .qs-featured-section .qs-item-media,
+html:root body.customer-site .qs-catalog-section .qs-item-media,
+html:root body.customer-site .qs-item-card-dark .qs-item-media,
+html:root body.customer-site .qs-bundle-section .qs-item-card-dark .qs-item-media,
+html:root body.customer-site .qs-related-wrap .qs-item-media {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: var(--cq-paper-soft);
+    box-shadow: none !important;
+}
+
+html:root body.customer-site .qs-item-card:hover .qs-item-media,
+html:root body.customer-site .qs-item-card-dark:hover .qs-item-media,
+html:root body.customer-site .qs-bundle-section .qs-item-card-dark:hover .qs-item-media {
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+html:root body.customer-site .qs-item-body,
+html:root body.customer-site .qs-featured-section .qs-item-body,
+html:root body.customer-site .qs-catalog-section .qs-item-body,
+html:root body.customer-site .qs-item-card-dark .qs-item-body,
+html:root body.customer-site .qs-bundle-section .qs-item-card-dark .qs-item-body {
+    gap: 0.5rem;
+    border: 0 !important;
+    background: transparent !important;
+    padding: 0.95rem 0.9rem 0.95rem !important;
+}
+
+@media (max-width: 767.98px) {
+    html:root body.customer-site .qs-featured-section .qs-item-body,
+    html:root body.customer-site .qs-catalog-section .qs-item-body,
+    html:root body.customer-site .qs-bundle-section .qs-item-card-dark .qs-item-body,
+    html:root body.customer-site.qs-page-home .qs-featured-section .qs-item-body,
+    html:root body.customer-site.qs-page-home .qs-bundle-section .qs-item-card-dark .qs-item-body {
+        gap: 0.4rem;
+        padding: 0.65rem 0.6rem 0.7rem !important;
+    }
+}
+
+html:root body.customer-site .qs-item-title {
+    color: var(--cq-ink);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+html:root body.customer-site .qs-item-card:hover .qs-item-title {
+    color: var(--cq-plum-700);
+}
+
+html:root body.customer-site .qs-item-desc {
+    color: var(--cq-muted);
+}
+
+html:root body.customer-site .qs-item-foot {
+    border-top-color: var(--cq-line);
+}
+
+html:root body.customer-site .qs-item-price {
+    color: var(--cq-ink);
+}
+
+html:root body.customer-site .qs-item-price small {
+    color: var(--cq-plum-600);
+}
+
+html:root body.customer-site .qs-item-price-unit {
+    color: var(--cq-muted);
+}
+
+html:root body.customer-site .qs-item-arrow {
+    border-color: transparent;
+    border-radius: 50%;
+    background: var(--cq-blush);
+    color: var(--cq-plum-800);
+}
+
+html:root body.customer-site .qs-item-card:hover .qs-item-arrow {
+    border-color: transparent;
+    background: var(--cq-plum-800);
+    color: #fffdfa;
+}
+
+html:root body.customer-site .qs-item-plate {
+    border: 0;
+    border-radius: var(--cq-radius-pill);
+    background: rgba(51, 19, 35, 0.88);
+    color: #fff8f4;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
+html:root body.customer-site .qs-item-chips .catalog-chip,
+html:root body.customer-site .qs-item-card-dark .qs-item-chips .catalog-chip {
+    border: 1px solid #ecd5de !important;
+    border-radius: var(--cq-radius-pill);
+    background: var(--cq-blush) !important;
+    color: var(--cq-plum-700) !important;
+}
+
+html:root body.customer-site .qs-item-chips .catalog-chip-primary,
+html:root body.customer-site .qs-item-card-dark .qs-item-chips .catalog-chip-primary {
+    border-color: #e9d5c2 !important;
+    background: #fbf2e7 !important;
+    color: #81562f !important;
+}
+
+/* Tombol WhatsApp pada kartu menjadi lingkaran ikon di kanan atas */
+html:root body.customer-site .qs-item-wa {
+    min-width: 36px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-color: var(--cq-line);
+    border-radius: 50%;
+    background: rgba(255, 253, 250, 0.96);
+    color: var(--qs-wa);
+    box-shadow: 0 8px 18px -14px rgba(51, 19, 35, 0.5);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+html:root body.customer-site .qs-item-wa-label {
+    display: none !important;
+}
+
+html:root body.customer-site .qs-item-wa:hover,
+html:root body.customer-site .qs-item-card-dark .qs-item-wa:hover {
+    border-color: var(--qs-wa);
+    background: var(--qs-wa);
+    color: #fff;
+}
+
+@media (min-width: 768px) {
+    html:root body.customer-site .qs-item-wa {
+        min-width: 38px;
+        width: 38px;
+        height: 38px;
+    }
+
+    html:root body.customer-site .qs-catalog-section .qs-item-arrow {
+        width: auto;
+        min-width: 36px;
+        height: 36px;
+        padding: 0 0.85rem;
+        gap: 0.35rem;
+        border-color: var(--cq-plum-800);
+        border-radius: var(--cq-radius-pill);
+        background: var(--cq-plum-800);
+        color: #fffdfa;
+    }
+
+    html:root body.customer-site .qs-catalog-section .qs-item-card:hover .qs-item-arrow {
+        border-color: var(--cq-plum-900);
+        background: var(--cq-plum-900);
+        color: #fffdfa;
+        transform: translateX(2px);
+    }
+}
+
+/* Kartu pada band paket gelap tetap terang agar seragam dengan kartu lain */
+html:root body.customer-site .qs-item-card-dark {
+    border-color: rgba(255, 255, 255, 0.24) !important;
+    background: var(--cq-card) !important;
+}
+
+html:root body.customer-site .qs-item-card-dark:hover {
+    border-color: var(--cq-rose-300) !important;
+}
+
+html:root body.customer-site .qs-item-card-dark .qs-item-title {
+    color: var(--cq-ink);
+}
+
+html:root body.customer-site .qs-item-card-dark:hover .qs-item-title {
+    color: var(--cq-plum-700);
+}
+
+html:root body.customer-site .qs-item-card-dark .qs-item-desc {
+    color: var(--cq-muted);
+}
+
+html:root body.customer-site .qs-item-card-dark .qs-item-foot {
+    border-color: var(--cq-line);
+}
+
+html:root body.customer-site .qs-item-card-dark .qs-item-price {
+    color: var(--cq-ink);
+}
+
+html:root body.customer-site .qs-item-card-dark .qs-item-price small {
+    color: var(--cq-plum-600);
+}
+
+html:root body.customer-site .qs-item-card-dark .qs-item-arrow {
+    border-color: transparent;
+    background: var(--cq-blush);
+    color: var(--cq-plum-800);
+}
+
+html:root body.customer-site .qs-item-card-dark:hover .qs-item-arrow {
+    border-color: transparent;
+    background: var(--cq-plum-800);
+    color: #fffdfa;
+}
+
+html:root body.customer-site .qs-item-card-dark .qs-item-plate {
+    border: 0;
+    background: rgba(51, 19, 35, 0.88);
+    color: #fff8f4;
+}
+
+html:root body.customer-site .qs-item-card-dark .qs-item-wa {
+    border-color: var(--cq-line);
+    background: rgba(255, 253, 250, 0.96);
+    color: var(--qs-wa);
+}
+
+html:root body.customer-site .qs-section-head-dark .qs-section-link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 0.45rem;
+    padding: 0.55rem 1.05rem;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: var(--cq-radius-pill);
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff8f4;
+    text-decoration: none;
+    white-space: nowrap;
+    font-weight: 700;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+html:root body.customer-site .qs-section-head-dark .qs-section-link:hover {
+    border-color: transparent;
+    background: #fff8f4;
+    color: var(--cq-plum-800);
+}
+
+html:root body.customer-site .qs-bundle-note {
+    border-color: rgba(255, 255, 255, 0.22);
+    border-radius: var(--cq-radius-pill);
+    color: rgba(255, 248, 244, 0.86);
+}
+
+/* --------------------------------------------------------------------------
+   7. Keunggulan, promo WhatsApp & alur sewa
+   -------------------------------------------------------------------------- */
+
+html:root body.customer-site .qs-benefit-card {
+    padding: 1.15rem 1rem 1.1rem;
+    border: 1px solid var(--cq-line);
+    border-radius: 18px;
+    background: var(--cq-card);
+    box-shadow: 0 10px 26px -24px rgba(74, 31, 52, 0.32);
+}
+
+html:root body.customer-site .qs-benefit-card::before {
+    color: var(--cq-rose-500);
+}
+
+html:root body.customer-site .qs-benefit-icon {
+    top: 1.15rem;
+    right: 0.95rem;
+    border-color: transparent;
+    border-radius: 50%;
+    background: var(--cq-blush);
+    color: var(--cq-plum-800);
+}
+
+html:root body.customer-site .qs-benefit-card h3 {
+    color: var(--cq-ink);
+    font-weight: 600;
+}
+
+html:root body.customer-site .qs-promo {
+    border: 1px solid #efd6de;
+    border-radius: var(--cq-radius-xl);
+    background:
+        radial-gradient(32rem 18rem at 100% 0%, rgba(255, 255, 255, 0.65), transparent 60%),
+        linear-gradient(135deg, #fdf1f4 0%, #f9e6ec 55%, #f6ece0 100%);
+    box-shadow: var(--cq-shadow);
+}
+
+html:root body.customer-site .qs-promo-seal {
+    border: 0;
+    border-radius: 50%;
+    background: var(--cq-plum-800);
+    color: #fdf3ec;
+    box-shadow: 0 10px 20px -14px rgba(74, 31, 52, 0.6);
+}
+
+html:root body.customer-site .qs-promo-copy p {
+    color: var(--cq-ink-soft);
+}
+
+html:root body.customer-site .qs-promo-list i {
+    color: var(--cq-rose-600);
+}
+
+html:root body.customer-site .qs-promo-hours {
+    color: var(--cq-ink-soft);
+}
+
+html:root body.customer-site .qs-promo-hours i {
+    color: var(--cq-plum-700);
+}
+
+html:root body.customer-site .qs-promo-actions .btn-cream {
+    border-color: var(--cq-plum-800) !important;
+    background: var(--cq-plum-800) !important;
+    color: #fffdfa !important;
+}
+
+html:root body.customer-site .qs-promo-actions .btn-cream:hover {
+    border-color: var(--cq-plum-900) !important;
+    background: var(--cq-plum-900) !important;
+    color: #fffdfa !important;
+}
+
+html:root body.customer-site .qs-promo-actions .btn-ghost-light {
+    border-color: var(--cq-plum-800) !important;
+    background: rgba(255, 253, 250, 0.72) !important;
+    color: var(--cq-plum-800) !important;
+}
+
+html:root body.customer-site .qs-promo-actions .btn-ghost-light:hover {
+    border-color: var(--cq-plum-900) !important;
+    background: var(--cq-plum-900) !important;
+    color: #fffdfa !important;
+}
+
+html:root body.customer-site .qs-flow-section .qs-steps {
+    gap: 0.85rem;
+    border-top: 0;
+}
+
+html:root body.customer-site .qs-flow-section .qs-step {
+    padding: 1.15rem 1.1rem;
+    border: 1px solid var(--cq-line);
+    border-radius: 18px;
+    background: var(--cq-card);
+    box-shadow: 0 10px 26px -24px rgba(74, 31, 52, 0.3);
+}
+
+html:root body.customer-site .qs-flow-section .qs-step + .qs-step {
+    padding-left: 1.1rem;
+    border-left: 1px solid var(--cq-line);
+}
+
+html:root body.customer-site .qs-step-num {
+    color: var(--cq-rose-500);
+}
+
+html:root body.customer-site .qs-step strong {
+    color: var(--cq-ink);
+    font-weight: 600;
+}
+
+@media (min-width: 992px) {
+    html:root body.customer-site .qs-flow-section .qs-steps {
+        gap: 1rem;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   8. Katalog, filter pill & hasil
+   -------------------------------------------------------------------------- */
+
+html:root body.customer-site .qs-catalog-hero {
+    border-bottom-color: var(--cq-line);
+    background:
+        radial-gradient(52rem 24rem at 92% -10%, rgba(233, 173, 193, 0.2), transparent 62%),
+        var(--cq-paper);
+}
+
+html:root body.customer-site .qs-catalog-title {
+    color: var(--cq-ink);
+    font-weight: 500;
+}
+
+html:root body.customer-site .qs-catalog-desc {
+    color: var(--cq-ink-soft);
+}
+
+html:root body.customer-site .qs-cat-chips {
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 0;
+}
+
+html:root body.customer-site .qs-cat-chip {
+    border: 1px solid var(--cq-line-strong);
+    border-radius: var(--cq-radius-pill);
+    background: var(--cq-card);
+    color: var(--cq-plum-700);
+    padding: 0.38rem 0.88rem;
+    font-weight: 600;
+    box-shadow: 0 6px 14px -14px rgba(74, 31, 52, 0.35);
+}
+
+html:root body.customer-site .qs-cat-chip:hover {
+    border-color: var(--cq-rose-300);
+    background: var(--cq-rose-50);
+    color: var(--cq-plum-800);
+}
+
+html:root body.customer-site .qs-cat-chip.is-active {
+    border-color: var(--cq-plum-800);
+    background: var(--cq-plum-800);
+    color: #fffdfa;
+    box-shadow: 0 10px 20px -14px rgba(74, 31, 52, 0.6);
+}
+
+html:root body.customer-site .qs-result-head {
+    border-bottom-color: var(--cq-line);
+}
+
+html:root body.customer-site .qs-result-count {
+    color: var(--cq-muted);
+}
+
+html:root body.customer-site .qs-result-count strong {
+    color: var(--cq-ink);
+}
+
+html:root body.customer-site .qs-empty {
+    border: 1px solid var(--cq-line);
+    border-radius: var(--cq-radius-xl);
+    background: var(--cq-card);
+    box-shadow: 0 12px 30px -26px rgba(74, 31, 52, 0.32);
+}
+
+html:root body.customer-site .qs-empty .empty-icon {
+    border: 0;
+    border-radius: 50%;
+    background: var(--cq-blush);
+    color: var(--cq-plum-800);
+}
+
+html:root body.customer-site .qs-filter-panel {
+    border-color: var(--cq-line);
+    border-top: 1px solid var(--cq-line);
+    border-radius: var(--cq-radius-lg);
+    background: var(--cq-card);
+}
+
+html:root body.customer-site .qs-filter-active {
+    border-top-color: var(--cq-line);
+}
+
+html:root body.customer-site .qs-filter-pill {
+    border-color: var(--cq-line);
+    border-radius: var(--cq-radius-pill);
+    background: var(--cq-card);
+    color: var(--cq-ink-soft);
+}
+
+html:root body.customer-site .qs-filter-pill i {
+    color: var(--cq-plum-600);
+}
+
+html:root body.customer-site .qs-result-range {
+    color: var(--cq-muted);
+}
+
+/* Pagination lebih lembut */
+html:root body.customer-site .qs-pagination-wrap {
+    margin-top: clamp(2rem, 4vw, 3rem);
+}
+
+/* --------------------------------------------------------------------------
+   9. Halaman detail item & paket
+   -------------------------------------------------------------------------- */
+
+html:root body.customer-site .qs-detail-hero {
+    border-bottom-color: var(--cq-line);
+    background:
+        radial-gradient(46rem 22rem at 92% -20%, rgba(233, 173, 193, 0.2), transparent 62%),
+        var(--cq-paper);
+}
+
+html:root body.customer-site .qs-detail-hero .badge-glass {
+    border-color: var(--cq-line);
+    background: var(--cq-card);
+    color: var(--cq-plum-700);
+}
+
+html:root body.customer-site .qs-detail-hero .display-5 {
+    color: var(--cq-ink);
+    font-weight: 500;
+}
+
+html:root body.customer-site .qs-detail-media,
+html:root body.customer-site.qs-page-catalog-item .qs-detail-media {
+    border: 0 !important;
+    border-radius: 22px;
+    background: var(--cq-paper-soft);
+    box-shadow: var(--cq-shadow-lg) !important;
+}
+
+html:root body.customer-site .qs-detail-media-tag,
+html:root body.customer-site.qs-page-catalog-item .qs-detail-media-tag {
+    border: 0 !important;
+    border-radius: var(--cq-radius-pill);
+    background: rgba(51, 19, 35, 0.88);
+    color: #fff8f4;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
+html:root body.customer-site .qs-detail-media-tag i,
+html:root body.customer-site.qs-page-catalog-item .qs-detail-media-tag i {
+    color: var(--cq-rose-200);
+}
+
+html:root body.customer-site .qs-detail-plate-index,
+html:root body.customer-site.qs-page-catalog-item .qs-detail-plate-index {
+    border-radius: var(--cq-radius-pill);
+    background: rgba(255, 253, 250, 0.94);
+    color: var(--cq-plum-800);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
+html:root body.customer-site .qs-detail-media-caption {
+    border-top-color: var(--cq-line);
+    color: var(--cq-muted);
+}
+
+html:root body.customer-site .qs-detail-panel,
+html:root body.customer-site.qs-page-catalog-item .qs-detail-panel {
+    border: 1px solid var(--cq-line);
+    border-top: 1px solid var(--cq-line);
+    border-radius: var(--cq-radius-lg);
+    background: var(--cq-card);
+    box-shadow: 0 14px 34px -28px rgba(74, 31, 52, 0.34);
+}
+
+html:root body.customer-site .qs-panel-title {
+    color: var(--cq-ink);
+    font-weight: 600;
+}
+
+html:root body.customer-site .qs-detail-panel .text-soft.lh-comfy {
+    color: var(--cq-muted) !important;
+}
+
+html:root body.customer-site .qs-price-panel,
+html:root body.customer-site.qs-page-catalog-item .qs-price-panel {
+    border: 1px solid #f0d9e1;
+    border-left: 4px solid var(--cq-rose-500);
+    border-radius: var(--cq-radius-md);
+    background: linear-gradient(135deg, #fdf3f6, #fbf1ec);
+}
+
+html:root body.customer-site .qs-price-panel small {
+    color: var(--cq-plum-600);
+}
+
+html:root body.customer-site .qs-price-panel h2 {
+    color: var(--cq-ink);
+    font-weight: 600;
+}
+
+html:root body.customer-site .qs-price-unit {
+    color: var(--cq-muted);
+}
+
+html:root body.customer-site .qs-meta-row {
+    border-bottom-color: var(--cq-line);
+}
+
+html:root body.customer-site .qs-meta-row dt {
+    color: var(--cq-muted);
+}
+
+html:root body.customer-site .qs-meta-row dd {
+    color: var(--cq-ink);
+}
+
+html:root body.customer-site .qs-cta-wa {
+    border-radius: var(--cq-radius-pill);
+}
+
+html:root body.customer-site .qs-assurance i {
+    color: var(--cq-rose-500);
+}
+
+html:root body.customer-site .qs-related-wrap,
+html:root body.customer-site .qs-bundle-wrap,
+html:root body.customer-site .qs-variants-wrap {
+    border-top-color: var(--cq-line);
+}
+
+/* Topbar detail: tombol Kembali + breadcrumb (dipakai item, paket, skincare, layanan) */
+html:root body.customer-site .qs-detail-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.05rem;
+}
+
+html:root body.customer-site .qs-detail-breadcrumb {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+html:root body.customer-site .qs-detail-hero .qs-detail-breadcrumb .breadcrumb {
+    --bs-breadcrumb-divider: '/';
+    margin-bottom: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0 0;
+    font-size: 0.55rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1.5;
+    text-align: right;
+    text-transform: uppercase;
+}
+
+html:root body.customer-site .qs-detail-hero .qs-detail-breadcrumb .breadcrumb-item + .breadcrumb-item {
+    padding-left: 0;
+}
+
+html:root body.customer-site .qs-detail-hero .qs-detail-breadcrumb .breadcrumb-item + .breadcrumb-item::before {
+    float: none;
+    padding: 0 0.1rem;
+    color: var(--cq-muted);
+    content: '/';
+}
+
+html:root body.customer-site .qs-detail-back {
+    display: inline-flex;
+    min-height: 34px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0 0.7rem;
+    border: 1px solid var(--cq-line);
+    border-radius: var(--cq-radius-pill);
+    background: var(--cq-card);
+    color: var(--cq-plum-800);
+    font-family: var(--qs-font-body, inherit);
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    line-height: 1;
+    text-decoration: none;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+html:root body.customer-site .qs-detail-back i {
+    font-size: 0.66rem;
+    transition: transform 0.2s ease;
+}
+
+html:root body.customer-site .qs-detail-back:hover {
+    border-color: var(--cq-plum-800);
+    background: var(--cq-plum-800);
+    color: #fffdfa;
+}
+
+html:root body.customer-site .qs-detail-back:hover i {
+    transform: translateX(-2px);
+}
+
+html:root body.customer-site .qs-detail-back:focus-visible {
+    outline: 2px solid var(--cq-focus-color);
+    outline-offset: 2px;
+}
+
+@media (min-width: 992px) {
+    html:root body.customer-site .qs-detail-topbar {
+        margin-bottom: clamp(1.1rem, 2.2vw, 1.5rem);
+    }
+
+    html:root body.customer-site .qs-detail-hero .qs-detail-breadcrumb .breadcrumb {
+        font-size: 0.62rem;
+        letter-spacing: 0.1em;
+    }
+
+    html:root body.customer-site .qs-detail-back {
+        min-height: 36px;
+        padding: 0 0.85rem;
+        font-size: 0.64rem;
+    }
+}
+
+html:root body.customer-site .qs-bundle-list {
+    gap: 0.55rem;
+    border-top: 0;
+}
+
+html:root body.customer-site .qs-bundle-row {
+    padding: 0.8rem 0.7rem;
+    border: 1px solid var(--cq-line);
+    border-radius: 16px;
+    background: var(--cq-card);
+    box-shadow: 0 8px 22px -22px rgba(74, 31, 52, 0.3);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+html:root body.customer-site .qs-bundle-row:hover {
+    border-color: var(--cq-rose-300);
+    background: var(--cq-card);
+    box-shadow: var(--cq-shadow-sm);
+}
+
+html:root body.customer-site .qs-bundle-index {
+    color: var(--cq-rose-500);
+}
+
+html:root body.customer-site .qs-bundle-thumb {
+    border-color: var(--cq-line);
+    border-radius: 12px;
+    background: var(--cq-paper-soft);
+}
+
+html:root body.customer-site .qs-bundle-info small {
+    color: var(--cq-plum-600);
+}
+
+html:root body.customer-site .qs-bundle-info strong {
+    color: var(--cq-ink);
+    font-weight: 600;
+}
+
+html:root body.customer-site .qs-bundle-arrow {
+    border-color: transparent;
+    border-radius: 50%;
+    background: var(--cq-blush);
+    color: var(--cq-plum-800);
+}
+
+html:root body.customer-site .qs-bundle-row:hover .qs-bundle-arrow {
+    border-color: transparent;
+    background: var(--cq-plum-800);
+    color: #fffdfa;
+}
+
+@media (min-width: 768px) {
+    html:root body.customer-site .qs-bundle-row {
+        padding: 0.7rem 0.85rem;
+    }
+}
+
+/* Badge kosong pada hero detail paket disembunyikan agar tidak tampil sebagai pil hampa */
+html:root body.customer-site .qs-detail-hero-copy > .badge-glass {
+    display: none;
+}
+
+/* Sticky CTA mobile */
+html:root body.customer-site .qs-sticky-cta {
+    border-top-color: rgba(255, 255, 255, 0.12);
+    background: linear-gradient(90deg, rgba(51, 19, 35, 0.97), rgba(74, 31, 52, 0.97));
+    box-shadow: 0 -14px 30px -22px rgba(38, 13, 27, 0.75);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+
+html:root body.customer-site .qs-sticky-price strong {
+    font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   10. Kontak & peta
+   -------------------------------------------------------------------------- */
+
+html:root body.customer-site .qs-contact-hero {
+    border-bottom-color: var(--cq-line);
+    background:
+        radial-gradient(46rem 22rem at 88% -20%, rgba(233, 173, 193, 0.22), transparent 62%),
+        var(--cq-paper);
+}
+
+html:root body.customer-site .qs-contact-title {
+    color: var(--cq-ink);
+    font-weight: 500;
+}
+
+html:root body.customer-site .qs-contact-title em {
+    color: var(--cq-rose-500);
+    font-style: italic;
+    font-weight: 400;
+}
+
+html:root body.customer-site .qs-contact-desc {
+    color: var(--cq-ink-soft);
+}
+
+html:root body.customer-site .contact-channels {
+    display: grid;
+    gap: 0.55rem;
+    border-top: 0;
+}
+
+html:root body.customer-site .contact-channel {
+    padding: 0.78rem 0.85rem;
+    border: 1px solid var(--cq-line);
+    border-bottom: 1px solid var(--cq-line);
+    border-radius: 16px;
+    background: var(--cq-card);
+    box-shadow: 0 8px 22px -22px rgba(74, 31, 52, 0.3);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+html:root body.customer-site .contact-channel:hover {
+    padding-left: 0.85rem;
+    border-color: var(--cq-rose-300);
+    background: var(--cq-card);
+    box-shadow: var(--cq-shadow-sm);
+    transform: translateY(-1px);
+}
+
+html:root body.customer-site .contact-channel-icon {
+    border-color: transparent;
+    border-radius: 50%;
+    background: var(--cq-blush);
+    color: var(--cq-plum-800);
+}
+
+html:root body.customer-site .contact-channel-wa .contact-channel-icon {
+    border-color: var(--qs-wa);
+    background: var(--qs-wa);
+    color: #fff;
+}
+
+html:root body.customer-site .contact-channel-body strong {
+    color: var(--cq-ink);
+    font-weight: 600;
+}
+
+html:root body.customer-site .contact-channel-body span {
+    color: var(--cq-muted);
+}
+
+html:root body.customer-site .contact-channel-arrow {
+    color: var(--cq-plum-600);
+}
+
+html:root body.customer-site .contact-channel:hover .contact-channel-arrow {
+    color: var(--cq-plum-800);
+}
+
+html:root body.customer-site .contact-map {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--cq-line);
+    border-radius: var(--cq-radius-lg);
+    background: var(--cq-card);
+    box-shadow: 0 22px 48px -34px rgba(74, 31, 52, 0.42) !important;
+}
+
+html:root body.customer-site .contact-map iframe {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: var(--cq-paper-soft);
+}
+
+html:root body.customer-site .contact-map-card {
+    border-top: 1px solid var(--cq-line);
+    background: linear-gradient(180deg, var(--cq-card), var(--cq-blush));
+}
+
+html:root body.customer-site .contact-map-copy small {
+    color: var(--cq-plum-600);
+}
+
+html:root body.customer-site .contact-map-copy strong {
+    color: var(--cq-ink);
+    font-weight: 600;
+}
+
+html:root body.customer-site .contact-map-hours {
+    color: var(--cq-muted);
+}
+
+html:root body.customer-site .contact-map-hours i {
+    color: var(--cq-plum-700);
+}
+
+html:root body.customer-site .contact-map-link {
+    border-color: var(--cq-plum-800);
+    border-radius: var(--cq-radius-pill);
+    background: var(--cq-plum-800);
+    color: #fffdfa;
+    box-shadow: 0 10px 20px -14px rgba(74, 31, 52, 0.6);
+}
+
+html:root body.customer-site .contact-map-link:hover {
+    border-color: var(--cq-plum-900);
+    background: var(--cq-plum-900);
+    color: #fffdfa;
+}
+
+/* Facade peta: pola grid + "jalan" lembut khas tema rose/pastel */
+html:root body.customer-site .qs-map-facade {
+    position: relative;
+    background-color: #fbf1f4;
+    background-image:
+        radial-gradient(22rem 14rem at 50% 42%, rgba(255, 253, 250, 0.92), rgba(255, 253, 250, 0) 72%),
+        linear-gradient(118deg, transparent 0 30%, rgba(217, 185, 143, 0.36) 30% 32.4%, transparent 32.4% 100%),
+        linear-gradient(62deg, transparent 0 62%, rgba(193, 91, 127, 0.16) 62% 63.8%, transparent 63.8% 100%),
+        linear-gradient(rgba(176, 85, 116, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(176, 85, 116, 0.12) 1px, transparent 1px);
+    background-size: auto, auto, auto, 28px 28px, 28px 28px;
+    color: var(--cq-ink);
+}
+
+html:root body.customer-site .qs-map-facade i {
+    width: 46px;
+    height: 46px;
+    margin-bottom: 0.35rem;
+    border-radius: 50%;
+    background: linear-gradient(145deg, var(--cq-plum-700), var(--cq-plum-900));
+    color: #fff8f4;
+    font-size: 1.05rem;
+    box-shadow:
+        0 0 0 8px rgba(176, 85, 116, 0.12),
+        0 0 0 16px rgba(176, 85, 116, 0.06),
+        0 12px 24px -14px rgba(51, 19, 35, 0.6);
+}
+
+html:root body.customer-site .qs-map-facade strong {
+    color: var(--cq-plum-900);
+    font-family: var(--qs-font-display);
+    font-size: 1.06rem;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+}
+
+html:root body.customer-site .qs-map-facade span {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 0.25rem;
+    padding: 0.36rem 0.8rem;
+    border: 1px solid rgba(74, 31, 52, 0.16);
+    border-radius: var(--cq-radius-pill);
+    background: rgba(255, 253, 250, 0.82);
+    color: var(--cq-plum-700);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+    box-shadow: 0 6px 14px -12px rgba(51, 19, 35, 0.45);
+}
+
+html:root body.customer-site .qs-map-facade:hover,
+html:root body.customer-site .qs-map-facade:focus-visible {
+    background-color: #f7e6ec;
+}
+
+html:root body.customer-site .qs-map-facade:hover i,
+html:root body.customer-site .qs-map-facade:focus-visible i {
+    box-shadow:
+        0 0 0 10px rgba(176, 85, 116, 0.16),
+        0 0 0 18px rgba(176, 85, 116, 0.08),
+        0 14px 26px -14px rgba(51, 19, 35, 0.65);
+}
+
+html:root body.customer-site .qs-map-facade:focus-visible {
+    outline-color: var(--cq-focus-color);
+}
+
+/* Peta statis untuk layar kecil: elemen khusus hanya tampil di mobile/tablet */
+html:root body.customer-site .qs-map-stage {
+    position: relative;
+}
+
+html:root body.customer-site .qs-map-facade > .qs-map-action,
+html:root body.customer-site .qs-map-credit {
+    display: none;
+}
+
+/* Peta kontak — penyempurnaan khusus layar ponsel */
+@media (max-width: 575.98px) {
+    html:root body.customer-site .contact-map {
+        border-radius: 22px;
+        box-shadow: 0 18px 40px -30px rgba(74, 31, 52, 0.48) !important;
+    }
+
+    html:root body.customer-site .contact-map iframe,
+    html:root body.customer-site .qs-map-facade {
+        height: 280px;
+    }
+
+    html:root body.customer-site .contact-map-card {
+        gap: 0.7rem;
+        padding: 1rem 0.95rem 1.05rem;
+    }
+
+    html:root body.customer-site .contact-map-copy small {
+        font-size: 0.58rem;
+        letter-spacing: 0.13em;
+    }
+
+    html:root body.customer-site .contact-map-copy strong {
+        font-size: 1.04rem;
+        line-height: 1.32;
+    }
+
+    html:root body.customer-site .contact-map-hours {
+        font-size: 0.76rem;
+        line-height: 1.5;
+    }
+
+    html:root body.customer-site .contact-map-link {
+        width: 100%;
+        min-height: 46px;
+        align-self: stretch;
+        justify-content: center;
+        padding: 0.6rem 1.15rem;
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        text-transform: none;
+    }
+}
+
+/*
+ * Peta statis mobile & tablet (< 992px).
+ * Iframe Google Maps lintas-domain bisa terpotong pada emulasi perangkat
+ * Chrome 159/160, jadi peta ditampilkan penuh sebagai gambar statis OSM
+ * dengan pin plum; ketuk peta untuk membuka Google Maps.
+ */
+@media (max-width: 991.98px) {
+    html:root body.customer-site .qs-map-facade--static {
+        position: relative;
+        aspect-ratio: 366 / 280;
+        height: auto;
+        min-height: 230px;
+        max-height: 330px;
+        padding: 0;
+        background-color: var(--cq-paper-soft);
+        background-image:
+            linear-gradient(180deg, rgba(250, 246, 239, 0.12) 0%, rgba(250, 246, 239, 0) 46%, rgba(51, 19, 35, 0.24) 100%),
+            url('../img/peta-lokasi-quin-salon.webp');
+        background-position: center, center;
+        background-size: cover, cover;
+        background-repeat: no-repeat, no-repeat;
+    }
+
+    html:root body.customer-site .qs-map-facade--static > strong,
+    html:root body.customer-site .qs-map-facade--static > span:not(.qs-map-action) {
+        display: none;
+    }
+
+    html:root body.customer-site .qs-map-facade--static > i {
+        position: relative;
+        z-index: 1;
+        width: 48px;
+        height: 48px;
+        margin: 0;
+        background: linear-gradient(150deg, var(--cq-plum-700), var(--cq-plum-900));
+        color: #fff8f4;
+        font-size: 1.08rem;
+        box-shadow:
+            0 0 0 5px rgba(255, 253, 250, 0.94),
+            0 0 0 11px rgba(176, 85, 116, 0.3),
+            0 16px 28px -12px rgba(51, 19, 35, 0.68);
+    }
+
+    html:root body.customer-site .qs-map-facade--static > i::after {
+        content: "";
+        position: absolute;
+        inset: -5px;
+        border: 2px solid rgba(176, 85, 116, 0.5);
+        border-radius: 50%;
+        animation: cq-map-pulse 2.6s ease-out infinite;
+        pointer-events: none;
+    }
+
+    html:root body.customer-site .qs-map-facade--static > .qs-map-action {
+        position: absolute;
+        left: 12px;
+        bottom: 12px;
+        z-index: 2;
+        display: inline-flex;
+        align-items: center;
+        margin: 0;
+        padding: 0.42rem 0.8rem;
+        border: 1px solid rgba(74, 31, 52, 0.14);
+        border-radius: var(--cq-radius-pill);
+        background: rgba(255, 253, 250, 0.94);
+        color: var(--cq-plum-800);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.005em;
+        line-height: 1.2;
+        box-shadow: 0 10px 22px -14px rgba(51, 19, 35, 0.65);
+    }
+
+    html:root body.customer-site .qs-map-facade--static > .qs-map-action::after {
+        content: "\2197";
+        margin-left: 0.3rem;
+        font-size: 0.78em;
+        line-height: 1;
+    }
+
+    html:root body.customer-site .qs-map-credit {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 2;
+        display: inline-flex;
+        align-items: center;
+        padding: 0.22rem 0.52rem;
+        border-radius: var(--cq-radius-pill);
+        background: rgba(255, 253, 250, 0.9);
+        color: var(--cq-ink-soft);
+        font-size: 0.56rem;
+        font-weight: 600;
+        letter-spacing: 0.005em;
+        line-height: 1.3;
+        text-decoration: none;
+        box-shadow: 0 6px 14px -10px rgba(51, 19, 35, 0.5);
+    }
+
+    html:root body.customer-site .qs-map-credit:hover,
+    html:root body.customer-site .qs-map-credit:focus-visible {
+        color: var(--cq-plum-800);
+        text-decoration: underline;
+    }
+
+    html:root body.customer-site .qs-map-facade--static:focus-visible {
+        outline: 2px solid var(--cq-plum-700);
+        outline-offset: -3px;
+    }
+}
+
+@keyframes cq-map-pulse {
+    0% {
+        transform: scale(0.86);
+        opacity: 0.85;
+    }
+
+    70%,
+    100% {
+        transform: scale(1.85);
+        opacity: 0;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   11. Footer, tombol mengapung & komponen kecil
+   -------------------------------------------------------------------------- */
+
+html:root body.customer-site .footer-brand {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 28px 28px 0 0;
+    background:
+        radial-gradient(56rem 24rem at 12% 0%, rgba(193, 91, 127, 0.26), transparent 62%),
+        linear-gradient(150deg, var(--cq-plum-900) 0%, #3f182b 55%, var(--cq-plum-950) 100%);
+}
+
+html:root body.customer-site .footer-title {
+    font-weight: 600;
+    letter-spacing: -0.015em;
+}
+
+html:root body.customer-site .footer-subtitle,
+html:root body.customer-site .footer-heading {
+    color: var(--cq-champagne);
+}
+
+html:root body.customer-site .qs-footer-links a,
+html:root body.customer-site .qs-footer-contact a {
+    color: rgba(255, 249, 245, 0.82);
+}
+
+html:root body.customer-site .qs-footer-links a:hover,
+html:root body.customer-site .qs-footer-contact a:hover {
+    color: #fff;
+}
+
+html:root body.customer-site .qs-footer-contact i {
+    color: var(--cq-champagne);
+}
+
+html:root body.customer-site .footer-social {
+    border-color: rgba(255, 255, 255, 0.22) !important;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+html:root body.customer-site .footer-social:hover {
+    border-color: var(--cq-rose-400) !important;
+    background: var(--cq-rose-500);
+    color: #fff !important;
+}
+
+html:root body.customer-site .footer-bottom {
+    border-top-color: rgba(255, 255, 255, 0.12);
+}
+
+html:root body.customer-site .back-to-top {
+    border-color: var(--cq-plum-800) !important;
+    border-radius: 50%;
+    background: var(--cq-plum-800) !important;
+    color: #fffdfa !important;
+    box-shadow: 0 12px 24px -14px rgba(51, 19, 35, 0.65);
+}
+
+html:root body.customer-site .back-to-top:hover {
+    border-color: var(--cq-plum-900) !important;
+    background: var(--cq-plum-900) !important;
+    color: #fffdfa !important;
+}
+
+html:root body.customer-site .qs-skip-link {
+    border-radius: 12px;
+    background: var(--cq-plum-800);
+    color: #fffdfa;
+}
+
+html:root body.customer-site .qs-toast {
+    border-color: var(--cq-line);
+    border-radius: var(--cq-radius-md);
+    background: var(--cq-card);
+}
+
+html:root body.customer-site .alert {
+    border-color: var(--cq-line);
+    border-left-color: var(--cq-rose-500);
+    border-radius: 14px;
+    background: var(--cq-card);
+    color: var(--cq-ink-soft);
+}
+
+html:root body.customer-site .alert-warning {
+    border-color: #f0ddbc;
+    border-left-color: #d9a441;
+    background: #fcf3e3;
+    color: #7c591d;
+}
+
+html:root body.customer-site .footer-brand :focus-visible,
+html:root body.customer-site .section-dark :focus-visible {
+    outline-color: var(--cq-rose-300);
+}
+
+/* Header mobile mengambang tetap lembut dengan tint parchment/plum */
+@media (max-width: 767.98px) {
+    html:root body.customer-site .brand-navbar {
+        border-color: rgba(74, 31, 52, 0.12);
+        background: rgba(255, 253, 250, 0.78);
+        box-shadow:
+            0 18px 38px -26px rgba(51, 19, 35, 0.45),
+            inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
+    }
+
+    html:root body.customer-site .brand-navbar.is-scrolled,
+    html:root body.customer-site .brand-navbar.is-open {
+        border-color: rgba(74, 31, 52, 0.16);
+        background: rgba(255, 253, 250, 0.9);
+    }
+
+    html:root body.customer-site .brand-navbar .qs-announcement {
+        background: rgba(51, 19, 35, 0.92);
+    }
+
+    html:root body.customer-site .brand-navbar .qs-announcement-item i {
+        color: var(--cq-champagne);
+    }
+
+    html:root body.customer-site .navbar .navbar-nav .nav-link.nav-brand-link:hover,
+    html:root body.customer-site .brand-navbar .qs-dropdown-item:hover,
+    html:root body.customer-site .brand-navbar .qs-dropdown-item:focus {
+        background: rgba(176, 85, 116, 0.1);
+    }
+
+    html:root body.customer-site .navbar .navbar-nav .nav-link.nav-brand-link.active,
+    html:root body.customer-site .navbar .navbar-nav .nav-link.nav-brand-link.is-current,
+    html:root body.customer-site .brand-navbar .qs-dropdown-item.active,
+    html:root body.customer-site .brand-navbar .qs-dropdown-item:active {
+        background: rgba(176, 85, 116, 0.14);
+    }
+
+    html:root body.customer-site .navbar-toggler {
+        border-color: rgba(74, 31, 52, 0.14);
+        background: rgba(255, 253, 250, 0.68);
+    }
+
+    html:root body.customer-site .navbar-toggler[aria-expanded="true"] {
+        border-color: var(--cq-plum-800);
+        background: var(--cq-plum-800);
+        color: #fff;
+    }
+}
+
+/* Hormati preferensi gerak minimal */
+@media (prefers-reduced-motion: reduce) {
+    html:root body.customer-site .qs-item-card:hover,
+    html:root body.customer-site .qs-categories-section .qs-category-row:hover,
+    html:root body.customer-site .qs-catalog-section .qs-item-card:hover .qs-item-arrow,
+    html:root body.customer-site .contact-channel:hover {
+        transform: none;
+    }
+
+    html:root body.customer-site .qs-map-facade--static > i::after {
+        display: none;
+        animation: none;
+    }
+}
+

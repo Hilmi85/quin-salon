@@ -14,12 +14,12 @@ class L2SkincareController extends Controller
 {
     public function index(Request $request): View
     {
-        $category = Category::active()->where('slug', 'l2-skincare')->first();
+        $category = Category::active()->where('slug', Category::SLUG_SKINCARE)->first();
 
         $baseQuery = Item::query()
             ->where('is_active', true)
             ->whereHas('category', function ($query): void {
-                $query->where('slug', 'l2-skincare')->where('is_active', true);
+                $query->where('slug', Category::SLUG_SKINCARE)->where('is_active', true);
             });
 
         $activeType = null;
@@ -67,5 +67,20 @@ class L2SkincareController extends Controller
             'activeType' => $activeType,
             'totalItems' => $items->total(),
         ]);
+    }
+
+    public function show(Item $item): View
+    {
+        $item->load(['category', 'itemType']);
+
+        abort_if(! $item->is_active, 404);
+        abort_if(
+            ! $item->category
+                || ! $item->category->is_active
+                || $item->category->slug !== Category::SLUG_SKINCARE,
+            404
+        );
+
+        return view('customer.skincare-detail', compact('item'));
     }
 }

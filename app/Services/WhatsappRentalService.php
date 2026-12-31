@@ -33,6 +33,18 @@ Foto    : {bundle_image}
 Terima kasih.
 TEXT;
 
+    public const DEFAULT_CARE_TEMPLATE = <<<'TEXT'
+Halo {contact_name}, saya ingin bertanya tentang {item_name}.
+
+Nama    : {item_name}
+Harga   : {item_price}
+Kategori: {item_category}
+Link    : {item_link}
+Foto    : {item_image}
+
+Terima kasih.
+TEXT;
+
     public const DEFAULT_GENERAL_TEMPLATE = 'Halo {contact_name}, saya ingin bertanya mengenai layanan persewaan Quin Salon.';
 
     public function adminNumber(): ?string
@@ -74,6 +86,40 @@ TEXT;
                 '{item_price}' => $this->formatPrice($item->price, $item->price_unit),
                 '{item_category}' => $item->category?->cat_name ?? '-',
                 '{item_link}' => route('catalog.item', $item),
+                '{item_image}' => $item->image_url,
+                '{item_description}' => Str::limit((string) $item->description, 180),
+            ]
+        );
+
+        return $this->link($message);
+    }
+
+    public function skincareInquiry(Item $item): ?string
+    {
+        return $this->careInquiry($item);
+    }
+
+    public function treatmentInquiry(Item $item): ?string
+    {
+        return $this->careInquiry($item);
+    }
+
+    /**
+     * Pertanyaan untuk produk L2 Skincare & layanan perawatan; tautan mengikuti
+     * halaman detail masing-masing, bukan katalog umum.
+     */
+    private function careInquiry(Item $item): ?string
+    {
+        $item->loadMissing('category');
+
+        $message = $this->renderTemplate(
+            Setting::get('whatsapp_care_template') ?: self::DEFAULT_CARE_TEMPLATE,
+            [
+                '{contact_name}' => $this->contactName(),
+                '{item_name}' => $item->name,
+                '{item_price}' => $this->formatPrice($item->price, $item->price_unit),
+                '{item_category}' => $item->category?->cat_name ?? '-',
+                '{item_link}' => $item->publicUrl(),
                 '{item_image}' => $item->image_url,
                 '{item_description}' => Str::limit((string) $item->description, 180),
             ]

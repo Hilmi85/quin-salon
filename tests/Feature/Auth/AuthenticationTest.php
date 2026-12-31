@@ -23,6 +23,8 @@ test('admin login screen can be rendered from its canonical route', function () 
     $response
         ->assertStatus(200)
         ->assertSee('action="'.route('admin.login.store').'"', false)
+        ->assertSee('assets/auth/css/auth-rose-theme.css', false)
+        ->assertSee('name="theme-color" content="#fbeff2"', false)
         ->assertSee('assets/auth/js/auth.js', false)
         ->assertSee('data-toggle-password="password"', false);
 

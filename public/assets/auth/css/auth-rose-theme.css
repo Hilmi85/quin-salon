@@ -1,0 +1,614 @@
+/* ==========================================================================
+   Quin Salon — Auth Rose Theme
+   Menyelaraskan halaman login, lupa password, dan reset password dengan
+   Admin Rose Theme (admin-rose-theme.css): kanvas rose, kartu putih
+   membulat, aksen gradien rose, dan tipografi Plus Jakarta Sans.
+   Dimuat setelah auth.css agar menimpa token & komponen lama tanpa
+   mengubah fungsi. Semua CSS eksternal (CSP-safe).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Token — palet disamakan dengan admin-rose-theme.css
+   -------------------------------------------------------------------------- */
+
+html:root {
+    color-scheme: light;
+
+    --quin-sage-50: #fff6f9;
+    --quin-sage-100: #ffeaf1;
+    --quin-sage-200: #ffd3e1;
+    --quin-sage-300: #ff9fbe;
+    --quin-sage-400: #f985ab;
+    --quin-sage-500: #ec6a93;
+    --quin-sage-600: #dd5582;
+    --quin-sage-650: #d34a78;
+    --quin-sage-700: #c13f6d;
+    --quin-sage-800: #a5325c;
+    --quin-sage-900: #7d2345;
+    --quin-sage-950: #641a36;
+    --quin-sage-500-rgb: 236, 106, 147;
+
+    --quin-sand-100: #fff8e8;
+    --quin-sand-200: #ffefc9;
+    --quin-sand-300: #ffe19a;
+    --quin-sand-400: #f7cf78;
+    --quin-sand-400-rgb: 247, 207, 120;
+
+    --quin-ivory-50: #fffdfd;
+    --quin-ivory-75: #fff9fb;
+    --quin-ivory-100: #fbeff2;
+    --quin-ivory-150: #fdf5f7;
+    --quin-ivory-200: #f9ebef;
+
+    --quin-line-200: #f1dfe6;
+    --quin-line-300: #e6cdd8;
+    --quin-line-400: #d9bac7;
+
+    --quin-ink-400: #b39fa9;
+    --quin-ink-450: #99838f;
+    --quin-ink-500: #8f7b86;
+    --quin-ink-600: #85717c;
+    --quin-ink-700: #665462;
+    --quin-ink-900: #2f2733;
+    --quin-ink-950: #241d27;
+
+    --quin-white: #ffffff;
+    --quin-white-rgb: 255, 255, 255;
+
+    --quin-red-100: #ffe9ee;
+    --quin-red-200: #f9c3d0;
+    --quin-red-300: #f28fa6;
+    --quin-red-500: #e05a78;
+    --quin-red-700: #a8324f;
+    --quin-red-800: #8a2941;
+
+    --quin-green-50: #edf9f1;
+    --quin-green-200: #bfe6cf;
+    --quin-green-400: #57c291;
+    --quin-green-500: #2f9d6c;
+    --quin-green-800: #164f37;
+
+    --quin-focus-color: #ec6a93;
+    --quin-focus-shadow: 0 0 0 4px rgba(236, 106, 147, 0.14);
+
+    /* Alias Auth */
+    --auth-primary: #ec6a93;
+    --auth-primary-hover: #dd5582;
+    --auth-primary-mid: #d34a78;
+    --auth-primary-2: #ff9fbe;
+    --auth-primary-dark: #b23561;
+    --auth-primary-deep: #922b51;
+    --auth-primary-tint: #ffeaf1;
+    --auth-cream: #fff3f7;
+    --auth-accent: #ffd3e1;
+    --auth-accent-soft: #ffeaf1;
+
+    --auth-ink: #2f2733;
+    --auth-ink-deep: #241d27;
+    --auth-muted: #8b7a85;
+    --auth-paper: #ffffff;
+    --auth-canvas: #fbeff2;
+    --auth-surface: #fff8fa;
+    --auth-line: #f1dfe6;
+    --auth-line-strong: #e6cdd8;
+    --auth-line-hover: #d9bac7;
+    --auth-placeholder: #b6a4ae;
+
+    --auth-danger: #e05a78;
+    --auth-danger-deep: #8a2941;
+    --auth-danger-soft: #ffe9ee;
+    --auth-danger-line: #f9c3d0;
+    --auth-danger-border: #f28fa6;
+    --auth-danger-shadow: 0 0 0 4px rgba(224, 90, 120, 0.14);
+    --auth-success: #2f9d6c;
+    --auth-success-deep: #164f37;
+    --auth-success-soft: #edf9f1;
+    --auth-success-line: #bfe6cf;
+    --auth-success-bright: #57c291;
+
+    --auth-focus-ring: #ec6a93;
+    --auth-focus-shadow: 0 0 0 4px rgba(236, 106, 147, 0.14);
+    --auth-shadow-sheet: 0 28px 60px -36px rgba(140, 66, 96, 0.45);
+    --auth-font-body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --auth-font-display: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    /* Token tema rose lokal (selaras --rs-* admin) */
+    --ar-canvas: #fbeff2;
+    --ar-card: #ffffff;
+    --ar-card-soft: #fff8fa;
+    --ar-card-tint: #fff1f5;
+    --ar-ink: #2f2733;
+    --ar-ink-2: #4b3f50;
+    --ar-muted: #8b7a85;
+    --ar-line: #f1dfe6;
+    --ar-line-strong: #e6cdd8;
+    --ar-rose: #ec6a93;
+    --ar-rose-strong: #dd5582;
+    --ar-rose-deep: #b23561;
+    --ar-rose-soft: #ffe3ec;
+    --ar-rose-tint: #fff3f7;
+    --ar-rose-ink: #ffd3e1;
+    --ar-focus-shadow: 0 0 0 4px rgba(236, 106, 147, 0.14);
+    --ar-btn-gradient: linear-gradient(135deg, #ff9abd 0%, #ec6a93 58%, #dd5582 100%);
+    --ar-btn-gradient-hover: linear-gradient(135deg, #ff8fb6 0%, #e85d89 58%, #d54b79 100%);
+    --ar-btn-shadow: 0 12px 24px -14px rgba(236, 106, 147, 0.75);
+    --ar-btn-shadow-hover: 0 16px 28px -14px rgba(236, 106, 147, 0.85);
+    --ar-shadow: 0 22px 46px -34px rgba(140, 66, 96, 0.36);
+    --ar-shadow-lg: 0 28px 60px -36px rgba(140, 66, 96, 0.45);
+}
+
+/* --------------------------------------------------------------------------
+   2. Dasar — kanvas rose dengan glow lembut seperti #main admin
+   -------------------------------------------------------------------------- */
+
+html:root body.auth-body {
+    color: var(--ar-ink);
+    background-color: var(--ar-canvas);
+    background-image:
+        radial-gradient(46rem 26rem at 100% 0%, rgba(255, 214, 226, 0.6), transparent 55%),
+        radial-gradient(38rem 24rem at 0% 100%, rgba(255, 244, 214, 0.42), transparent 55%);
+    background-attachment: fixed;
+    font-family: var(--auth-font-body);
+}
+
+html:root body.auth-body ::selection {
+    background: var(--ar-rose-soft);
+    color: var(--ar-rose-deep);
+}
+
+html:root body.auth-body a:focus-visible,
+html:root body.auth-body button:focus-visible,
+html:root body.auth-body input:focus-visible {
+    outline: 3px solid var(--ar-rose);
+    outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   3. Login — split spread versi rose
+   -------------------------------------------------------------------------- */
+
+html:root .login-page {
+    padding: clamp(0.85rem, 3vw, 2.5rem);
+}
+
+html:root .login-shell {
+    border: 1px solid var(--ar-line);
+    border-radius: 28px;
+    background: var(--ar-card);
+    box-shadow: var(--ar-shadow-lg);
+}
+
+html:root .login-visual {
+    background-color: #6a2544;
+    background-image:
+        radial-gradient(34rem 26rem at 88% 8%, rgba(255, 190, 212, 0.38), transparent 62%),
+        radial-gradient(30rem 24rem at 6% 96%, rgba(247, 207, 120, 0.2), transparent 60%),
+        linear-gradient(158deg, #5b2243 0%, #8f2f58 48%, #c9497a 100%);
+    color: #ffffff;
+}
+
+html:root .login-visual::before {
+    height: 0;
+    background: none;
+}
+
+html:root .visual-watermark {
+    color: rgba(255, 255, 255, 0.08);
+}
+
+html:root .brand-lockup {
+    color: #ffffff;
+}
+
+html:root .brand-mark {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #ffa2c0 0%, #ec6a93 100%);
+    color: #ffffff;
+    font-family: var(--auth-font-display);
+    font-weight: 800;
+    box-shadow: 0 12px 22px -12px rgba(236, 106, 147, 0.75);
+}
+
+html:root .brand-name {
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+html:root .brand-caption {
+    color: rgba(255, 255, 255, 0.72);
+}
+
+html:root .visual-eyebrow {
+    color: var(--ar-rose-ink);
+}
+
+html:root .visual-title {
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.04;
+}
+
+html:root .visual-title em {
+    color: var(--ar-rose-ink);
+    font-style: normal;
+    font-weight: 800;
+}
+
+html:root .visual-description {
+    color: rgba(255, 255, 255, 0.78);
+}
+
+html:root .visual-points {
+    gap: 0.55rem;
+    margin-top: 1.75rem;
+    border-top: 0;
+}
+
+html:root .visual-points li {
+    padding: 0.7rem 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.94);
+}
+
+html:root .visual-point-index {
+    color: var(--ar-rose-ink);
+    font-family: var(--auth-font-display);
+    font-style: normal;
+    font-weight: 800;
+}
+
+html:root .visual-points i {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    font-size: 0.86rem;
+}
+
+html:root .visual-note {
+    color: rgba(255, 255, 255, 0.74);
+}
+
+html:root .visual-dot {
+    width: 8px;
+    height: 8px;
+    flex-basis: 8px;
+    border-radius: 999px;
+    background: #9ff0c4;
+    animation: none;
+    box-shadow: 0 0 0 4px rgba(159, 240, 196, 0.22);
+}
+
+html:root .visual-edition {
+    color: rgba(255, 255, 255, 0.56);
+    font-family: var(--auth-font-body);
+    font-style: normal;
+    font-weight: 600;
+}
+
+/* Panel form kanan — kartu putih bersih */
+html:root .login-panel {
+    background: var(--ar-card);
+}
+
+html:root .mobile-brand .brand-mark {
+    background: linear-gradient(135deg, #ffa2c0 0%, #ec6a93 100%);
+    color: #ffffff;
+    box-shadow: 0 12px 22px -12px rgba(236, 106, 147, 0.75);
+}
+
+html:root .mobile-brand .brand-name {
+    color: var(--ar-ink);
+}
+
+html:root .mobile-brand .brand-caption {
+    color: var(--ar-muted);
+}
+
+html:root .auth-meta {
+    border-bottom: 1px solid var(--ar-line);
+    color: var(--ar-muted);
+}
+
+html:root .auth-meta-index {
+    color: var(--ar-rose);
+    font-family: var(--auth-font-display);
+    font-style: normal;
+    font-weight: 800;
+}
+
+html:root .form-eyebrow {
+    color: var(--ar-rose-deep);
+}
+
+html:root .login-title {
+    color: var(--ar-ink);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+}
+
+html:root .login-subtitle {
+    color: var(--ar-muted);
+}
+
+/* --------------------------------------------------------------------------
+   4. Alert & form controls — radius lembut khas admin
+   -------------------------------------------------------------------------- */
+
+html:root .auth-alert {
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--auth-danger-line);
+    border-left: 4px solid var(--auth-danger);
+    border-radius: 14px;
+    background: var(--auth-danger-soft);
+    color: var(--auth-danger-deep);
+}
+
+html:root .auth-alert.is-success {
+    border-color: var(--auth-success-line);
+    border-left-color: var(--auth-success);
+    background: var(--auth-success-soft);
+    color: var(--auth-success-deep);
+}
+
+html:root .form-label {
+    margin-bottom: 0.4rem;
+    color: var(--ar-ink-2);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+html:root .input-icon {
+    left: 1rem;
+    color: var(--ar-muted);
+}
+
+html:root .input-wrap:focus-within .input-icon {
+    color: var(--ar-rose-deep);
+}
+
+html:root .form-control-custom {
+    min-height: 52px;
+    padding: 0.7rem 1rem 0.7rem 2.8rem;
+    border: 1px solid var(--ar-line-strong);
+    border-radius: 14px;
+    background-color: var(--ar-card-soft);
+    color: var(--ar-ink);
+    caret-color: var(--ar-rose);
+    font-family: var(--auth-font-body);
+    font-size: 0.92rem;
+}
+
+html:root .input-wrap.has-toggle .form-control-custom {
+    padding-right: 3.25rem;
+}
+
+html:root .form-control-custom::placeholder {
+    color: var(--auth-placeholder);
+    opacity: 1;
+}
+
+html:root .form-control-custom:hover {
+    border-color: var(--auth-line-hover);
+}
+
+html:root .form-control-custom:focus {
+    border-color: var(--ar-rose);
+    background-color: var(--ar-card);
+    box-shadow: var(--ar-focus-shadow);
+}
+
+html:root .form-control-custom:disabled {
+    background-color: var(--ar-card-tint);
+}
+
+html:root .password-toggle {
+    border-radius: 10px;
+    color: var(--ar-muted);
+}
+
+html:root .password-toggle:hover {
+    background: var(--ar-rose-tint);
+    color: var(--ar-rose-deep);
+}
+
+html:root .remember-row {
+    color: var(--ar-muted);
+}
+
+html:root .remember-label input {
+    border-color: var(--ar-line-strong);
+    border-radius: 6px;
+    background: var(--ar-card);
+}
+
+html:root .remember-label input:checked {
+    border-color: var(--ar-rose);
+    background: var(--ar-rose);
+}
+
+html:root .remember-label input:focus-visible {
+    outline: 3px solid var(--ar-rose);
+    outline-offset: 2px;
+}
+
+html:root .remember-row a {
+    color: var(--ar-rose-deep);
+}
+
+html:root .remember-row a:hover {
+    color: var(--ar-rose-strong);
+}
+
+/* --------------------------------------------------------------------------
+   5. Tombol utama — pil gradien rose seperti .btn-primary admin
+   -------------------------------------------------------------------------- */
+
+html:root .btn-auth {
+    min-height: 52px;
+    padding: 0.8rem 1.4rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: var(--ar-btn-gradient);
+    color: #ffffff;
+    font-family: var(--auth-font-body);
+    font-weight: 700;
+    box-shadow: var(--ar-btn-shadow);
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+html:root .btn-auth:hover {
+    border-color: transparent;
+    background: var(--ar-btn-gradient-hover);
+    color: #ffffff;
+    box-shadow: var(--ar-btn-shadow-hover);
+    transform: translateY(-1px);
+}
+
+html:root .btn-auth:active {
+    transform: none;
+}
+
+html:root .btn-auth:focus-visible {
+    outline: 3px solid var(--ar-rose);
+    outline-offset: 3px;
+}
+
+html:root .login-footer {
+    border-top-color: var(--ar-line);
+    color: var(--ar-muted);
+}
+
+html:root .login-footer i {
+    color: var(--ar-rose);
+}
+
+html:root .login-footer a {
+    color: var(--ar-rose-deep);
+}
+
+html:root .login-back a {
+    color: var(--ar-muted);
+}
+
+html:root .login-back a:hover {
+    color: var(--ar-rose-deep);
+}
+
+/* --------------------------------------------------------------------------
+   6. Lupa / reset password — sheet putih membulat
+   -------------------------------------------------------------------------- */
+
+html:root .auth-sheet {
+    border: 1px solid var(--ar-line);
+    border-radius: 24px;
+    background: var(--ar-card);
+    box-shadow: var(--ar-shadow-lg);
+}
+
+html:root .auth-sheet::before {
+    height: 0;
+    background: none;
+}
+
+html:root .auth-sheet-mark {
+    color: rgba(236, 106, 147, 0.07);
+}
+
+html:root .reset-brand {
+    color: var(--ar-ink);
+}
+
+html:root .reset-brand-mark {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #ffa2c0 0%, #ec6a93 100%);
+    color: #ffffff;
+    font-family: var(--auth-font-display);
+    font-weight: 800;
+    box-shadow: 0 12px 22px -12px rgba(236, 106, 147, 0.75);
+}
+
+html:root .reset-brand-name {
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+html:root .reset-brand-caption {
+    color: var(--ar-muted);
+}
+
+html:root .auth-sheet h1 {
+    color: var(--ar-ink);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+}
+
+html:root .auth-sheet > p {
+    color: var(--ar-muted);
+}
+
+html:root .reset-back {
+    border-top-color: var(--ar-line);
+}
+
+html:root .reset-back a {
+    color: var(--ar-ink);
+}
+
+html:root .reset-back a:hover {
+    color: var(--ar-rose-deep);
+}
+
+/* --------------------------------------------------------------------------
+   7. Responsif
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 991.98px) {
+    html:root .login-shell {
+        width: min(500px, 100%);
+        border-radius: 24px;
+    }
+
+    html:root .login-panel {
+        padding: clamp(1.6rem, 5vw, 2.8rem);
+    }
+}
+
+@media (max-width: 575.98px) {
+    html:root .login-shell,
+    html:root .auth-sheet {
+        border-radius: 22px;
+        box-shadow: 0 18px 38px -28px rgba(140, 66, 96, 0.45);
+    }
+
+    html:root .form-control-custom {
+        min-height: 54px;
+        font-size: 1rem;
+    }
+
+    html:root .auth-sheet {
+        padding: 1.5rem 1.2rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:root .btn-auth,
+    html:root .btn-auth:hover {
+        transform: none;
+    }
+}

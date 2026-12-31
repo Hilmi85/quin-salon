@@ -74,7 +74,7 @@ test('guests cannot upload images through admin endpoints', function () {
         ->and(glob(public_path(ItemImage::DIRECTORY.'/*')))->toHaveCount(count($filesBefore));
 });
 
-test('admin idle timeout expires after fifteen minutes and invalidates remember me', function () {
+test('admin idle timeout expires after one hour and invalidates remember me', function () {
     $login = $this->post(route('admin.login.store'), [
         'email' => $this->loginAdmin->email,
         'password' => 'password',
@@ -94,12 +94,12 @@ test('admin idle timeout expires after fifteen minutes and invalidates remember 
         ->get(route('dashboard'))
         ->assertOk();
 
-    $this->travel(14)->minutes();
+    $this->travel(59)->minutes();
     $this->withCookie($recallerName, $recallerValue)
         ->get(route('dashboard'))
         ->assertOk();
 
-    $this->travel(15)->minutes();
+    $this->travel(60)->minutes();
     $response = $this->withCookie($recallerName, $recallerValue)
         ->get(route('dashboard'));
 
@@ -129,7 +129,7 @@ test('idle timeout rejects admin mutation requests before the controller runs', 
         ->get(route('dashboard'))
         ->assertOk();
 
-    $this->travel(16)->minutes();
+    $this->travel(61)->minutes();
 
     $this->post(route('items.updateStatus', $item))
         ->assertRedirect(route('admin.login', absolute: false));

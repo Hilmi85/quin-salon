@@ -246,7 +246,6 @@ test('data yang di-soft-delete membebaskan nama, slug, atau kode untuk dibuat ul
         'cat_name' => 'Kategori Ulang',
         'slug' => 'kategori-ulang',
         'is_active' => '1',
-        'show_in_navbar' => '1',
     ])->assertRedirect(route('categories.index'));
     expect(Category::where('slug', 'kategori-ulang')->whereNull('deleted_at')->exists())->toBeTrue();
 
@@ -492,14 +491,12 @@ test('kunci zoom tetap terpasang setelah tambah, ubah, dan hapus data katalog', 
     $assertLockedIndex($this->followingRedirects()->post(route('categories.store'), [
         'cat_name' => 'Kategori Kunci Zoom',
         'slug' => 'kategori-kunci-zoom',
-        'show_in_navbar' => '1',
         'is_active' => '1',
     ]));
     $category = Category::where('slug', 'kategori-kunci-zoom')->firstOrFail();
     $assertLockedIndex($this->followingRedirects()->put(route('categories.update', $category), [
         'cat_name' => 'Kategori Kunci Zoom Ubah',
         'slug' => 'kategori-kunci-zoom',
-        'show_in_navbar' => '0',
         'is_active' => '1',
     ]));
     $assertLockedIndex($this->followingRedirects()->delete(route('categories.destroy', $category)));

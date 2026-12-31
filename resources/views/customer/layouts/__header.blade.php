@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="@yield('description', $site['about_text'] ?? 'Quin Salon menyediakan persewaan pakaian adat, karnaval, pernikahan, aksesoris, serta jasa rias.')">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#f8f7f0">
+    <meta name="theme-color" content="#faf6ef">
 
     <link rel="canonical" href="{{ url()->current() }}">
 
@@ -22,6 +22,7 @@
 
     <link rel="preload" href="{{ asset('assets/customer/fonts/jakarta-var.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ asset('assets/customer/fonts/fraunces-var.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('assets/customer/fonts/fraunces-italic-var.woff2') }}" as="font" type="font/woff2" crossorigin>
 
     <link rel="stylesheet" href="{{ asset('assets/customer/css/customer-fonts.css') }}?v={{ filemtime(public_path('assets/customer/css/customer-fonts.css')) }}">
 
@@ -31,6 +32,11 @@
             : 'assets/customer/css/customer.bundle.head.min.css';
     @endphp
     <link href="{{ asset($customerStylesheet) }}?v={{ filemtime(public_path($customerStylesheet)) }}" rel="stylesheet">
+
+    @php
+        $customerRoseTheme = 'assets/customer/css/customer-rose-theme.css';
+    @endphp
+    <link href="{{ asset($customerRoseTheme) }}?v={{ filemtime(public_path($customerRoseTheme)) }}" rel="stylesheet">
 
     @stack('styles')
     @stack('preloads')

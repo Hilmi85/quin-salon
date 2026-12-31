@@ -208,7 +208,7 @@
 </section>
 
 @php
-    $marqueeItems = $navCategories->pluck('cat_name')->filter()->values();
+    $marqueeItems = ($publicCategories ?? collect())->pluck('cat_name')->filter()->values();
     if ($marqueeItems->isEmpty()) {
         $marqueeItems = collect(['Pakaian Adat', 'Pakaian Karnaval', 'Pakaian Pernikahan', 'Aksesoris', 'Jasa Rias', 'Paket Bundling']);
     }
@@ -242,7 +242,7 @@
 
         <div class="qs-category-list qs-stagger">
             @forelse($categoryList as $category)
-                <a href="{{ route('catalog.category', $category->slug) }}" class="qs-category-row">
+                <a href="{{ $category->publicUrl() }}" class="qs-category-row">
                     <span class="qs-category-index">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
 
                     <span class="qs-category-body">
@@ -290,7 +290,7 @@
                 @php $itemWaUrl = $waService->itemInquiry($item); @endphp
                 <div class="col-sm-6 col-lg-4">
                     <article class="qs-item-card">
-                        <a href="{{ route('catalog.item', $item) }}" class="qs-item-card-link">
+                        <a href="{{ $item->publicUrl() }}" class="qs-item-card-link">
                             <div class="qs-item-media">
                                 <img
                                     src="{{ $item->image_url }}"

@@ -31,30 +31,69 @@ test('home page shows rental information, categories, and navigation', function 
         ->assertSee('wa.me/6289662103060', false);
 });
 
-test('navbar only lists active categories marked for navbar ordered by sort order', function () {
-    Category::create([
-        'cat_name' => 'Kategori Tersembunyi',
-        'slug' => 'kategori-tersembunyi',
-        'show_in_navbar' => false,
-        'is_active' => true,
-        'sort_order' => 99,
+test('homepage category section links use the same public routes as the navbar', function () {
+    $response = $this->get(route('home'))->assertOk();
+
+    $dom = new DOMDocument();
+    @$dom->loadHTML($response->getContent());
+    $xpath = new DOMXPath($dom);
+    $sectionLinks = [];
+
+    foreach ($xpath->query('//a[contains(concat(" ", normalize-space(@class), " "), " qs-category-row ")]') as $row) {
+        $name = $xpath->query('.//strong', $row)->item(0);
+        $sectionLinks[trim($name->textContent)] = $row->getAttribute('href');
+    }
+
+    expect(array_keys($sectionLinks))->toBe([
+        'Pakaian Adat',
+        'Pakaian Karnaval',
+        'Pakaian Pernikahan',
+        'Aksesoris',
+        'Jasa Rias',
+        'Jasa Lainnya',
+        'L2 Skincare',
+        'Layanan Perawatan',
+    ])->and($sectionLinks)->toMatchArray([
+        'Pakaian Adat' => route('catalog.category', 'baju-adat'),
+        'Pakaian Karnaval' => route('catalog.category', 'baju-karnaval'),
+        'Pakaian Pernikahan' => route('catalog.category', 'baju-pernikahan'),
+        'Aksesoris' => route('catalog.category', 'aksesoris'),
+        'Jasa Rias' => route('catalog.category', 'jasa-rias'),
+        'Jasa Lainnya' => route('catalog.category', 'jasa-lainnya'),
+        'L2 Skincare' => route('catalog.skincare'),
+        'Layanan Perawatan' => route('catalog.treatments'),
     ]);
 
+    expect(array_values($sectionLinks))
+        ->not->toContain(route('catalog.category', 'l2-skincare'))
+        ->not->toContain(route('catalog.category', 'layanan-perawatan'));
+
+    $this->get($sectionLinks['L2 Skincare'])
+        ->assertOk()
+        ->assertSee('L2 Skincare')
+        ->assertSee('qs-catalog-hero', false);
+
+    $this->get($sectionLinks['Layanan Perawatan'])
+        ->assertOk()
+        ->assertSee('Layanan Perawatan')
+        ->assertSee('qs-catalog-hero', false);
+});
+
+test('inactive categories are hidden from the customer catalog navigation', function () {
     Category::create([
         'cat_name' => 'Kategori Nonaktif',
         'slug' => 'kategori-nonaktif',
-        'show_in_navbar' => true,
         'is_active' => false,
         'sort_order' => 100,
     ]);
 
-    $response = $this->get(route('catalog.item', $this->item))->assertOk();
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertDontSee('Kategori Nonaktif');
 
-    $response->assertSeeInOrder(['Beranda', 'Katalog', 'Pakaian Adat', 'Pakaian Karnaval', 'Pakaian Pernikahan', 'Aksesoris', 'Jasa Rias', 'Kontak']);
-    $response->assertDontSee('Semua Katalog');
-    $response->assertDontSee('Kategori Tersembunyi');
-    $response->assertDontSee('Kategori Nonaktif');
-    $response->assertDontSee('Jasa Lainnya');
+    $this->get(route('catalog.item', $this->item))
+        ->assertOk()
+        ->assertDontSee('Kategori Nonaktif');
 });
 
 test('catalog has wedding clothing group synced with category, admin data, and sitemap', function () {
@@ -62,7 +101,6 @@ test('catalog has wedding clothing group synced with category, admin data, and s
 
     expect($weddingCategory->cat_name)->toBe('Pakaian Pernikahan')
         ->and($weddingCategory->sort_order)->toBe(3)
-        ->and($weddingCategory->show_in_navbar)->toBeTrue()
         ->and($weddingCategory->is_active)->toBeTrue()
         ->and(Category::where('slug', 'aksesoris')->value('sort_order'))->toBe(4)
         ->and(Category::where('slug', 'jasa-rias')->value('sort_order'))->toBe(5)
@@ -129,7 +167,12 @@ test('contact page shows address, map, whatsapp, and social channels', function 
         ->assertSee('@quiin_salon')
         ->assertSee('@yanti.lana64')
         ->assertSee('Buka rute')
-        ->assertSee('Jam operasional');
+        ->assertSee('Jam operasional')
+        ->assertSee('qs-map-facade--static', false)
+        ->assertSee('data-map-link="https://www.google.com/maps/place/Salon+cinta', false)
+        ->assertSee('Buka di Google Maps')
+        ->assertSee('qs-map-credit', false)
+        ->assertSee('© OpenStreetMap contributors');
 });
 
 test('catalog lists active items and can filter by keyword, category, and type', function () {
@@ -310,7 +353,6 @@ test('l2 skincare has a dedicated page that reuses the catalog layout', function
         [
             'cat_name' => 'L2 Skincare',
             'description' => 'Produk perawatan kulit L2 Skincare.',
-            'show_in_navbar' => true,
             'sort_order' => 6,
             'is_active' => true,
         ]
@@ -337,6 +379,8 @@ test('l2 skincare has a dedicated page that reuses the catalog layout', function
     $skincareUrl = route('catalog.skincare');
     expect($skincareUrl)->toBe(url('/l2-skincare'));
 
+    $totalSkincare = Item::where('category_id', $category->id)->where('is_active', true)->count();
+
     $this->get(route('home'))
         ->assertOk()
         ->assertSee('L2 Skincare')
@@ -348,7 +392,7 @@ test('l2 skincare has a dedicated page that reuses the catalog layout', function
         ->assertSee('qs-item-card', false)
         ->assertSee('L2 Skincare')
         ->assertSee('Serum L2 Skincare')
-        ->assertSee('1</strong> item ditemukan', false)
+        ->assertSee($totalSkincare . '</strong> item ditemukan', false)
         ->assertSee('Serum')
         ->assertDontSee('Kebaya Jawa Putri')
         ->assertSee('href="' . e($skincareUrl) . '"', false);
@@ -365,6 +409,170 @@ test('l2 skincare has a dedicated page that reuses the catalog layout', function
     $this->get(route('catalog.category', $category->slug))
         ->assertStatus(301)
         ->assertRedirect($skincareUrl);
+});
+
+test('l2 skincare has dummy data, a dedicated detail page, and its own whatsapp inquiry', function () {
+    $item = Item::where('name', 'L2 Gentle Facial Wash')->firstOrFail();
+    $skincareCount = Item::whereHas('category', fn ($query) => $query->where('slug', 'l2-skincare'))->count();
+
+    expect($skincareCount)->toBeGreaterThanOrEqual(7)
+        ->and($item->category->slug)->toBe('l2-skincare');
+
+    $detailUrl = route('catalog.skincare.detail', $item);
+    expect($detailUrl)->toBe(url('/l2-skincare/' . $item->id));
+
+    $this->get(route('catalog.skincare'))
+        ->assertOk()
+        ->assertSee('L2 Gentle Facial Wash')
+        ->assertSee('Daily Sunscreen SPF 50')
+        ->assertSee('href="' . e($detailUrl) . '"', false);
+
+    $response = $this->get($detailUrl)
+        ->assertOk()
+        ->assertSee('L2 Gentle Facial Wash')
+        ->assertSee('Informasi produk')
+        ->assertSee('Rp85.000 per botol')
+        ->assertSee('Pembersih Wajah')
+        ->assertSee('Semua jenis kulit')
+        ->assertSee('Kembali')
+        ->assertSee('qs-detail-back', false)
+        ->assertSee('Tanya Produk via WhatsApp')
+        ->assertSee('og:type" content="product"', false)
+        ->assertDontSee('Kebaya Jawa Putri');
+
+    $expectedLink = app(WhatsappRentalService::class)->skincareInquiry($item);
+    $response->assertSee(e($expectedLink), false);
+
+    $decoded = urldecode($expectedLink);
+    expect($decoded)
+        ->toContain('L2 Gentle Facial Wash')
+        ->toContain($detailUrl)
+        ->toContain($item->image_url)
+        ->not->toContain('tersedia untuk disewa');
+
+    // URL katalog lama diarahkan ke halaman detail khusus.
+    $this->get(route('catalog.item', $item))
+        ->assertStatus(301)
+        ->assertRedirect($detailUrl);
+});
+
+test('layanan perawatan has a listing, detail page, dummy data, and type filter', function () {
+    $item = Item::where('name', 'Facial Brightening Glow')->firstOrFail();
+    $treatmentCount = Item::whereHas('category', fn ($query) => $query->where('slug', 'layanan-perawatan'))->count();
+    $listingUrl = route('catalog.treatments');
+    $detailUrl = route('catalog.treatment', $item);
+
+    expect($listingUrl)->toBe(url('/layanan-perawatan'))
+        ->and($detailUrl)->toBe(url('/layanan-perawatan/' . $item->id))
+        ->and($treatmentCount)->toBeGreaterThanOrEqual(7)
+        ->and(Category::where('slug', 'layanan-perawatan')->value('sort_order'))->toBe(8);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('Layanan Perawatan')
+        ->assertSee('href="' . e($listingUrl) . '"', false);
+
+    $this->get($listingUrl)
+        ->assertOk()
+        ->assertSee('qs-catalog-hero', false)
+        ->assertSee('Layanan Perawatan')
+        ->assertSee('Facial Brightening Glow')
+        ->assertSee('Body Scrub &amp; Brightening', false)
+        ->assertSee($treatmentCount . '</strong> layanan ditemukan', false)
+        ->assertSee('Perawatan Wajah')
+        ->assertSee('Perawatan Tubuh')
+        ->assertSee('Perawatan Rambut')
+        ->assertSee('href="' . e($detailUrl) . '"', false)
+        ->assertDontSee('Kebaya Jawa Putri');
+
+    $this->get(route('catalog.treatments', ['jenis' => 'perawatan-tubuh']))
+        ->assertOk()
+        ->assertSee('Body Scrub &amp; Brightening', false)
+        ->assertSee('Body Spa &amp; Relaxing Massage', false)
+        ->assertSee('aria-current="page"', false)
+        ->assertDontSee('Facial Brightening Glow');
+
+    $response = $this->get($detailUrl)
+        ->assertOk()
+        ->assertSee('Facial Brightening Glow')
+        ->assertSee('Informasi layanan')
+        ->assertSee('Rp120.000 per sesi')
+        ->assertSee('60 menit')
+        ->assertSee('Perawatan Wajah')
+        ->assertSee('Kembali')
+        ->assertSee('qs-detail-back', false)
+        ->assertSee('Pesan Layanan via WhatsApp')
+        ->assertSee('og:type" content="product"', false)
+        ->assertDontSee('Kebaya Jawa Putri');
+
+    $expectedLink = app(WhatsappRentalService::class)->treatmentInquiry($item);
+    $response->assertSee(e($expectedLink), false);
+
+    $decoded = urldecode($expectedLink);
+    expect($decoded)
+        ->toContain('Facial Brightening Glow')
+        ->toContain($detailUrl)
+        ->toContain($item->image_url);
+
+    $this->get(route('catalog.category', 'layanan-perawatan'))
+        ->assertStatus(301)
+        ->assertRedirect($listingUrl);
+
+    $this->get('/katalog/layanan-perawatan')
+        ->assertStatus(301)
+        ->assertRedirect($listingUrl);
+
+    $this->get(route('catalog.item', $item))
+        ->assertStatus(301)
+        ->assertRedirect($detailUrl);
+});
+
+test('skincare and treatment detail pages reject items from other categories or inactive data', function () {
+    $skincare = Item::where('name', 'L2 Gentle Facial Wash')->firstOrFail();
+    $treatment = Item::where('name', 'Facial Brightening Glow')->firstOrFail();
+
+    $this->get(route('catalog.treatment', $skincare))->assertNotFound();
+    $this->get(route('catalog.skincare.detail', $treatment))->assertNotFound();
+
+    $skincare->update(['is_active' => false]);
+    $treatment->update(['is_active' => false]);
+
+    $this->get(route('catalog.skincare.detail', $skincare))->assertNotFound();
+    $this->get(route('catalog.treatment', $treatment))->assertNotFound();
+});
+
+test('general catalog and sitemap route dedicated care items to their own pages', function () {
+    $skincare = Item::where('name', 'L2 Gentle Facial Wash')->firstOrFail();
+    $treatment = Item::where('name', 'Facial Brightening Glow')->firstOrFail();
+
+    $this->get(route('catalog'))
+        ->assertOk()
+        ->assertSee('Kebaya Jawa Putri')
+        ->assertDontSee('L2 Gentle Facial Wash')
+        ->assertDontSee('Facial Brightening Glow');
+
+    $this->get(route('sitemap'))
+        ->assertOk()
+        ->assertSee(route('catalog.skincare'), false)
+        ->assertSee(route('catalog.treatments'), false)
+        ->assertSee(route('catalog.skincare.detail', $skincare), false)
+        ->assertSee(route('catalog.treatment', $treatment), false)
+        ->assertDontSee(route('catalog.item', $skincare), false)
+        ->assertDontSee(route('catalog.item', $treatment), false)
+        ->assertDontSee(route('catalog.category', 'layanan-perawatan'), false);
+});
+
+test('bundle detail has a back button like item detail', function () {
+    $bundlesUrl = route('catalog.bundles');
+
+    $this->get(route('catalog.bundle', $this->bundle))
+        ->assertOk()
+        ->assertSee('qs-detail-topbar', false)
+        ->assertSee('qs-detail-back', false)
+        ->assertSee('data-history-back', false)
+        ->assertSee('Kembali')
+        ->assertSee('href="' . e($bundlesUrl) . '"', false)
+        ->assertSee('Paket Pengantin Jawa Lengkap');
 });
 
 test('inactive category and item detail pages return 404', function () {

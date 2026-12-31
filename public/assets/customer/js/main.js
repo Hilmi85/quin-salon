@@ -385,6 +385,15 @@
             if (!facade) return;
 
             facade.addEventListener("click", function () {
+                const isStaticMobile = facade.classList.contains("qs-map-facade--static")
+                    && window.matchMedia("(max-width: 991.98px)").matches;
+                const mapLink = facade.getAttribute("data-map-link");
+
+                if (isStaticMobile && mapLink) {
+                    window.open(mapLink, "_blank", "noopener,noreferrer");
+                    return;
+                }
+
                 const src = facade.getAttribute("data-map-src");
                 if (!src) return;
 

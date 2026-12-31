@@ -13,7 +13,6 @@ return new class extends Migration
             $table->string('cat_name')->unique();
             $table->string('slug')->unique();
             $table->string('description')->nullable();
-            $table->boolean('show_in_navbar')->default(true);
             $table->unsignedInteger('sort_order')->default(0);
             $table->boolean('is_active')->default(true);
             $table->softDeletes();

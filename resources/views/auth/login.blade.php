@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#f8f7f0">
+    <meta name="theme-color" content="#fbeff2">
     <meta name="robots" content="noindex, nofollow">
     <title>Masuk Admin - Quin Salon</title>
 
@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/quin-design-tokens.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/auth/css/auth-icons.css') }}?v={{ filemtime(public_path('assets/auth/css/auth-icons.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/auth/css/auth.css') }}?v={{ filemtime(public_path('assets/auth/css/auth.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/auth/css/auth-rose-theme.css') }}?v={{ filemtime(public_path('assets/auth/css/auth-rose-theme.css')) }}">
 
     <link rel="preload" href="{{ asset('assets/auth/fonts/jakarta-var.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ asset('assets/auth/fonts/fraunces-var.woff2') }}" as="font" type="font/woff2" crossorigin>
