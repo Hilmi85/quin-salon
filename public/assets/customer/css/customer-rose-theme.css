@@ -2766,6 +2766,24 @@ html:root body.customer-site .qs-home-testimonials {
     padding: 1.2rem 0 2.8rem;
 }
 
+/* Batasi lebar konten testimoni agar kartu dan form tidak melebar penuh
+   di tablet maupun desktop. */
+html:root body.customer-site .qs-testimonial-section > .container {
+    max-width: 100%;
+}
+
+@media (min-width: 576px) {
+    html:root body.customer-site .qs-testimonial-section > .container {
+        max-width: 640px;
+    }
+}
+
+@media (min-width: 992px) {
+    html:root body.customer-site .qs-testimonial-section > .container {
+        max-width: 1020px;
+    }
+}
+
 html:root body.customer-site .qs-testimonial-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

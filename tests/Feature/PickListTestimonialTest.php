@@ -220,7 +220,9 @@ test('home page places the testimonial section below the three-step flow and kee
         ->and($roseCss)
         ->toContain('.qs-testimonial-form-card')
         ->toContain('.qs-rating-option')
-        ->toContain('.qs-testimonial-hp');
+        ->toContain('.qs-testimonial-hp')
+        ->toContain('.qs-testimonial-section > .container')
+        ->toContain('max-width: 1020px');
 });
 
 test('customer can submit a testimonial with a photo and admin can publish it', function () {
