@@ -31,6 +31,37 @@ test('home page shows rental information, categories, and navigation', function 
         ->assertSee('wa.me/6289662103060', false);
 });
 
+test('mobile homepage hero wallpaper rotates through all slides even with reduced motion', function () {
+    $html = $this->get(route('home'))->assertOk()->getContent();
+
+    expect(substr_count($html, 'class="qs-hero-banner-slide"'))->toBe(5)
+        ->and($html)->toContain('sizes="(max-width: 767.98px) 92vw, 1px"')
+        ->and(substr_count($html, 'media="(max-width: 767.98px)"'))->toBeGreaterThanOrEqual(2);
+
+    $css = (string) file_get_contents(public_path('assets/customer/css/customer-modern.css'));
+    $builtHeadCss = (string) file_get_contents(public_path('assets/customer/css/customer.home.head.min.css'));
+    $js = (string) file_get_contents(public_path('assets/customer/js/main.js'));
+    $builtJs = (string) file_get_contents(public_path('assets/customer/js/main.min.js'));
+
+    expect($css)
+        ->toContain('.qs-hero-banner-track.is-managed')
+        ->toContain('animation: none;')
+        ->toContain('transition: transform 0.95s cubic-bezier(0.65, 0, 0.35, 1);')
+        ->toContain('.qs-hero-banner-track.is-managed.is-reduced')
+        ->toContain('transition: none;');
+    expect($builtHeadCss)
+        ->toContain('.qs-hero-banner-track.is-managed{animation:none;transition:transform .95s cubic-bezier(.65,0,.35,1)}')
+        ->toContain('.qs-hero-banner-track.is-managed.is-reduced{transition:none}');
+    expect($js)
+        ->toContain('qs-hero-banner-track')
+        ->toContain('is-managed')
+        ->toContain('is-reduced')
+        ->toContain('setInterval(advanceHeroSlide');
+    expect($builtJs)
+        ->toContain('is-managed')
+        ->toContain('is-reduced');
+});
+
 test('homepage category section links use the same public routes as the navbar', function () {
     $response = $this->get(route('home'))->assertOk();
 

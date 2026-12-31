@@ -59,6 +59,9 @@
 
 @push('preloads')
     <link rel="preload" as="image" href="{{ $heroImage }}" @if($heroImageSrcset) imagesrcset="{{ $heroImageSrcset }}" imagesizes="(max-width: 991px) 92vw, 42vw" @endif media="(min-width: 992px)" fetchpriority="high">
+    @foreach($heroBannerSlides->unique('image_url') as $heroBannerSlide)
+        <link rel="preload" as="image" href="{{ $heroBannerSlide->image_url }}" @if($heroBannerSlide->image_srcset) imagesrcset="{{ $heroBannerSlide->image_srcset }}" imagesizes="(max-width: 767.98px) 92vw, 1px" @endif media="(max-width: 767.98px)">
+    @endforeach
 @endpush
 
 <section class="container-fluid customer-hero-home qs-home-hero position-relative overflow-hidden">
@@ -120,7 +123,7 @@
                             <div class="qs-hero-banner-slide">
                                 <img
                                     src="{{ $heroBannerSlide->image_url }}"
-                                    @if($heroBannerSlide->image_srcset) srcset="{{ $heroBannerSlide->image_srcset }}" sizes="(max-width: 767.98px) 47vw, 1px" @endif
+                                    @if($heroBannerSlide->image_srcset) srcset="{{ $heroBannerSlide->image_srcset }}" sizes="(max-width: 767.98px) 92vw, 1px" @endif
                                     @if(! empty($heroBannerSlide->image_dimensions['width']))
                                         width="{{ $heroBannerSlide->image_dimensions['width'] }}"
                                         height="{{ $heroBannerSlide->image_dimensions['height'] }}"

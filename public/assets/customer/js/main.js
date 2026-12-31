@@ -84,6 +84,88 @@
             }
         });
 
+        const heroBannerTrack = qs(".qs-hero-banner-track");
+
+        if (heroBannerTrack) {
+            const heroSlides = qsa(".qs-hero-banner-slide", heroBannerTrack);
+            const heroMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+            const heroInterval = 5500;
+            let heroIndex = 0;
+            let heroTimer = null;
+
+            const syncHeroMotion = () => {
+                heroBannerTrack.classList.toggle("is-reduced", heroMotionQuery.matches);
+            };
+
+            const setHeroPosition = (index, animate) => {
+                if (!animate) {
+                    heroBannerTrack.classList.add("is-resetting");
+                }
+
+                heroBannerTrack.style.transform = `translate3d(-${index * 100}%, 0, 0)`;
+                heroIndex = index;
+
+                if (!animate) {
+                    void heroBannerTrack.offsetWidth;
+                    heroBannerTrack.classList.remove("is-resetting");
+                }
+            };
+
+            const advanceHeroSlide = () => {
+                if (heroIndex >= heroSlides.length - 1) {
+                    setHeroPosition(0, false);
+                    window.requestAnimationFrame(() => {
+                        window.requestAnimationFrame(() => setHeroPosition(1, true));
+                    });
+                    return;
+                }
+
+                setHeroPosition(heroIndex + 1, true);
+            };
+
+            const startHeroRotation = () => {
+                if (heroTimer !== null || document.hidden) return;
+                heroTimer = window.setInterval(advanceHeroSlide, heroInterval);
+            };
+
+            const stopHeroRotation = () => {
+                if (heroTimer === null) return;
+                window.clearInterval(heroTimer);
+                heroTimer = null;
+            };
+
+            if (heroSlides.length > 1) {
+                heroSlides.forEach((slide) => {
+                    const image = qs("img", slide);
+                    if (!image) return;
+                    image.loading = "eager";
+                    if (typeof image.decode === "function") {
+                        image.decode().catch(() => {});
+                    }
+                });
+
+                heroBannerTrack.classList.add("is-managed");
+                syncHeroMotion();
+                setHeroPosition(0, false);
+
+                if (typeof heroMotionQuery.addEventListener === "function") {
+                    heroMotionQuery.addEventListener("change", syncHeroMotion);
+                } else if (typeof heroMotionQuery.addListener === "function") {
+                    heroMotionQuery.addListener(syncHeroMotion);
+                }
+
+                document.addEventListener("visibilitychange", () => {
+                    if (document.hidden) {
+                        stopHeroRotation();
+                    } else {
+                        startHeroRotation();
+                    }
+                });
+
+                startHeroRotation();
+            }
+        }
+
         document.addEventListener("click", (event) => {
             const link = event.target.closest("[data-history-back]");
 

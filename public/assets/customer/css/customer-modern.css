@@ -5037,6 +5037,16 @@ body.customer-site .qs-hover-zoom:hover img {
         will-change: transform;
     }
 
+    body.customer-site.qs-page-home .qs-hero-banner-track.is-managed {
+        animation: none;
+        transition: transform 0.95s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    body.customer-site.qs-page-home .qs-hero-banner-track.is-managed.is-resetting,
+    body.customer-site.qs-page-home .qs-hero-banner-track.is-managed.is-reduced {
+        transition: none;
+    }
+
     body.customer-site.qs-page-home .qs-hero-banner-slide {
         width: 100%;
         height: 100%;
