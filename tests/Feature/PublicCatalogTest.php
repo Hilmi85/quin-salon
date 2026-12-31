@@ -31,6 +31,21 @@ test('home page shows rental information, categories, and navigation', function 
         ->assertSee('wa.me/6289662103060', false);
 });
 
+test('home page limits the featured items section to four cards', function () {
+    $html = $this->get(route('home'))->assertOk()->getContent();
+
+    $start = strpos($html, 'class="container-fluid qs-section-sheet qs-featured-section"');
+    $end = strpos($html, 'class="container-fluid section-dark qs-bundle-section"', $start);
+
+    expect($start)->not->toBeFalse()
+        ->and($end)->not->toBeFalse();
+
+    $section = substr($html, $start, $end - $start);
+
+    expect(substr_count($section, '<article class="qs-item-card">'))->toBe(4)
+        ->and($section)->toContain('4 item pilihan');
+});
+
 test('home page exposes a branded share image and complete social meta tags', function () {
     $shareImage = public_path('assets/customer/img/og-quin-salon.jpg');
     expect(is_file($shareImage))->toBeTrue();

@@ -51,7 +51,7 @@ class IndexController extends Controller
         $featuredItems = Item::visible()
             ->with('category')
             ->ordered()
-            ->take(6)
+            ->take(4)
             ->get();
 
         $featuredBundles = Bundle::active()

@@ -863,6 +863,11 @@ html:root body.customer-site .qs-bundle-section .qs-item-card-dark .qs-item-body
         width: 33.333333%;
     }
 
+    /* Beranda menampilkan empat item pilihan: di tablet jadikan 2 x 2 rapi. */
+    html:root body.customer-site.qs-page-home .qs-featured-section .row > .col-sm-6 {
+        width: 50%;
+    }
+
     /* Gambar kartu persegi dan isi kartu sedikit lebih ringkas di tablet. */
     html:root body.customer-site .qs-item-media {
         aspect-ratio: 1 / 1;
