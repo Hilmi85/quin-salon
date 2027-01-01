@@ -47,6 +47,68 @@ class ItemImage
             && filled(config('filesystems.disks.s3.bucket'));
     }
 
+    /**
+     * Berkas di direktori unggahan harus dapat dibaca oleh web server statis,
+     * bukan hanya oleh proses PHP (mis. berkas sementara 0600 di shared hosting).
+     */
+    public static function isPubliclyReadable(string $path): bool
+    {
+        if (! is_file($path) || ! is_readable($path)) {
+            return false;
+        }
+
+        clearstatcache(true, $path);
+        $permissions = @fileperms($path);
+
+        return $permissions !== false && ($permissions & 0004) !== 0;
+    }
+
+    /**
+     * Pastikan berkas dapat dibaca web server statis. Di shared hosting yang
+     * mengabaikan chmod(), tulis ulang lewat salinan agar memakai mode default
+     * direktori (0644) dan bukan mode sementara 0600.
+     */
+    public static function ensurePubliclyReadable(string $path): bool
+    {
+        if (self::isPubliclyReadable($path)) {
+            return true;
+        }
+
+        if (! is_file($path) || ! is_readable($path)) {
+            return false;
+        }
+
+        $temporaryPath = dirname($path).DIRECTORY_SEPARATOR
+            .'.public-'.bin2hex(random_bytes(12)).'.tmp';
+
+        if (! @copy($path, $temporaryPath)) {
+            return false;
+        }
+
+        if (! self::isPubliclyReadable($temporaryPath)) {
+            @chmod($temporaryPath, 0644);
+            clearstatcache(true, $temporaryPath);
+        }
+
+        if (! self::isPubliclyReadable($temporaryPath)) {
+            @unlink($temporaryPath);
+
+            return false;
+        }
+
+        if (! @rename($temporaryPath, $path)) {
+            if (! @unlink($path) || ! @rename($temporaryPath, $path)) {
+                @unlink($temporaryPath);
+
+                return false;
+            }
+        }
+
+        clearstatcache(true, $path);
+
+        return self::isPubliclyReadable($path);
+    }
+
     public static function url(?string $filename): string
     {
         $filename = $filename ? basename($filename) : self::DEFAULT_FILENAME;
@@ -64,15 +126,15 @@ class ItemImage
         $optimized = self::DIRECTORY.'/'.self::optimizedFilename($filename);
         $alternateOptimized = self::DIRECTORY.'/'.self::optimizedFilename($filename, true);
 
-        if (is_file(public_path($optimized)) && is_readable(public_path($optimized))) {
+        if (self::isPubliclyReadable(public_path($optimized))) {
             return self::$urlCache[$cacheKey] = asset($optimized);
         }
 
-        if (is_file(public_path($alternateOptimized)) && is_readable(public_path($alternateOptimized))) {
+        if (self::isPubliclyReadable(public_path($alternateOptimized))) {
             return self::$urlCache[$cacheKey] = asset($alternateOptimized);
         }
 
-        if (is_file(public_path($original))) {
+        if (self::isPubliclyReadable(public_path($original))) {
             return self::$urlCache[$cacheKey] = asset($original);
         }
 
@@ -103,7 +165,7 @@ class ItemImage
 
         foreach ($paths as $path) {
             $absolutePath = public_path($path);
-            if (! is_file($absolutePath) || ! is_readable($absolutePath)) {
+            if (! self::isPubliclyReadable($absolutePath)) {
                 continue;
             }
 
@@ -151,7 +213,7 @@ class ItemImage
 
         foreach ($paths as $path) {
             $absolutePath = public_path($path);
-            if (! is_file($absolutePath) || ! is_readable($absolutePath)) {
+            if (! self::isPubliclyReadable($absolutePath)) {
                 continue;
             }
 
@@ -218,6 +280,7 @@ class ItemImage
         File::ensureDirectoryExists($directory, 0755, true);
 
         $image->move($directory, $filename);
+        self::ensurePubliclyReadable($directory.DIRECTORY_SEPARATOR.$filename);
 
         if (! self::optimizeFile($directory.DIRECTORY_SEPARATOR.$filename)) {
             logger()->notice('Gambar item tersimpan tanpa derivative WebP.');
@@ -365,8 +428,7 @@ class ItemImage
 
         if (
             ! $force
-            && is_file($outputPath)
-            && is_readable($outputPath)
+            && self::isPubliclyReadable($outputPath)
             && filemtime($outputPath) >= filemtime($sourcePath)
         ) {
             return $outputPath;
@@ -425,6 +487,8 @@ class ItemImage
         $destination = $source;
         $ownsDestination = false;
 
+        $temporaryPath = null;
+
         try {
             if ($targetWidth !== $width || $targetHeight !== $height) {
                 $destination = imagecreatetruecolor($targetWidth, $targetHeight);
@@ -451,10 +515,16 @@ class ItemImage
                 $ownsDestination = true;
             }
 
-            $temporaryPath = tempnam(dirname($outputPath), '.item-image-');
-            if ($temporaryPath === false) {
+            $temporaryPath = dirname($outputPath).DIRECTORY_SEPARATOR
+                .'.item-image-'.bin2hex(random_bytes(12)).'.tmp';
+            $temporaryHandle = @fopen($temporaryPath, 'xb');
+            if ($temporaryHandle === false) {
+                $temporaryPath = null;
+
                 return null;
             }
+            fclose($temporaryHandle);
+            @chmod($temporaryPath, 0644);
 
             $quality = match ($maxDimension) {
                 self::THUMBNAIL_DIMENSION => self::THUMBNAIL_WEBP_QUALITY,
@@ -468,6 +538,12 @@ class ItemImage
                 return null;
             }
 
+            if (! self::ensurePubliclyReadable($temporaryPath)) {
+                @unlink($temporaryPath);
+
+                return null;
+            }
+
             if (filesize($temporaryPath) >= filesize($sourcePath)) {
                 @unlink($temporaryPath);
                 @unlink($outputPath);
@@ -475,7 +551,6 @@ class ItemImage
                 return null;
             }
 
-            @chmod($temporaryPath, 0644);
             @unlink($outputPath);
 
             if (! @rename($temporaryPath, $outputPath)) {
@@ -490,6 +565,10 @@ class ItemImage
         } catch (Throwable) {
             return null;
         } finally {
+            if ($temporaryPath !== null && is_file($temporaryPath)) {
+                @unlink($temporaryPath);
+            }
+
             if ($ownsDestination) {
                 imagedestroy($destination);
             }

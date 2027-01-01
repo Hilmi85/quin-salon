@@ -59,11 +59,15 @@ test('upload gambar valid menghasilkan nama aman beserta derivative webp', funct
     $imageName = $item->img;
 
     try {
+        $mainDerivative = public_path(ItemImage::DIRECTORY.'/'.ItemImage::optimizedFilename($imageName));
+        $responsiveDerivative = public_path(ItemImage::DIRECTORY.'/'.basename($imageName.'.'.ItemImage::RESPONSIVE_DIMENSION.'.optimized.webp'));
+        $thumbnailDerivative = public_path(ItemImage::DIRECTORY.'/'.basename($imageName.'.'.ItemImage::THUMBNAIL_DIMENSION.'.optimized.webp'));
+
         expect($imageName)->toMatch('/^[0-9a-f-]{36}\.(jpg|png|webp)$/')
-            ->and(is_file(public_path(ItemImage::DIRECTORY.'/'.$imageName)))->toBeTrue()
-            ->and(is_file(public_path(ItemImage::DIRECTORY.'/'.ItemImage::optimizedFilename($imageName))))->toBeTrue()
-            ->and(is_file(public_path(ItemImage::DIRECTORY.'/'.basename($imageName.'.'.ItemImage::RESPONSIVE_DIMENSION.'.optimized.webp'))))->toBeTrue()
-            ->and(is_file(public_path(ItemImage::DIRECTORY.'/'.basename($imageName.'.'.ItemImage::THUMBNAIL_DIMENSION.'.optimized.webp'))))->toBeTrue();
+            ->and(ItemImage::isPubliclyReadable(public_path(ItemImage::DIRECTORY.'/'.$imageName)))->toBeTrue()
+            ->and(ItemImage::isPubliclyReadable($mainDerivative))->toBeTrue()
+            ->and(ItemImage::isPubliclyReadable($responsiveDerivative))->toBeTrue()
+            ->and(ItemImage::isPubliclyReadable($thumbnailDerivative))->toBeTrue();
     } finally {
         ItemImage::delete($imageName);
         $item->forceDelete();

@@ -41,16 +41,19 @@ class OptimizeItemImages extends Command
 
             $derivative = $sourcePath.'.optimized.webp';
             $smallDerivative = $sourcePath.'.'.ItemImage::RESPONSIVE_DIMENSION.'.optimized.webp';
+            $thumbnailDerivative = $sourcePath.'.'.ItemImage::THUMBNAIL_DIMENSION.'.optimized.webp';
             $mainDerivativeIsCurrent = collect([
                 $derivative,
                 $sourcePath.'.v2.optimized.webp',
-            ])->contains(fn ($candidate) => is_file($candidate)
-                && is_readable($candidate)
+            ])->contains(fn ($candidate) => ItemImage::isPubliclyReadable($candidate)
                 && filemtime($candidate) >= filemtime($sourcePath));
-            $smallDerivativeIsCurrent = is_file($smallDerivative)
-                && is_readable($smallDerivative)
+            $smallDerivativeIsCurrent = ItemImage::isPubliclyReadable($smallDerivative)
                 && filemtime($smallDerivative) >= filemtime($sourcePath);
-            $currentDerivativeExists = $mainDerivativeIsCurrent && $smallDerivativeIsCurrent;
+            $thumbnailDerivativeIsCurrent = ItemImage::isPubliclyReadable($thumbnailDerivative)
+                && filemtime($thumbnailDerivative) >= filemtime($sourcePath);
+            $currentDerivativeExists = $mainDerivativeIsCurrent
+                && $smallDerivativeIsCurrent
+                && $thumbnailDerivativeIsCurrent;
 
             if (! $force && $currentDerivativeExists) {
                 $skipped++;
@@ -63,8 +66,13 @@ class OptimizeItemImages extends Command
                 $force,
                 ItemImage::RESPONSIVE_DIMENSION
             );
+            $thumbnailResult = ItemImage::optimizeFile(
+                $sourcePath,
+                $force,
+                ItemImage::THUMBNAIL_DIMENSION
+            );
             $mainResult = ItemImage::optimizeFile($sourcePath, $force);
-            if ($smallResult === null && $mainResult === null) {
+            if ($smallResult === null && $thumbnailResult === null && $mainResult === null) {
                 $failed++;
 
                 continue;
