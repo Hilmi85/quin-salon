@@ -16,13 +16,20 @@ class SecurityHeaders
         $response = $next($request);
 
         $response->headers->set('X-Content-Type-Options', 'nosniff');
-        $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
+        $response->headers->set('X-Frame-Options', 'DENY');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set(
             'Permissions-Policy',
-            'camera=(), microphone=(), payment=(), usb=(), geolocation=(self)'
+            'browsing-topics=(), camera=(), display-capture=(), geolocation=(self), microphone=(), payment=(), usb=()'
         );
+        $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
+        $response->headers->set('Cross-Origin-Resource-Policy', 'same-origin');
+        $response->headers->set('X-Permitted-Cross-Domain-Policies', 'none');
         $response->headers->set('Content-Security-Policy', $this->contentSecurityPolicy($request));
+
+        if ($request->is('admin') || $request->is('admin/*') || $request->is('login') || $request->is('forgot-password') || $request->is('reset-password/*')) {
+            $response->headers->set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+        }
 
         if ($request->isSecure()) {
             $response->headers->set(
@@ -45,21 +52,29 @@ class SecurityHeaders
         // (onerror/onclick/onsubmit), blok <style>, dan atribut style sudah
         // dipindahkan ke berkas JS/CSS agar 'unsafe-inline' tidak diperlukan.
         // 'unsafe-eval' tetap dilarang karena tidak ada evaluasi string dinamis.
-        return implode('; ', [
+        $directives = [
             "default-src 'self'",
             "base-uri 'self'",
             "object-src 'none'",
-            "frame-ancestors 'self'",
+            "frame-ancestors 'none'",
             "form-action 'self'",
             'img-src '.$this->imageSources(),
             "font-src 'self' data:",
             "style-src 'self'",
             "script-src 'self'",
+            "script-src-attr 'none'",
             "connect-src 'self'",
             'frame-src https://www.google.com https://maps.google.com',
             "media-src 'self'",
+            "manifest-src 'self'",
             "worker-src 'self' blob:",
-        ]);
+        ];
+
+        if ($request->isSecure()) {
+            $directives[] = 'upgrade-insecure-requests';
+        }
+
+        return implode('; ', $directives);
     }
 
     /**

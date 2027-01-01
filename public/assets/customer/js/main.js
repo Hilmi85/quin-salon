@@ -96,6 +96,47 @@
         }
     };
 
+    const trackItemInquiryClick = (itemId) => {
+        const id = String(itemId ?? "").trim();
+
+        if (!/^\d+$/.test(id)) return;
+
+        const template = qs('meta[name="item-inquiry-click-url"]')?.getAttribute("content") || "";
+        const token = qs('meta[name="csrf-token"]')?.getAttribute("content") || "";
+
+        if (!template || !token) return;
+
+        const url = template.replace("__ITEM__", encodeURIComponent(id));
+
+        if (navigator.sendBeacon) {
+            const payload = new FormData();
+
+            payload.append("_token", token);
+
+            if (navigator.sendBeacon(url, payload)) return;
+        }
+
+        fetch(url, {
+            method: "POST",
+            credentials: "same-origin",
+            keepalive: true,
+            headers: {
+                "X-CSRF-TOKEN": token,
+                "Accept": "application/json"
+            }
+        }).catch(() => {});
+    };
+
+    document.addEventListener("click", (event) => {
+        if (!(event.target instanceof Element)) return;
+
+        const inquiryLink = event.target.closest("[data-item-inquiry]");
+
+        if (!inquiryLink) return;
+
+        trackItemInquiryClick(inquiryLink.getAttribute("data-item-inquiry"));
+    });
+
     const formatPickRupiah = (value) => "Rp" + Math.round(Number(value) || 0).toLocaleString("id-ID");
 
     const initPickList = () => {
@@ -547,6 +588,22 @@
                 return;
             }
 
+            if (event.target.closest("[data-pick-send]")) {
+                if (sendLink && !sendLink.classList.contains("is-disabled")) {
+                    items.forEach((entry) => {
+                        if (entry.type !== "item") return;
+
+                        const match = /^item-(\d+)$/.exec(entry.id);
+
+                        if (match) {
+                            trackItemInquiryClick(match[1]);
+                        }
+                    });
+                }
+
+                return;
+            }
+
             const row = event.target.closest("[data-pick-item]");
 
             if (!row || !list || !list.contains(row)) return;
@@ -937,7 +994,7 @@
         if (heroBannerTrack) {
             const heroSlides = qsa(".qs-hero-banner-slide", heroBannerTrack);
             const heroMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-            const heroInterval = 5500;
+            const heroInterval = 3500;
             let heroIndex = 0;
             let heroTimer = null;
 
@@ -1011,6 +1068,147 @@
                 });
 
                 startHeroRotation();
+            }
+        }
+
+        const heroShowcase = qs("[data-hero-showcase]");
+
+        if (heroShowcase) {
+            const showcaseSlides = qsa("[data-hero-showcase-slide]", heroShowcase);
+            const showcaseDots = qsa("[data-hero-showcase-dot]", heroShowcase);
+            const showcaseCategory = qs("[data-hero-product-category]", heroShowcase);
+            const showcaseName = qs("[data-hero-product-name]", heroShowcase);
+            const showcasePrice = qs("[data-hero-product-price]", heroShowcase);
+            const showcaseLink = qs("[data-hero-product-link]", heroShowcase);
+            const showcaseSecondary = qs("[data-hero-showcase-secondary]", heroShowcase);
+            const showcaseSecondaryImage = showcaseSecondary
+                ? qs("[data-hero-showcase-secondary-image]", showcaseSecondary)
+                : null;
+            const showcaseSecondaryTag = showcaseSecondary
+                ? qs("[data-hero-showcase-secondary-tag]", showcaseSecondary)
+                : null;
+
+            if (showcaseSlides.length > 1) {
+                const showcaseMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+                const showcaseInterval = 3500;
+                let showcaseIndex = 0;
+                let showcaseTimer = null;
+
+                const syncShowcaseMotion = () => {
+                    heroShowcase.classList.toggle("is-reduced", showcaseMotionQuery.matches);
+                };
+
+                const applyShowcaseSlide = (nextIndex) => {
+                    const normalizedIndex = ((nextIndex % showcaseSlides.length) + showcaseSlides.length) % showcaseSlides.length;
+                    const slide = showcaseSlides[normalizedIndex];
+
+                    showcaseSlides.forEach((item, itemIndex) => {
+                        item.classList.toggle("is-active", itemIndex === normalizedIndex);
+                    });
+
+                    showcaseDots.forEach((dot, dotIndex) => {
+                        const isActive = dotIndex === normalizedIndex;
+                        dot.classList.toggle("is-active", isActive);
+                        dot.setAttribute("aria-pressed", isActive ? "true" : "false");
+                    });
+
+                    if (showcaseCategory) {
+                        showcaseCategory.textContent = slide.dataset.category || "";
+                    }
+
+                    if (showcaseName) {
+                        showcaseName.textContent = slide.dataset.name || "";
+                    }
+
+                    if (showcasePrice) {
+                        showcasePrice.textContent = slide.dataset.price || "";
+                    }
+
+                    if (showcaseLink) {
+                        showcaseLink.href = slide.dataset.url || "#";
+                        showcaseLink.setAttribute("aria-label", "Lihat detail " + (slide.dataset.name || "item"));
+                    }
+
+                    if (showcaseSecondary && showcaseSecondaryImage) {
+                        showcaseSecondary.href = slide.dataset.secondaryUrl || "#";
+                        showcaseSecondaryImage.src = slide.dataset.secondaryImage || "";
+
+                        if (slide.dataset.secondarySrcset) {
+                            showcaseSecondaryImage.srcset = slide.dataset.secondarySrcset;
+                        } else {
+                            showcaseSecondaryImage.removeAttribute("srcset");
+                        }
+
+                        showcaseSecondaryImage.alt = slide.dataset.secondaryName || "";
+                        showcaseSecondary.setAttribute(
+                            "aria-label",
+                            "Lihat detail " + (slide.dataset.secondaryName || "item")
+                        );
+
+                        if (showcaseSecondaryTag) {
+                            showcaseSecondaryTag.textContent = slide.dataset.secondaryTag || "Koleksi";
+                        }
+                    }
+
+                    showcaseIndex = normalizedIndex;
+                };
+
+                const advanceShowcaseSlide = () => {
+                    applyShowcaseSlide(showcaseIndex + 1);
+                };
+
+                const startShowcaseRotation = () => {
+                    if (showcaseTimer !== null || document.hidden) return;
+                    showcaseTimer = window.setInterval(advanceShowcaseSlide, showcaseInterval);
+                };
+
+                const stopShowcaseRotation = () => {
+                    if (showcaseTimer === null) return;
+                    window.clearInterval(showcaseTimer);
+                    showcaseTimer = null;
+                };
+
+                const restartShowcaseRotation = () => {
+                    stopShowcaseRotation();
+                    startShowcaseRotation();
+                };
+
+                showcaseSlides.forEach((slide) => {
+                    slide.loading = "eager";
+                    if (typeof slide.decode === "function") {
+                        slide.decode().catch(() => {});
+                    }
+                });
+
+                if (typeof showcaseMotionQuery.addEventListener === "function") {
+                    showcaseMotionQuery.addEventListener("change", syncShowcaseMotion);
+                } else if (typeof showcaseMotionQuery.addListener === "function") {
+                    showcaseMotionQuery.addListener(syncShowcaseMotion);
+                }
+
+                showcaseDots.forEach((dot) => {
+                    dot.addEventListener("click", () => {
+                        applyShowcaseSlide(Number(dot.dataset.heroShowcaseDot || 0));
+                        restartShowcaseRotation();
+                    });
+                });
+
+                heroShowcase.addEventListener("mouseenter", stopShowcaseRotation);
+                heroShowcase.addEventListener("mouseleave", startShowcaseRotation);
+                heroShowcase.addEventListener("focusin", stopShowcaseRotation);
+                heroShowcase.addEventListener("focusout", startShowcaseRotation);
+
+                document.addEventListener("visibilitychange", () => {
+                    if (document.hidden) {
+                        stopShowcaseRotation();
+                    } else {
+                        startShowcaseRotation();
+                    }
+                });
+
+                syncShowcaseMotion();
+                applyShowcaseSlide(0);
+                startShowcaseRotation();
             }
         }
 

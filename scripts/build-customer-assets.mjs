@@ -157,6 +157,7 @@ const homeTemplateFiles = [
     'resources/views/customer/_testimonial-card.blade.php',
     'resources/views/customer/_testimonial-form.blade.php',
     'resources/views/components/customer/pick-button.blade.php',
+    'resources/views/components/customer/inquiry-count.blade.php',
     'app/Http/Controllers/IndexController.php',
     'app/Support/ItemImage.php',
     'app/Support/ItemOptions.php',

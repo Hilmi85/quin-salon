@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Category;
 use App\Models\Item;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class ItemSeeder extends Seeder
 {
@@ -22,6 +23,7 @@ class ItemSeeder extends Seeder
                 'gender' => 'Perempuan',
                 'img' => 'adat.jpg',
                 'sort_order' => 1,
+                'inquiry_clicks' => 120,
             ],
             [
                 'category_slug' => 'baju-adat',
@@ -34,6 +36,7 @@ class ItemSeeder extends Seeder
                 'gender' => 'Laki-laki',
                 'img' => '1778035670.jpg',
                 'sort_order' => 2,
+                'inquiry_clicks' => 85,
             ],
             [
                 'category_slug' => 'baju-adat',
@@ -46,6 +49,7 @@ class ItemSeeder extends Seeder
                 'gender' => 'Unisex',
                 'img' => 'keragaman.jpg',
                 'sort_order' => 3,
+                'inquiry_clicks' => 64,
             ],
             [
                 'category_slug' => 'baju-karnaval',
@@ -58,6 +62,7 @@ class ItemSeeder extends Seeder
                 'gender' => 'Unisex',
                 'img' => 'indo.jpg',
                 'sort_order' => 4,
+                'inquiry_clicks' => 42,
             ],
             [
                 'category_slug' => 'baju-karnaval',
@@ -70,6 +75,7 @@ class ItemSeeder extends Seeder
                 'gender' => 'Anak-anak',
                 'img' => '1778035782.jpg',
                 'sort_order' => 5,
+                'inquiry_clicks' => 31,
             ],
             [
                 'category_slug' => 'aksesoris',
@@ -82,6 +88,7 @@ class ItemSeeder extends Seeder
                 'gender' => 'Perempuan',
                 'img' => '1778035965.jpg',
                 'sort_order' => 6,
+                'inquiry_clicks' => 48,
             ],
             [
                 'category_slug' => 'aksesoris',
@@ -94,6 +101,7 @@ class ItemSeeder extends Seeder
                 'gender' => 'Perempuan',
                 'img' => '1778121188.jpg',
                 'sort_order' => 7,
+                'inquiry_clicks' => 36,
             ],
             [
                 'category_slug' => 'jasa-rias',
@@ -106,6 +114,7 @@ class ItemSeeder extends Seeder
                 'gender' => 'Perempuan',
                 'img' => '1778121353.jpg',
                 'sort_order' => 8,
+                'inquiry_clicks' => 287,
             ],
             [
                 'category_slug' => 'jasa-rias',
@@ -118,6 +127,7 @@ class ItemSeeder extends Seeder
                 'gender' => 'Perempuan',
                 'img' => '1778192453.jpg',
                 'sort_order' => 9,
+                'inquiry_clicks' => 150,
             ],
             [
                 'category_slug' => 'jasa-lainnya',
@@ -130,13 +140,14 @@ class ItemSeeder extends Seeder
                 'gender' => null,
                 'img' => '1784933830.jpg',
                 'sort_order' => 10,
+                'inquiry_clicks' => 95,
             ],
         ];
 
         foreach ($items as $item) {
             $categoryId = Category::where('slug', $item['category_slug'])->value('id');
 
-            Item::withTrashed()->updateOrCreate(
+            $seededItem = Item::withTrashed()->updateOrCreate(
                 ['name' => $item['name']],
                 [
                     'category_id' => $categoryId,
@@ -152,6 +163,11 @@ class ItemSeeder extends Seeder
                     'deleted_at' => null,
                 ]
             );
+
+            // inquiry_clicks tidak mass assignable; isi data dummy untuk ranking beranda.
+            DB::table('items')
+                ->where('id', $seededItem->id)
+                ->update(['inquiry_clicks' => $item['inquiry_clicks']]);
         }
     }
 }

@@ -116,6 +116,7 @@
                                         data-image-fallback="{{ asset('img_item_upload/default.jpg') }}"
                                     >
                                     <span class="qs-item-plate">N° {{ str_pad(($items->firstItem() ?? 1) + $loop->index, 2, '0', STR_PAD_LEFT) }}</span>
+                                    <x-customer.inquiry-count :count="$item->inquiry_clicks" />
                                 </div>
 
                                 <div class="qs-item-body">
@@ -149,6 +150,7 @@
                                 <a
                                     href="{{ $itemWaUrl }}"
                                     class="qs-item-wa"
+                                    data-item-inquiry="{{ $item->id }}"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     aria-label="Tanya jadwal {{ $item->name }} via WhatsApp"

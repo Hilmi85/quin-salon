@@ -1,4 +1,21 @@
 # Cegah eksekusi atau pengungkapan berkas sensitif di direktori unggahan gambar.
+<IfModule mod_autoindex.c>
+    Options -Indexes
+</IfModule>
+
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+
+<IfModule mod_mime.c>
+    RemoveHandler .php .phtml .phar .php3 .php4 .php5 .php7 .php8 .pht .phps .cgi .pl .py .sh .asp .aspx .jsp
+    RemoveType .php .phtml .phar .php3 .php4 .php5 .php7 .php8 .pht .phps .cgi .pl .py .sh .asp .aspx .jsp
+</IfModule>
+
 <FilesMatch "(?i)^(?:\.ht|.*\.(?:php\d?|phtml|phar|phps|cgi|pl|py|sh|asp|aspx|jsp))">
     Require all denied
 </FilesMatch>

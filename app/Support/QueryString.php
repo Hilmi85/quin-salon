@@ -14,6 +14,8 @@ use Illuminate\Http\Request;
  */
 final class QueryString
 {
+    public const MAX_LENGTH = 100;
+
     public static function string(Request $request, string $key, string $default = ''): string
     {
         $value = $request->query($key, $default);
@@ -22,7 +24,7 @@ final class QueryString
             return $default;
         }
 
-        return trim((string) $value);
+        return mb_substr(trim((string) $value), 0, self::MAX_LENGTH);
     }
 
     /**

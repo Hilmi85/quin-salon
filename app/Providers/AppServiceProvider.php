@@ -27,18 +27,33 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(120)->by($request->ip() ?: 'guest');
         });
 
+        RateLimiter::for('inquiry-clicks', function (Request $request): Limit {
+            $item = $request->route('item');
+            $itemId = is_object($item) && method_exists($item, 'getKey')
+                ? (string) $item->getKey()
+                : (string) $item;
+
+            return Limit::perMinute(12)->by('inquiry-click|'.($request->ip() ?: 'guest').'|'.$itemId);
+        });
+
         View::composer(['customer.*', 'customer.layouts.*'], function ($view): void {
-            $shared = request()->attributes->get('qs_layout_data');
+            $shared = (array) (request()->attributes->get('qs_layout_data') ?? []);
 
-            if ($shared === null) {
-                $shared = [
-                    'publicCategories' => Category::active()->ordered()->get(),
-                    'site' => Setting::allValues(),
-                    'waService' => app(WhatsappRentalService::class),
-                ];
-
-                request()->attributes->set('qs_layout_data', $shared);
+            // Data yang sudah dimuat controller (mis. daftar kategori) dipakai ulang
+            // agar tidak ada query kategori kedua pada request yang sama.
+            if (! array_key_exists('publicCategories', $shared)) {
+                $shared['publicCategories'] = Category::active()->ordered()->get();
             }
+
+            if (! array_key_exists('site', $shared)) {
+                $shared['site'] = Setting::allValues();
+            }
+
+            if (! array_key_exists('waService', $shared)) {
+                $shared['waService'] = app(WhatsappRentalService::class);
+            }
+
+            request()->attributes->set('qs_layout_data', $shared);
 
             $view->with($shared);
         });

@@ -29,6 +29,7 @@ class Item extends Model
         'price' => 'decimal:2',
         'is_active' => 'boolean',
         'sort_order' => 'integer',
+        'inquiry_clicks' => 'integer',
         'deleted_at' => 'datetime',
     ];
 

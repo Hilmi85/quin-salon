@@ -107,7 +107,7 @@ class BundleController extends Controller
         }
 
         if ($newImage && $oldImage && $oldImage !== $newImage) {
-            ItemImage::delete($oldImage);
+            ItemImage::deleteIfUnreferenced($oldImage);
         }
 
         return redirect()->route('bundles.index')->with('success', 'Bundle berhasil diperbarui.');

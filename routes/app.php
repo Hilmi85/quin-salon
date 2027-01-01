@@ -5,6 +5,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IndexController;
 use App\Http\Controllers\ItemController;
+use App\Http\Controllers\ItemInquiryController;
 use App\Http\Controllers\ItemTypeController;
 use App\Http\Controllers\L2SkincareController;
 use App\Http\Controllers\RoleController;
@@ -47,6 +48,10 @@ Route::middleware('throttle:public')->group(function () {
     Route::get('/katalog/{item}', [IndexController::class, 'showItem'])
         ->whereNumber('item')
         ->name('catalog.item');
+    Route::post('/katalog/{item}/klik-pesan', [ItemInquiryController::class, 'store'])
+        ->whereNumber('item')
+        ->middleware('throttle:inquiry-clicks')
+        ->name('catalog.item.inquiry-click');
     Route::get('/paket', [IndexController::class, 'bundles'])->name('catalog.bundles');
     Route::get('/paket/{bundle:bundle_code}', [IndexController::class, 'showBundle'])->name('catalog.bundle');
     Route::redirect('/testimoni', '/#home-testimoni-title', 301);

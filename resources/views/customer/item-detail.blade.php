@@ -149,6 +149,7 @@
                         <a
                             href="{{ $waUrl }}"
                             class="btn btn-wa btn-lg w-100 qs-cta-wa mt-4"
+                            data-item-inquiry="{{ $item->id }}"
                             target="_blank"
                             rel="noopener noreferrer"
                         >
@@ -182,7 +183,7 @@
             <small>Harga {{ $isService ? 'layanan' : 'sewa' }}</small>
             <strong>{{ $formatPrice($item->price, $item->price_unit) }}</strong>
         </div>
-        <a href="{{ $waUrl }}" class="btn btn-wa" target="_blank" rel="noopener noreferrer">
+        <a href="{{ $waUrl }}" class="btn btn-wa" data-item-inquiry="{{ $item->id }}" target="_blank" rel="noopener noreferrer">
             <i class="fab fa-whatsapp" aria-hidden="true"></i>
             Sewa via WhatsApp
         </a>

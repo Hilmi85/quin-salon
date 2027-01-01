@@ -113,7 +113,7 @@ class ItemController extends Controller
         }
 
         if ($newImage && $oldImage && $oldImage !== $newImage) {
-            ItemImage::delete($oldImage);
+            ItemImage::deleteIfUnreferenced($oldImage);
         }
 
         return redirect()->route('items.index')->with('success', 'Item berhasil diperbarui.');

@@ -4,15 +4,14 @@
 
 @section('content')
 @php
-    $featuredItems = collect($featuredItems ?? []);
+    $popularItems = collect($popularItems ?? []);
     $featuredBundles = collect($featuredBundles ?? []);
     $categoryList = collect($categories ?? []);
-    $heroItem = $featuredItems->first();
-    $secondaryHeroItem = $featuredItems->get(1);
+    $heroItem = $popularItems->first();
     $heroImage = $heroItem ? $heroItem->image_url : \App\Support\ItemImage::url(null);
     $heroImageSrcset = $heroItem ? $heroItem->image_srcset : \App\Support\ItemImage::srcset(null);
     $heroImageDimensions = $heroItem ? $heroItem->image_dimensions : \App\Support\ItemImage::dimensions(null);
-    $heroBannerItems = $featuredItems->take(4)->values();
+    $heroBannerItems = $popularItems->take(4)->values();
     if ($heroBannerItems->isEmpty()) {
         $heroBannerItems = collect([(object) [
             'image_url' => $heroImage,
@@ -22,6 +21,20 @@
     $heroBannerSlides = collect(range(0, 3))
         ->map(fn ($index) => $heroBannerItems[$index % $heroBannerItems->count()]);
     $heroBannerSlides->push($heroBannerSlides->first());
+    $heroShowcaseItems = $popularItems->take(4)->values();
+    if ($heroShowcaseItems->isEmpty()) {
+        $heroShowcaseItems = collect([(object) [
+            'id' => null,
+            'name' => 'Koleksi Quin Salon',
+            'image_url' => $heroImage,
+            'image_srcset' => $heroImageSrcset,
+            'image_dimensions' => $heroImageDimensions,
+            'price' => null,
+            'price_unit' => null,
+            'category' => null,
+        ]]);
+    }
+    $heroShowcaseCount = $heroShowcaseItems->count();
     $waGeneralUrl = $waService->generalInquiry();
     $formatPrice = fn ($value, $unit = null) => 'Rp' . number_format((float) ($value ?? 0), 0, ',', '.') . ($unit ? ' ' . $unit : '');
     $openingHours = $site['opening_hours'] ?? 'Senin - Sabtu, 08.00 - 20.00 WIB';
@@ -139,23 +152,64 @@
                     </div>
                 </div>
 
-                <div class="qs-hero-showcase">
+                <div class="qs-hero-showcase" data-hero-showcase>
                     <span class="qs-hero-edition" aria-hidden="true">Lookbook — Edisi Koleksi</span>
 
                     <div class="qs-hero-image">
-                        <img
-                            src="{{ $heroImage }}"
-                            @if($heroImageSrcset) srcset="{{ $heroImageSrcset }}" sizes="(max-width: 991px) 92vw, 42vw" @endif
-                            width="{{ $heroImageDimensions['width'] }}"
-                            height="{{ $heroImageDimensions['height'] }}"
-                            alt="{{ $heroItem->name ?? 'Koleksi Quin Salon' }}"
-                            loading="lazy"
-                            data-image-fallback="{{ asset('img_item_upload/default.jpg') }}"
-                        >
+                        @foreach($heroShowcaseItems as $slideItem)
+                            @php
+                                $hasSlideItem = !empty($slideItem->id);
+                                $slideUrl = $hasSlideItem ? $slideItem->publicUrl() : route('catalog');
+                                $slideCategory = $slideItem->category->cat_name ?? 'Koleksi Quin Salon';
+                                $slidePrice = $hasSlideItem ? $formatPrice($slideItem->price, $slideItem->price_unit) : 'Lihat katalog';
+                                $nextSlide = $heroShowcaseItems[($loop->index + 1) % $heroShowcaseCount];
+                                $nextHasItem = !empty($nextSlide->id);
+                                $nextSlideUrl = $nextHasItem ? $nextSlide->publicUrl() : route('catalog');
+                                $nextSlideCategory = $nextSlide->category->cat_name ?? 'Koleksi';
+                            @endphp
+
+                            <img
+                                class="qs-hero-showcase-slide{{ $loop->first ? ' is-active' : '' }}"
+                                src="{{ $slideItem->image_url }}"
+                                @if($slideItem->image_srcset) srcset="{{ $slideItem->image_srcset }}" sizes="(max-width: 991px) 92vw, 42vw" @endif
+                                @if(! empty($slideItem->image_dimensions['width']))
+                                    width="{{ $slideItem->image_dimensions['width'] }}"
+                                    height="{{ $slideItem->image_dimensions['height'] }}"
+                                @endif
+                                alt="{{ $slideItem->name }}"
+                                loading="{{ $loop->first ? 'eager' : 'lazy' }}"
+                                decoding="{{ $loop->first ? 'sync' : 'async' }}"
+                                data-image-fallback="{{ asset('img_item_upload/default.jpg') }}"
+                                data-hero-showcase-slide
+                                data-category="{{ $slideCategory }}"
+                                data-name="{{ $slideItem->name }}"
+                                data-price="{{ $slidePrice }}"
+                                data-url="{{ $slideUrl }}"
+                                data-secondary-url="{{ $nextSlideUrl }}"
+                                data-secondary-image="{{ $nextSlide->image_url }}"
+                                data-secondary-srcset="{{ $nextSlide->image_srcset ?? '' }}"
+                                data-secondary-name="{{ $nextSlide->name }}"
+                                data-secondary-tag="{{ $nextSlideCategory }}"
+                            >
+                        @endforeach
+
+                        @if($heroShowcaseCount > 1)
+                            <div class="qs-hero-dots" role="group" aria-label="Pilih item paling diminati">
+                                @foreach($heroShowcaseItems as $slideItem)
+                                    <button
+                                        type="button"
+                                        class="qs-hero-dot{{ $loop->first ? ' is-active' : '' }}"
+                                        data-hero-showcase-dot="{{ $loop->index }}"
+                                        aria-label="Tampilkan {{ $slideItem->name }}"
+                                        aria-pressed="{{ $loop->first ? 'true' : 'false' }}"
+                                    ></button>
+                                @endforeach
+                            </div>
+                        @endif
                     </div>
 
                     <span class="qs-hero-image-label">
-                        <i class="fa fa-sparkles me-2" aria-hidden="true"></i>Koleksi pilihan
+                        <i class="fa fa-sparkles me-2" aria-hidden="true"></i>Koleksi terpopuler
                     </span>
 
                     <span class="qs-hero-float">
@@ -163,46 +217,55 @@
                         Admin siap bantu
                     </span>
 
-                    @if($secondaryHeroItem)
+                    @if($heroShowcaseCount > 1)
+                        @php
+                            $secondarySlide = $heroShowcaseItems[1] ?? $heroShowcaseItems->first();
+                            $secondaryHasItem = !empty($secondarySlide->id);
+                            $secondarySlideUrl = $secondaryHasItem ? $secondarySlide->publicUrl() : route('catalog');
+                        @endphp
+
                         <a
-                            href="{{ route('catalog.item', $secondaryHeroItem) }}"
+                            href="{{ $secondarySlideUrl }}"
                             class="qs-hero-secondary d-none d-xl-flex"
-                            aria-label="Lihat detail {{ $secondaryHeroItem->name }}"
+                            aria-label="Lihat detail {{ $secondarySlide->name }}"
+                            data-hero-showcase-secondary
                         >
                             <img
-                                src="{{ $secondaryHeroItem->image_url }}"
-                                @if($secondaryHeroItem->image_srcset) srcset="{{ $secondaryHeroItem->image_srcset }}" sizes="18vw" @endif
-                                width="{{ $secondaryHeroItem->image_dimensions['width'] }}"
-                                height="{{ $secondaryHeroItem->image_dimensions['height'] }}"
-                                alt="{{ $secondaryHeroItem->name }}"
+                                src="{{ $secondarySlide->image_url }}"
+                                @if($secondarySlide->image_srcset) srcset="{{ $secondarySlide->image_srcset }}" sizes="18vw" @endif
+                                @if(! empty($secondarySlide->image_dimensions['width']))
+                                    width="{{ $secondarySlide->image_dimensions['width'] }}"
+                                    height="{{ $secondarySlide->image_dimensions['height'] }}"
+                                @endif
+                                alt="{{ $secondarySlide->name }}"
                                 loading="lazy"
                                 decoding="async"
                                 data-image-fallback="{{ asset('img_item_upload/default.jpg') }}"
+                                data-hero-showcase-secondary-image
                             >
-                            <span class="qs-hero-secondary-tag">{{ $secondaryHeroItem->category->cat_name ?? 'Koleksi' }}</span>
+                            <span class="qs-hero-secondary-tag" data-hero-showcase-secondary-tag>{{ $secondarySlide->category->cat_name ?? 'Koleksi' }}</span>
                         </a>
                     @endif
 
                     <div class="qs-hero-product">
                         <div>
-                            <small>{{ $heroItem->category->cat_name ?? 'Koleksi Quin Salon' }}</small>
-                            <h2>{{ $heroItem->name ?? 'Temukan gaya untuk acara Anda' }}</h2>
+                            <small data-hero-product-category>{{ $heroItem->category->cat_name ?? 'Koleksi Quin Salon' }}</small>
+                            <h2 data-hero-product-name>{{ $heroItem->name ?? 'Temukan gaya untuk acara Anda' }}</h2>
                         </div>
 
                         <div class="qs-hero-product-price">
                             <small>Mulai dari</small>
-                            <strong>{{ $heroItem ? $formatPrice($heroItem->price, $heroItem->price_unit) : 'Lihat katalog' }}</strong>
+                            <strong data-hero-product-price>{{ $heroItem ? $formatPrice($heroItem->price, $heroItem->price_unit) : 'Lihat katalog' }}</strong>
                         </div>
 
-                        @if($heroItem)
-                            <a href="{{ route('catalog.item', $heroItem) }}" aria-label="Lihat detail {{ $heroItem->name }}">
-                                <i class="fa fa-arrow-right" aria-hidden="true"></i>
-                            </a>
-                        @else
-                            <a href="{{ route('catalog') }}" aria-label="Lihat katalog">
-                                <i class="fa fa-arrow-right" aria-hidden="true"></i>
-                            </a>
-                        @endif
+                        @php
+                            $heroLinkUrl = !empty($heroItem->id) ? $heroItem->publicUrl() : route('catalog');
+                            $heroLinkLabel = !empty($heroItem->id) ? 'Lihat detail ' . $heroItem->name : 'Lihat katalog';
+                        @endphp
+
+                        <a href="{{ $heroLinkUrl }}" aria-label="{{ $heroLinkLabel }}" data-hero-product-link>
+                            <i class="fa fa-arrow-right" aria-hidden="true"></i>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -272,13 +335,13 @@
         <div class="qs-section-head qs-reveal">
             <div>
                 {{-- <span class="section-eyebrow mb-2">Koleksi terbaru</span> --}}
-                <h2 class="section-title mb-2">Item pilihan</h2>
-                <p class="text-soft mb-0 max-w-760">Ketuk kartu untuk melihat harga, detail item, dan tombol sewa via WhatsApp.</p>
+                <h2 class="section-title mb-2">Item paling diminati</h2>
+                <p class="text-soft mb-0 max-w-760">Diurutkan berdasarkan frekuensi item diklik untuk mengirim pesan ke admin melalui WhatsApp.</p>
             </div>
 
             <div class="qs-section-aside">
-                @if($featuredItems->isNotEmpty())
-                    <span class="qs-section-count">{{ $featuredItems->count() }} item pilihan</span>
+                @if($popularItems->isNotEmpty())
+                    <span class="qs-section-count">{{ $popularItems->count() }} item paling diminati</span>
                 @endif
 
                 <a href="{{ route('catalog') }}" class="btn btn-brand-outline">
@@ -289,7 +352,7 @@
         </div>
 
         <div class="row g-4 g-lg-5 qs-stagger">
-            @forelse($featuredItems as $item)
+            @forelse($popularItems as $item)
                 @php $itemWaUrl = $waService->itemInquiry($item); @endphp
                 <div class="col-sm-6 col-lg-4">
                     <article class="qs-item-card">
@@ -306,6 +369,7 @@
                                     data-image-fallback="{{ asset('img_item_upload/default.jpg') }}"
                                 >
                                 <span class="qs-item-plate"> {{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                                <x-customer.inquiry-count :count="$item->inquiry_clicks" />
                             </div>
 
                             <div class="qs-item-body">
@@ -336,6 +400,7 @@
                             <a
                                 href="{{ $itemWaUrl }}"
                                 class="qs-item-wa"
+                                data-item-inquiry="{{ $item->id }}"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label="Tanya ketersediaan {{ $item->name }} via WhatsApp"

@@ -32,6 +32,15 @@ class ItemImage
 
     private const THUMBNAIL_WEBP_QUALITY = 70;
 
+    /** @var array<string, string> */
+    private static array $urlCache = [];
+
+    /** @var array<string, string|null> */
+    private static array $srcsetCache = [];
+
+    /** @var array<string, array{width:int, height:int}> */
+    private static array $dimensionsCache = [];
+
     public static function usesRemoteDisk(): bool
     {
         return config('filesystems.item_images_disk') === 's3'
@@ -41,9 +50,14 @@ class ItemImage
     public static function url(?string $filename): string
     {
         $filename = $filename ? basename($filename) : self::DEFAULT_FILENAME;
+        $cacheKey = self::stateCacheKey($filename);
+
+        if (array_key_exists($cacheKey, self::$urlCache)) {
+            return self::$urlCache[$cacheKey];
+        }
 
         if (self::usesRemoteDisk()) {
-            return self::remoteUrl($filename);
+            return self::$urlCache[$cacheKey] = self::remoteUrl($filename);
         }
 
         $original = self::DIRECTORY.'/'.$filename;
@@ -51,18 +65,18 @@ class ItemImage
         $alternateOptimized = self::DIRECTORY.'/'.self::optimizedFilename($filename, true);
 
         if (is_file(public_path($optimized)) && is_readable(public_path($optimized))) {
-            return asset($optimized);
+            return self::$urlCache[$cacheKey] = asset($optimized);
         }
 
         if (is_file(public_path($alternateOptimized)) && is_readable(public_path($alternateOptimized))) {
-            return asset($alternateOptimized);
+            return self::$urlCache[$cacheKey] = asset($alternateOptimized);
         }
 
         if (is_file(public_path($original))) {
-            return asset($original);
+            return self::$urlCache[$cacheKey] = asset($original);
         }
 
-        return asset(self::DIRECTORY.'/'.self::DEFAULT_FILENAME);
+        return self::$urlCache[$cacheKey] = asset(self::DIRECTORY.'/'.self::DEFAULT_FILENAME);
     }
 
     public static function srcset(?string $filename): ?string
@@ -72,6 +86,12 @@ class ItemImage
         }
 
         $filename = $filename ? basename($filename) : self::DEFAULT_FILENAME;
+        $cacheKey = self::stateCacheKey($filename);
+
+        if (array_key_exists($cacheKey, self::$srcsetCache)) {
+            return self::$srcsetCache[$cacheKey];
+        }
+
         $paths = [
             self::DIRECTORY.'/'.basename($filename.'.'.self::THUMBNAIL_DIMENSION.'.optimized.webp'),
             self::DIRECTORY.'/'.basename($filename.'.'.self::RESPONSIVE_DIMENSION.'.optimized.webp'),
@@ -98,24 +118,29 @@ class ItemImage
 
         ksort($sources, SORT_NUMERIC);
 
-        return $sources ? implode(', ', $sources) : null;
+        return self::$srcsetCache[$cacheKey] = $sources ? implode(', ', $sources) : null;
     }
 
     public static function dimensions(?string $filename): array
     {
         $filename = $filename ? basename($filename) : self::DEFAULT_FILENAME;
+        $cacheKey = self::stateCacheKey($filename);
+
+        if (array_key_exists($cacheKey, self::$dimensionsCache)) {
+            return self::$dimensionsCache[$cacheKey];
+        }
 
         if (self::usesRemoteDisk()) {
             $cached = Cache::get(self::dimensionsCacheKey($filename));
 
             if (is_array($cached) && ! empty($cached['width']) && ! empty($cached['height'])) {
-                return [
+                return self::$dimensionsCache[$cacheKey] = [
                     'width' => (int) $cached['width'],
                     'height' => (int) $cached['height'],
                 ];
             }
 
-            return ['width' => self::MAX_DIMENSION, 'height' => self::MAX_DIMENSION];
+            return self::$dimensionsCache[$cacheKey] = ['width' => self::MAX_DIMENSION, 'height' => self::MAX_DIMENSION];
         }
 
         $paths = [
@@ -132,14 +157,14 @@ class ItemImage
 
             $imageInfo = @getimagesize($absolutePath);
             if (is_array($imageInfo) && ! empty($imageInfo[0]) && ! empty($imageInfo[1])) {
-                return [
+                return self::$dimensionsCache[$cacheKey] = [
                     'width' => (int) $imageInfo[0],
                     'height' => (int) $imageInfo[1],
                 ];
             }
         }
 
-        return ['width' => self::MAX_DIMENSION, 'height' => self::MAX_DIMENSION];
+        return self::$dimensionsCache[$cacheKey] = ['width' => self::MAX_DIMENSION, 'height' => self::MAX_DIMENSION];
     }
 
     public static function optimizedFilename(string $filename, bool $alternate = false): string
@@ -184,6 +209,8 @@ class ItemImage
                 ]);
             }
 
+            self::forgetState($filename);
+
             return $filename;
         }
 
@@ -199,6 +226,8 @@ class ItemImage
             self::optimizeFile($storedPath, false, self::RESPONSIVE_DIMENSION);
             self::optimizeFile($storedPath, false, self::THUMBNAIL_DIMENSION);
         }
+
+        self::forgetState($filename);
 
         return $filename;
     }
@@ -235,6 +264,7 @@ class ItemImage
         if (self::usesRemoteDisk()) {
             Storage::disk('s3')->delete(self::DIRECTORY.'/'.$filename);
             Cache::forget(self::dimensionsCacheKey($filename));
+            self::forgetState($filename);
 
             return;
         }
@@ -246,6 +276,8 @@ class ItemImage
             public_path(self::DIRECTORY.'/'.basename($filename.'.'.self::RESPONSIVE_DIMENSION.'.optimized.webp')),
             public_path(self::DIRECTORY.'/'.basename($filename.'.'.self::THUMBNAIL_DIMENSION.'.optimized.webp')),
         ]);
+
+        self::forgetState($filename);
     }
 
     public static function remoteUrl(string $filename): string
@@ -265,6 +297,42 @@ class ItemImage
     private static function dimensionsCacheKey(string $filename): string
     {
         return 'item-image-dimensions:'.basename($filename);
+    }
+
+    private static function stateCacheKey(string $filename): string
+    {
+        if (self::usesRemoteDisk()) {
+            return 'remote|'.(string) config('filesystems.item_image_base_url').'|'.$filename;
+        }
+
+        return 'local|'.$filename;
+    }
+
+    private static function forgetState(?string $filename): void
+    {
+        if (! $filename) {
+            return;
+        }
+
+        $suffix = '|'.basename($filename);
+
+        foreach (self::$urlCache as $key => $value) {
+            if (str_ends_with($key, $suffix)) {
+                unset(self::$urlCache[$key]);
+            }
+        }
+
+        foreach (self::$srcsetCache as $key => $value) {
+            if (str_ends_with($key, $suffix)) {
+                unset(self::$srcsetCache[$key]);
+            }
+        }
+
+        foreach (self::$dimensionsCache as $key => $value) {
+            if (str_ends_with($key, $suffix)) {
+                unset(self::$dimensionsCache[$key]);
+            }
+        }
     }
 
     public static function optimizeFile(
@@ -415,6 +483,8 @@ class ItemImage
 
                 return null;
             }
+
+            self::forgetState(basename($sourcePath));
 
             return $outputPath;
         } catch (Throwable) {

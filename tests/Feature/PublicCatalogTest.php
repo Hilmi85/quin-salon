@@ -43,7 +43,8 @@ test('home page limits the featured items section to four cards', function () {
     $section = substr($html, $start, $end - $start);
 
     expect(substr_count($section, '<article class="qs-item-card">'))->toBe(4)
-        ->and($section)->toContain('4 item pilihan');
+        ->and($section)->toContain('Item paling diminati')
+        ->and($section)->toContain('4 item paling diminati');
 });
 
 test('home page exposes a branded share image and complete social meta tags', function () {
@@ -111,6 +112,39 @@ test('mobile homepage hero wallpaper rotates through all slides even with reduce
     expect($builtJs)
         ->toContain('is-managed')
         ->toContain('is-reduced');
+});
+
+test('desktop homepage hero showcase rotates through the four most popular items', function () {
+    $html = $this->get(route('home'))->assertOk()->getContent();
+
+    expect(substr_count($html, 'data-hero-showcase-slide'))->toBe(4)
+        ->and(substr_count($html, 'data-hero-showcase-dot'))->toBe(4)
+        ->and($html)->toContain('data-hero-showcase-secondary')
+        ->and($html)->toContain('qs-hero-showcase-slide is-active')
+        ->and($html)->toContain('data-name="Rias Pengantin"')
+        ->and($html)->toContain('data-name="Rias Wisuda"')
+        ->and($html)->toContain('data-name="Kebaya Jawa Putri"')
+        ->and($html)->toContain('data-name="Dekorasi dan Dokumentasi"');
+
+    $css = (string) file_get_contents(public_path('assets/customer/css/customer-modern.css'));
+    $builtHomeCss = (string) file_get_contents(public_path('assets/customer/css/customer.home.head.min.css'));
+    $js = (string) file_get_contents(public_path('assets/customer/js/main.js'));
+    $builtJs = (string) file_get_contents(public_path('assets/customer/js/main.min.js'));
+
+    expect($css)
+        ->toContain('.qs-hero-image .qs-hero-showcase-slide')
+        ->toContain('.qs-hero-image .qs-hero-showcase-slide.is-active')
+        ->toContain('.qs-hero-showcase.is-reduced .qs-hero-showcase-slide');
+    expect($builtHomeCss)
+        ->toContain('.qs-hero-showcase-slide')
+        ->toContain('.qs-hero-dot');
+    expect($js)
+        ->toContain('data-hero-showcase')
+        ->toContain('applyShowcaseSlide')
+        ->toContain('setInterval(advanceShowcaseSlide');
+    expect($builtJs)
+        ->toContain('data-hero-showcase')
+        ->toContain('data-hero-showcase-slide');
 });
 
 test('homepage category section links use the same public routes as the navbar', function () {

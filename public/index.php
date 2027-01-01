@@ -7,17 +7,11 @@ define('LARAVEL_START', microtime(true));
 
 // Bila web root mengarah ke root proyek dan request datang lewat prefix /public/,
 // alihkan ke URL bersih agar canonical dan routing tetap benar.
-$qsRequestUri = $_SERVER['REQUEST_URI'] ?? '/';
-$qsPath = parse_url($qsRequestUri, PHP_URL_PATH) ?: '/';
-if (preg_match('#^/public(/|$)#', $qsPath)) {
-    $qsTarget = substr($qsPath, strlen('/public'));
-    if ($qsTarget === '' || $qsTarget === false || $qsTarget === '/index.php') {
-        $qsTarget = '/';
-    } elseif (str_starts_with($qsTarget, '/index.php/')) {
-        $qsTarget = substr($qsTarget, strlen('/index.php'));
-    }
-    $qsQuery = parse_url($qsRequestUri, PHP_URL_QUERY);
-    header('Location: '.$qsTarget.($qsQuery ? '?'.$qsQuery : ''), true, 301);
+require_once __DIR__.'/../app/Support/PublicRedirect.php';
+
+$qsLocation = \App\Support\PublicRedirect::location($_SERVER['REQUEST_URI'] ?? '/');
+if ($qsLocation !== null) {
+    header('Location: '.$qsLocation, true, 301);
     exit;
 }
 

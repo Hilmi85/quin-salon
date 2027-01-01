@@ -131,9 +131,10 @@ TEXT;
     public function bundleInquiry(Bundle $bundle): ?string
     {
         // Hanya komponen yang tampil di publik yang boleh disebut di pesan WA.
-        $bundleItems = $bundle->visibleBundleItems()
-            ->with('item')
-            ->get();
+        // Gunakan relasi yang sudah di-eager-load agar daftar paket tidak N+1.
+        $bundleItems = $bundle->relationLoaded('visibleBundleItems')
+            ? $bundle->visibleBundleItems
+            : $bundle->visibleBundleItems()->with('item')->get();
 
         $duration = $bundle->rental_duration_days
             ? ' / '.$bundle->rental_duration_days.' hari'

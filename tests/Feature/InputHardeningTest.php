@@ -11,6 +11,17 @@ test('catalog ignores array query parameters instead of failing', function () {
         ->assertOk();
 });
 
+test('query string values are bounded in length and trimmed', function () {
+    $long = str_repeat('a', 250);
+
+    expect(\App\Support\QueryString::string(
+        \Illuminate\Http\Request::create('/katalog?q='.urlencode('  '.$long.'  '), 'GET'),
+        'q'
+    ))->toBe(str_repeat('a', 100));
+
+    $this->get('/katalog?q='.urlencode($long))->assertOk();
+});
+
 test('reset password endpoint returns the same error for known and unknown emails', function () {
     $user = User::factory()->create();
 

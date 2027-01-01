@@ -9,11 +9,18 @@ test('public responses include security headers', function () {
 
     $response->assertOk();
     $response->assertHeader('X-Content-Type-Options', 'nosniff');
-    $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+    $response->assertHeader('X-Frame-Options', 'DENY');
     $response->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     $response->assertHeader('Permissions-Policy');
+    $response->assertHeader('Cross-Origin-Opener-Policy', 'same-origin');
+    $response->assertHeader('Cross-Origin-Resource-Policy', 'same-origin');
+    $response->assertHeader('X-Permitted-Cross-Domain-Policies', 'none');
     $response->assertHeader('Content-Security-Policy');
     $response->assertHeaderMissing('X-Powered-By');
+
+    expect((string) $response->headers->get('Content-Security-Policy'))
+        ->toContain("frame-ancestors 'none'")
+        ->toContain("script-src-attr 'none'");
 });
 
 test('admin login page includes security headers', function () {
@@ -21,8 +28,9 @@ test('admin login page includes security headers', function () {
 
     $response->assertOk();
     $response->assertHeader('X-Content-Type-Options', 'nosniff');
-    $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+    $response->assertHeader('X-Frame-Options', 'DENY');
     $response->assertHeader('Content-Security-Policy');
+    $response->assertHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
     $response->assertHeaderMissing('X-Powered-By');
 });
 

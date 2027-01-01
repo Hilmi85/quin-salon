@@ -48,14 +48,18 @@ class IndexController extends Controller
             ->ordered()
             ->get();
 
-        $featuredItems = Item::visible()
+        request()->attributes->set('qs_layout_data', ['publicCategories' => $categories]);
+
+        $popularItems = Item::visible()
             ->with('category')
+            ->orderByDesc('inquiry_clicks')
             ->ordered()
             ->take(4)
             ->get();
 
         $featuredBundles = Bundle::active()
             ->withVisibleItemsCount()
+            ->with(['visibleBundleItems.item'])
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->take(3)
@@ -68,7 +72,7 @@ class IndexController extends Controller
 
         return view('customer.index', [
             'categories' => $categories,
-            'featuredItems' => $featuredItems,
+            'popularItems' => $popularItems,
             'featuredBundles' => $featuredBundles,
             'testimonials' => $testimonials,
             'totalItems' => Item::visible()->count(),
@@ -134,6 +138,7 @@ class IndexController extends Controller
 
         $query = Bundle::query()
             ->withVisibleItemsCount()
+            ->with(['visibleBundleItems.item'])
             ->where('is_active', true)
             ->when($packageCategory !== '', fn ($builder) => $builder->where('package_category', $packageCategory))
             ->when($keyword !== '', function ($builder) use ($keyword): void {
@@ -186,6 +191,7 @@ class IndexController extends Controller
             ->values();
 
         $bundle->setRelation('bundleItems', $visibleBundleItems);
+        $bundle->setRelation('visibleBundleItems', $visibleBundleItems);
 
         return view('customer.bundle-detail', compact('bundle'));
     }
@@ -256,6 +262,8 @@ class IndexController extends Controller
             ->withCount(['items' => fn ($query) => $query->where('is_active', true)])
             ->ordered()
             ->get();
+
+        request()->attributes->set('qs_layout_data', ['publicCategories' => $categories]);
 
         $catalogGroups = collect(self::CATALOG_GROUPS)->map(function (array $group, string $key) use ($categories): array {
             return [
