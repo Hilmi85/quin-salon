@@ -43,6 +43,18 @@ test('aturan htaccess unggahan mematikan eksekusi skrip', function () {
         ->toContain('Options -Indexes');
 });
 
+test('header keamanan pada htaccess selaras dengan middleware', function () {
+    $htaccess = (string) file_get_contents(public_path('.htaccess'));
+
+    expect($htaccess)
+        ->toContain('Header always set X-Frame-Options "DENY"')
+        ->toContain('browsing-topics=()')
+        ->toContain('display-capture=()')
+        ->toContain('Header always set Cross-Origin-Opener-Policy "same-origin"')
+        ->toContain('Header always set Cross-Origin-Resource-Policy "same-origin"')
+        ->toContain('Header always set X-Permitted-Cross-Domain-Policies "none"');
+});
+
 test('cache status gambar lokal dibersihkan setelah berkas dihapus', function () {
     $name = 'qa-cache-'.uniqid().'.jpg';
     $path = public_path(ItemImage::DIRECTORY.'/'.$name);
