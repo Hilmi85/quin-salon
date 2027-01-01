@@ -32,6 +32,7 @@ class Bundle extends Model
         'price' => 'decimal:2',
         'rental_duration_days' => 'integer',
         'is_active' => 'boolean',
+        'inquiry_clicks' => 'integer',
         'deleted_at' => 'datetime',
     ];
 

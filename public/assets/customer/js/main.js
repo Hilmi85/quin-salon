@@ -96,17 +96,17 @@
         }
     };
 
-    const trackItemInquiryClick = (itemId) => {
-        const id = String(itemId ?? "").trim();
+    const trackInquiryClick = (id, templateSelector, placeholder) => {
+        const targetId = String(id ?? "").trim();
 
-        if (!/^\d+$/.test(id)) return;
+        if (!/^\d+$/.test(targetId)) return;
 
-        const template = qs('meta[name="item-inquiry-click-url"]')?.getAttribute("content") || "";
+        const template = qs(templateSelector)?.getAttribute("content") || "";
         const token = qs('meta[name="csrf-token"]')?.getAttribute("content") || "";
 
         if (!template || !token) return;
 
-        const url = template.replace("__ITEM__", encodeURIComponent(id));
+        const url = template.replace(placeholder, encodeURIComponent(targetId));
 
         if (navigator.sendBeacon) {
             const payload = new FormData();
@@ -127,14 +127,29 @@
         }).catch(() => {});
     };
 
+    const trackItemInquiryClick = (itemId) => {
+        trackInquiryClick(itemId, 'meta[name="item-inquiry-click-url"]', "__ITEM__");
+    };
+
+    const trackBundleInquiryClick = (bundleId) => {
+        trackInquiryClick(bundleId, 'meta[name="bundle-inquiry-click-url"]', "__BUNDLE__");
+    };
+
     document.addEventListener("click", (event) => {
         if (!(event.target instanceof Element)) return;
 
         const inquiryLink = event.target.closest("[data-item-inquiry]");
 
-        if (!inquiryLink) return;
+        if (inquiryLink) {
+            trackItemInquiryClick(inquiryLink.getAttribute("data-item-inquiry"));
+            return;
+        }
 
-        trackItemInquiryClick(inquiryLink.getAttribute("data-item-inquiry"));
+        const bundleInquiryLink = event.target.closest("[data-bundle-inquiry]");
+
+        if (!bundleInquiryLink) return;
+
+        trackBundleInquiryClick(bundleInquiryLink.getAttribute("data-bundle-inquiry"));
     });
 
     const formatPickRupiah = (value) => "Rp" + Math.round(Number(value) || 0).toLocaleString("id-ID");

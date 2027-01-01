@@ -28,12 +28,14 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('inquiry-clicks', function (Request $request): Limit {
-            $item = $request->route('item');
-            $itemId = is_object($item) && method_exists($item, 'getKey')
-                ? (string) $item->getKey()
-                : (string) $item;
+            $bundle = $request->route('bundle');
+            $target = $bundle ?? $request->route('item');
+            $targetId = is_object($target) && method_exists($target, 'getKey')
+                ? (string) $target->getKey()
+                : (string) $target;
+            $targetKey = $bundle !== null ? 'bundle|'.$targetId : $targetId;
 
-            return Limit::perMinute(12)->by('inquiry-click|'.($request->ip() ?: 'guest').'|'.$itemId);
+            return Limit::perMinute(12)->by('inquiry-click|'.($request->ip() ?: 'guest').'|'.$targetKey);
         });
 
         View::composer(['customer.*', 'customer.layouts.*'], function ($view): void {

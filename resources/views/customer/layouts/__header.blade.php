@@ -17,6 +17,7 @@
     <meta name="description" content="{{ $qsOgDescription }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="item-inquiry-click-url" content="{{ route('catalog.item.inquiry-click', ['item' => '__ITEM__'], false) }}">
+    <meta name="bundle-inquiry-click-url" content="{{ route('catalog.bundle.inquiry-click', ['bundle' => '__BUNDLE__'], false) }}">
     <meta name="theme-color" content="#faf6ef">
 
     <link rel="canonical" href="{{ url()->current() }}">

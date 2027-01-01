@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BundleController;
+use App\Http\Controllers\BundleInquiryController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IndexController;
@@ -54,6 +55,10 @@ Route::middleware('throttle:public')->group(function () {
         ->name('catalog.item.inquiry-click');
     Route::get('/paket', [IndexController::class, 'bundles'])->name('catalog.bundles');
     Route::get('/paket/{bundle:bundle_code}', [IndexController::class, 'showBundle'])->name('catalog.bundle');
+    Route::post('/paket/{bundle}/klik-pesan', [BundleInquiryController::class, 'store'])
+        ->whereNumber('bundle')
+        ->middleware('throttle:inquiry-clicks')
+        ->name('catalog.bundle.inquiry-click');
     Route::redirect('/testimoni', '/#home-testimoni-title', 301);
     Route::post('/testimoni', [TestimonialSubmissionController::class, 'store'])
         ->middleware('throttle:5,10')

@@ -201,6 +201,7 @@
                                         data-image-fallback="{{ asset('img_item_upload/default.jpg') }}"
                                     >
                                     <span class="qs-item-plate">Paket {{ str_pad(($bundles->firstItem() ?? 1) + $loop->index, 2, '0', STR_PAD_LEFT) }}</span>
+                                    <x-customer.inquiry-count :count="$bundle->inquiry_clicks" />
                                 </div>
 
                                 <div class="qs-item-body">
@@ -231,6 +232,7 @@
                                 <a
                                     href="{{ $bundleWaUrl }}"
                                     class="qs-item-wa"
+                                    data-bundle-inquiry="{{ $bundle->id }}"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     aria-label="Tanya ketersediaan paket {{ $bundle->bundle_name }} via WhatsApp"

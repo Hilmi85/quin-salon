@@ -128,6 +128,7 @@
                         <a
                             href="{{ $waUrl }}"
                             class="btn btn-wa btn-lg w-100 qs-cta-wa mt-4"
+                            data-bundle-inquiry="{{ $bundle->id }}"
                             target="_blank"
                             rel="noopener noreferrer"
                         >
