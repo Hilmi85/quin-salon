@@ -336,7 +336,7 @@
             <div>
                 {{-- <span class="section-eyebrow mb-2">Koleksi terbaru</span> --}}
                 <h2 class="section-title mb-2">Item paling diminati</h2>
-                <p class="text-soft mb-0 max-w-760">Diurutkan berdasarkan frekuensi item diklik untuk mengirim pesan ke admin melalui WhatsApp.</p>
+                <p class="text-soft mb-0 max-w-760">Beberapa item paling diminati oleh customer Quin Salon.</p>
             </div>
 
             <div class="qs-section-aside">
