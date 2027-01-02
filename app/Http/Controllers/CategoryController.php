@@ -16,6 +16,8 @@ class CategoryController extends Controller
 {
     public function index(Request $request): View
     {
+        AdminTable::remember($request, 'categories');
+
         $search = AdminTable::search($request);
         $status = $request->query('is_active');
 
@@ -53,7 +55,7 @@ class CategoryController extends Controller
 
         Category::create($validated);
 
-        return redirect()->route('categories.index')->with('success', 'Kategori berhasil ditambahkan.');
+        return AdminTable::redirect($request, 'categories.index', [], 'categories')->with('success', 'Kategori berhasil ditambahkan.');
     }
 
     public function edit(Category $category): View
@@ -67,20 +69,19 @@ class CategoryController extends Controller
 
         $category->update($validated);
 
-        return redirect()->route('categories.index')->with('success', 'Kategori berhasil diperbarui.');
+        return AdminTable::redirect($request, 'categories.index', [], 'categories')->with('success', 'Kategori berhasil diperbarui.');
     }
 
-    public function destroy(Category $category): RedirectResponse
+    public function destroy(Request $request, Category $category): RedirectResponse
     {
         if ($category->items()->withTrashed()->exists()) {
-            return redirect()
-                ->route('categories.index')
+            return AdminTable::redirect($request, 'categories.index', [], 'categories')
                 ->with('error', 'Kategori tidak dapat dihapus karena masih memiliki item. Pindahkan atau hapus item terlebih dahulu.');
         }
 
         $category->delete();
 
-        return redirect()->route('categories.index')->with('success', 'Kategori berhasil dihapus.');
+        return AdminTable::redirect($request, 'categories.index', [], 'categories')->with('success', 'Kategori berhasil dihapus.');
     }
 
     private function validated(Request $request, ?Category $category = null): array

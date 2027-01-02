@@ -20,6 +20,8 @@ class UserController extends Controller
 {
     public function index(Request $request): View
     {
+        AdminTable::remember($request, 'users');
+
         $search = AdminTable::search($request);
         $roleId = $request->integer('role_id');
 
@@ -58,7 +60,7 @@ class UserController extends Controller
 
         User::create($validated);
 
-        return redirect()->route('users.index')->with('success', 'User berhasil ditambahkan.');
+        return AdminTable::redirect($request, 'users.index', [], 'users')->with('success', 'User berhasil ditambahkan.');
     }
 
     public function edit(User $user): View
@@ -115,13 +117,13 @@ class UserController extends Controller
             $user->forceFill(['remember_token' => Str::random(60)])->save();
         }
 
-        return redirect()->route('users.index')->with('success', 'User berhasil diperbarui.');
+        return AdminTable::redirect($request, 'users.index', [], 'users')->with('success', 'User berhasil diperbarui.');
     }
 
-    public function destroy(User $user): RedirectResponse
+    public function destroy(Request $request, User $user): RedirectResponse
     {
         if ($user->id === Auth::id()) {
-            return redirect()->route('users.index')->with('error', 'Anda tidak dapat menghapus akun yang sedang digunakan.');
+            return AdminTable::redirect($request, 'users.index', [], 'users')->with('error', 'Anda tidak dapat menghapus akun yang sedang digunakan.');
         }
 
         // Jangan biarkan administrator terakhir dihapus dan menghilangkan
@@ -133,7 +135,7 @@ class UserController extends Controller
                 ->exists();
 
             if (! $anotherAdminExists) {
-                return redirect()->route('users.index')->with('error', 'Administrator terakhir tidak dapat dihapus karena akan menghilangkan akses panel administrator.');
+                return AdminTable::redirect($request, 'users.index', [], 'users')->with('error', 'Administrator terakhir tidak dapat dihapus karena akan menghilangkan akses panel administrator.');
             }
         }
 
@@ -142,7 +144,7 @@ class UserController extends Controller
         $user->forceFill(['remember_token' => Str::random(60)])->save();
         $user->delete();
 
-        return redirect()->route('users.index')->with('success', 'User berhasil dihapus.');
+        return AdminTable::redirect($request, 'users.index', [], 'users')->with('success', 'User berhasil dihapus.');
     }
 
     private function validated(Request $request, ?User $user = null): array

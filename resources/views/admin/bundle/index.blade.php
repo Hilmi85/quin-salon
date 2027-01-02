@@ -16,7 +16,7 @@
             <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
             Lihat katalog
         </a>
-        <a href="{{ route('bundles.create') }}" class="btn btn-primary">
+        <a href="{{ route('bundles.create', ['return_to' => request()->fullUrl()]) }}" class="btn btn-primary">
             <i class="bi bi-plus-lg" aria-hidden="true"></i>
             Tambah Paket
         </a>
@@ -130,7 +130,7 @@
                                 <td data-label="Aksi" data-actions>
                                     <div class="admin-row-actions">
                                         <a
-                                            href="{{ route('bundles.edit', $bundle) }}"
+                                            href="{{ route('bundles.edit', ['bundle' => $bundle, 'return_to' => request()->fullUrl()]) }}"
                                             class="admin-icon-btn is-edit"
                                             title="Edit {{ $bundle->bundle_name }}"
                                             aria-label="Edit {{ $bundle->bundle_name }}"
@@ -141,6 +141,7 @@
                                         <form action="{{ route('bundles.destroy', $bundle) }}" method="POST" data-confirm="Yakin ingin menghapus paket ini?">
                                             @csrf
                                             @method('DELETE')
+                                            <input type="hidden" name="return_to" value="{{ request()->fullUrl() }}">
                                             <button
                                                 type="submit"
                                                 class="admin-icon-btn is-delete"
@@ -155,7 +156,7 @@
                             </tr>
                         @empty
                             <x-admin.table-empty colspan="9" message="Belum ada paket bundling." description="Buat paket berisi beberapa item untuk memudahkan pelanggan menyewa sekaligus.">
-                                <a href="{{ route('bundles.create') }}" class="btn btn-primary btn-sm">
+                                <a href="{{ route('bundles.create', ['return_to' => request()->fullUrl()]) }}" class="btn btn-primary btn-sm">
                                     <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
                                     Tambah paket pertama
                                 </a>

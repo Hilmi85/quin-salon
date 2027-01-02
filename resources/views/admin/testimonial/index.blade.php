@@ -15,7 +15,7 @@
             <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
             Lihat di beranda
         </a>
-        <a href="{{ route('testimonials.create') }}" class="btn btn-primary">
+        <a href="{{ route('testimonials.create', ['return_to' => request()->fullUrl()]) }}" class="btn btn-primary">
             <i class="bi bi-plus-lg" aria-hidden="true"></i>
             Tambah Testimoni
         </a>
@@ -119,7 +119,7 @@
                                 <td data-label="Aksi" data-actions>
                                     <div class="admin-row-actions">
                                         <a
-                                            href="{{ route('testimonials.edit', $testimonial) }}"
+                                            href="{{ route('testimonials.edit', ['testimonial' => $testimonial, 'return_to' => request()->fullUrl()]) }}"
                                             class="admin-icon-btn is-edit"
                                             title="Edit {{ $testimonial->name }}"
                                             aria-label="Edit {{ $testimonial->name }}"
@@ -130,6 +130,7 @@
                                         <form action="{{ route('testimonials.destroy', $testimonial) }}" method="POST" data-confirm="Yakin ingin menghapus testimoni ini?">
                                             @csrf
                                             @method('DELETE')
+                                            <input type="hidden" name="return_to" value="{{ request()->fullUrl() }}">
                                             <button
                                                 type="submit"
                                                 class="admin-icon-btn is-delete"
@@ -144,7 +145,7 @@
                             </tr>
                         @empty
                             <x-admin.table-empty colspan="8" message="Belum ada testimoni pelanggan." description="Tambahkan cerita dan foto pelanggan agar tampil di beranda serta halaman testimoni.">
-                                <a href="{{ route('testimonials.create') }}" class="btn btn-primary btn-sm">
+                                <a href="{{ route('testimonials.create', ['return_to' => request()->fullUrl()]) }}" class="btn btn-primary btn-sm">
                                     <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
                                     Tambah testimoni pertama
                                 </a>

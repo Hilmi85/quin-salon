@@ -4,6 +4,7 @@
 @section('content')
 @php
     $isSelf = auth()->id() === $user->id;
+    $returnUrl = \App\Support\AdminTable::returnUrl(request(), route('users.index'), 'users');
 @endphp
 
 <div class="page-content">
@@ -12,7 +13,7 @@
         title="Edit User"
         description=""
     >
-        <a href="{{ route('users.index') }}" class="btn btn-light border">
+        <a href="{{ $returnUrl }}" class="btn btn-light border">
             <i class="bi bi-arrow-left" aria-hidden="true"></i>
             Kembali
         </a>
@@ -25,6 +26,7 @@
     <form id="user-form" class="admin-form-layout" action="{{ route('users.update', $user->id) }}" method="POST">
         @method('PUT')
         @csrf
+        <x-admin.return-to :fallback="route('users.index')" table-key="users" />
 
         <div class="admin-form-main">
             @if($errors->any())
@@ -231,7 +233,7 @@
             </p>
 
             <div class="admin-form-actions__buttons">
-                <a href="{{ route('users.index') }}" class="btn btn-light border">Batal</a>
+                <a href="{{ $returnUrl }}" class="btn btn-light border">Batal</a>
                 <button type="submit" class="btn btn-primary">
                     <i class="bi bi-check2-circle" aria-hidden="true"></i>
                     Simpan Perubahan

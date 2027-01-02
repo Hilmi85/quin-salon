@@ -19,6 +19,8 @@ class ItemController extends Controller
 {
     public function index(Request $request): View
     {
+        AdminTable::remember($request, 'items');
+
         $search = AdminTable::search($request);
         $categoryId = $request->integer('category_id');
         $itemType = ItemOptions::canonicalType($request->query('item_type'), true);
@@ -82,7 +84,7 @@ class ItemController extends Controller
                 ->with('error', 'Item belum berhasil disimpan. Periksa gambar dan data yang diisi, lalu coba kembali.');
         }
 
-        return redirect()->route('items.index')->with('success', 'Item berhasil ditambahkan.');
+        return AdminTable::redirect($request, 'items.index', [], 'items')->with('success', 'Item berhasil ditambahkan.');
     }
 
     public function edit(Item $item): View
@@ -116,16 +118,15 @@ class ItemController extends Controller
             ItemImage::deleteIfUnreferenced($oldImage);
         }
 
-        return redirect()->route('items.index')->with('success', 'Item berhasil diperbarui.');
+        return AdminTable::redirect($request, 'items.index', [], 'items')->with('success', 'Item berhasil diperbarui.');
     }
 
-    public function destroy(Item $item): RedirectResponse
+    public function destroy(Request $request, Item $item): RedirectResponse
     {
         if ($item->bundleItems()->exists()) {
             $item->update(['is_active' => false]);
 
-            return redirect()
-                ->route('items.index')
+            return AdminTable::redirect($request, 'items.index', [], 'items')
                 ->with('success', 'Item masih terhubung dengan paket, sehingga hanya dinonaktifkan.');
         }
 
@@ -142,7 +143,7 @@ class ItemController extends Controller
         // gambar beserta turunannya ikut dihapus bila tidak dipakai data lain.
         ItemImage::deleteIfUnreferenced($image);
 
-        return redirect()->route('items.index')->with('success', 'Item berhasil dihapus.');
+        return AdminTable::redirect($request, 'items.index', [], 'items')->with('success', 'Item berhasil dihapus.');
     }
 
     public function updateStatus(Item $item): RedirectResponse

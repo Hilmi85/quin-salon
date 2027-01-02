@@ -5,6 +5,7 @@
 @section('content')
 @php
     $isEdit = $category->exists;
+    $returnUrl = \App\Support\AdminTable::returnUrl(request(), route('categories.index'), 'categories');
 @endphp
 
 <div class="page-content">
@@ -13,7 +14,7 @@
         :title="$isEdit ? 'Edit Kategori' : 'Tambah Kategori'"
         description=""
     >
-        <a href="{{ route('categories.index') }}" class="btn btn-light border">
+        <a href="{{ $returnUrl }}" class="btn btn-light border">
             <i class="bi bi-arrow-left" aria-hidden="true"></i>
             Kembali
         </a>
@@ -33,6 +34,7 @@
         @if($isEdit)
             @method('PUT')
         @endif
+        <x-admin.return-to :fallback="route('categories.index')" table-key="categories" />
 
         <div class="admin-form-main">
             @if(session('error'))
@@ -184,7 +186,7 @@
             </p>
 
             <div class="admin-form-actions__buttons">
-                <a href="{{ route('categories.index') }}" class="btn btn-light border">Batal</a>
+                <a href="{{ $returnUrl }}" class="btn btn-light border">Batal</a>
                 <button type="submit" class="btn btn-primary">
                     <i class="bi bi-check2-circle" aria-hidden="true"></i>
                     {{ $isEdit ? 'Simpan Perubahan' : 'Simpan Kategori' }}

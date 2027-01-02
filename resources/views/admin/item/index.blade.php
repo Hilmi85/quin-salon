@@ -18,7 +18,7 @@
             <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
             Lihat katalog
         </a>
-        <a href="{{ route('items.create') }}" class="btn btn-primary">
+        <a href="{{ route('items.create', ['return_to' => request()->fullUrl()]) }}" class="btn btn-primary">
             <i class="bi bi-plus-lg" aria-hidden="true"></i>
             Tambah Item
         </a>
@@ -152,7 +152,7 @@
                                 <td data-label="Aksi" data-actions>
                                     <div class="admin-row-actions">
                                         <a
-                                            href="{{ route('items.edit', $item) }}"
+                                            href="{{ route('items.edit', ['item' => $item, 'return_to' => request()->fullUrl()]) }}"
                                             class="admin-icon-btn is-edit"
                                             title="Edit {{ $item->name }}"
                                             aria-label="Edit {{ $item->name }}"
@@ -180,6 +180,7 @@
                                         <form action="{{ route('items.destroy', $item) }}" method="POST" data-confirm="Yakin ingin menghapus item ini?">
                                             @csrf
                                             @method('DELETE')
+                                            <input type="hidden" name="return_to" value="{{ request()->fullUrl() }}">
                                             <button
                                                 type="submit"
                                                 class="admin-icon-btn is-delete"
@@ -194,7 +195,7 @@
                             </tr>
                         @empty
                             <x-admin.table-empty colspan="8" message="Belum ada data item.">
-                                <a href="{{ route('items.create') }}" class="btn btn-primary btn-sm">
+                                <a href="{{ route('items.create', ['return_to' => request()->fullUrl()]) }}" class="btn btn-primary btn-sm">
                                     <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
                                     Tambah item pertama
                                 </a>

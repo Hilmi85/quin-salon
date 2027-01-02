@@ -13,7 +13,7 @@
             <i class="bi bi-shield-lock" aria-hidden="true"></i>
             Kelola role
         </a>
-        <a href="{{ route('users.create') }}" class="btn btn-primary">
+        <a href="{{ route('users.create', ['return_to' => request()->fullUrl()]) }}" class="btn btn-primary">
             <i class="bi bi-plus-lg" aria-hidden="true"></i>
             Tambah User
         </a>
@@ -116,7 +116,7 @@
                                 <td data-label="Aksi" data-actions>
                                     <div class="admin-row-actions">
                                         <a
-                                            href="{{ route('users.edit', $user) }}"
+                                            href="{{ route('users.edit', ['user' => $user, 'return_to' => request()->fullUrl()]) }}"
                                             class="admin-icon-btn is-edit"
                                             title="Edit {{ $user->fullname }}"
                                             aria-label="Edit {{ $user->fullname }}"
@@ -128,6 +128,7 @@
                                             <form action="{{ route('users.destroy', $user) }}" method="POST" data-confirm="Yakin ingin menghapus user ini?">
                                                 @csrf
                                                 @method('DELETE')
+                                                <input type="hidden" name="return_to" value="{{ request()->fullUrl() }}">
                                                 <button
                                                     type="submit"
                                                     class="admin-icon-btn is-delete"
@@ -147,7 +148,7 @@
                             </tr>
                         @empty
                             <x-admin.table-empty colspan="6" message="Belum ada data user." description="Tambahkan akun baru untuk mengelola panel administrasi.">
-                                <a href="{{ route('users.create') }}" class="btn btn-primary btn-sm">
+                                <a href="{{ route('users.create', ['return_to' => request()->fullUrl()]) }}" class="btn btn-primary btn-sm">
                                     <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
                                     Tambah user pertama
                                 </a>

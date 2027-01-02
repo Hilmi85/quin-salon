@@ -20,6 +20,8 @@ class BundleController extends Controller
 {
     public function index(Request $request): View
     {
+        AdminTable::remember($request, 'bundles');
+
         $search = AdminTable::search($request);
         $status = $request->query('is_active');
 
@@ -72,7 +74,7 @@ class BundleController extends Controller
             return back()->withInput()->with('error', 'Bundle belum berhasil disimpan. Periksa data dan gambar lalu coba kembali.');
         }
 
-        return redirect()->route('bundles.index')->with('success', 'Bundle berhasil ditambahkan.');
+        return AdminTable::redirect($request, 'bundles.index', [], 'bundles')->with('success', 'Bundle berhasil ditambahkan.');
     }
 
     public function edit(Bundle $bundle): View
@@ -110,10 +112,10 @@ class BundleController extends Controller
             ItemImage::deleteIfUnreferenced($oldImage);
         }
 
-        return redirect()->route('bundles.index')->with('success', 'Bundle berhasil diperbarui.');
+        return AdminTable::redirect($request, 'bundles.index', [], 'bundles')->with('success', 'Bundle berhasil diperbarui.');
     }
 
-    public function destroy(Bundle $bundle): RedirectResponse
+    public function destroy(Request $request, Bundle $bundle): RedirectResponse
     {
         $image = $bundle->image_path;
 
@@ -132,7 +134,7 @@ class BundleController extends Controller
         // gambar beserta turunannya ikut dihapus bila tidak dipakai data lain.
         ItemImage::deleteIfUnreferenced($image);
 
-        return redirect()->route('bundles.index')->with('success', 'Bundle berhasil dihapus.');
+        return AdminTable::redirect($request, 'bundles.index', [], 'bundles')->with('success', 'Bundle berhasil dihapus.');
     }
 
     private function form(Bundle $bundle): View

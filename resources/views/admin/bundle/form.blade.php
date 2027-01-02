@@ -6,6 +6,7 @@
 @php
     $isEdit = $bundle->exists;
     $currentImage = $bundle->exists ? $bundle->image_url : null;
+    $returnUrl = \App\Support\AdminTable::returnUrl(request(), route('bundles.index'), 'bundles');
 @endphp
 
 <div class="page-content">
@@ -14,7 +15,7 @@
         :title="$isEdit ? 'Edit Paket Bundling' : 'Tambah Paket Bundling'"
         description=""
     >
-        <a href="{{ route('bundles.index') }}" class="btn btn-light border">
+        <a href="{{ $returnUrl }}" class="btn btn-light border">
             <i class="bi bi-arrow-left" aria-hidden="true"></i>
             Kembali
         </a>
@@ -35,6 +36,7 @@
         @if($isEdit)
             @method('PUT')
         @endif
+        <x-admin.return-to :fallback="route('bundles.index')" table-key="bundles" />
 
         <div class="admin-form-main">
             @if($errors->any())
@@ -350,7 +352,7 @@
             </p>
 
             <div class="admin-form-actions__buttons">
-                <a href="{{ route('bundles.index') }}" class="btn btn-light border">Batal</a>
+                <a href="{{ $returnUrl }}" class="btn btn-light border">Batal</a>
                 <button type="submit" class="btn btn-primary">
                     <i class="bi bi-check2-circle" aria-hidden="true"></i>
                     {{ $isEdit ? 'Simpan Perubahan' : 'Simpan Paket' }}

@@ -19,6 +19,8 @@ class ItemTypeController extends Controller
 {
     public function index(Request $request): View
     {
+        AdminTable::remember($request, 'item-types');
+
         $search = AdminTable::search($request);
         $status = $request->query('is_active');
 
@@ -58,7 +60,7 @@ class ItemTypeController extends Controller
 
         ItemType::create($validated);
 
-        return redirect()->route('item-types.index')->with('success', 'Jenis berhasil ditambahkan.');
+        return AdminTable::redirect($request, 'item-types.index', [], 'item-types')->with('success', 'Jenis berhasil ditambahkan.');
     }
 
     public function edit(ItemType $itemType): View
@@ -82,20 +84,19 @@ class ItemTypeController extends Controller
             }
         });
 
-        return redirect()->route('item-types.index')->with('success', 'Jenis berhasil diperbarui.');
+        return AdminTable::redirect($request, 'item-types.index', [], 'item-types')->with('success', 'Jenis berhasil diperbarui.');
     }
 
-    public function destroy(ItemType $itemType): RedirectResponse
+    public function destroy(Request $request, ItemType $itemType): RedirectResponse
     {
         if ($itemType->items()->withTrashed()->exists()) {
-            return redirect()
-                ->route('item-types.index')
+            return AdminTable::redirect($request, 'item-types.index', [], 'item-types')
                 ->with('error', 'Jenis tidak dapat dihapus karena masih digunakan item. Pindahkan atau hapus item terlebih dahulu.');
         }
 
         $itemType->delete();
 
-        return redirect()->route('item-types.index')->with('success', 'Jenis berhasil dihapus.');
+        return AdminTable::redirect($request, 'item-types.index', [], 'item-types')->with('success', 'Jenis berhasil dihapus.');
     }
 
     private function validated(Request $request, ?ItemType $itemType = null): array

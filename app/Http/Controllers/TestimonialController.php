@@ -18,6 +18,8 @@ class TestimonialController extends Controller
 {
     public function index(Request $request): View
     {
+        AdminTable::remember($request, 'testimonials');
+
         $search = AdminTable::search($request);
         $status = $request->query('is_active');
 
@@ -70,7 +72,7 @@ class TestimonialController extends Controller
             return back()->withInput()->with('error', 'Testimoni belum berhasil disimpan. Periksa data dan gambar lalu coba kembali.');
         }
 
-        return redirect()->route('testimonials.index')->with('success', 'Testimoni berhasil ditambahkan.');
+        return AdminTable::redirect($request, 'testimonials.index', [], 'testimonials')->with('success', 'Testimoni berhasil ditambahkan.');
     }
 
     public function edit(Testimonial $testimonial): View
@@ -105,10 +107,10 @@ class TestimonialController extends Controller
             ItemImage::deleteIfUnreferenced($oldImage);
         }
 
-        return redirect()->route('testimonials.index')->with('success', 'Testimoni berhasil diperbarui.');
+        return AdminTable::redirect($request, 'testimonials.index', [], 'testimonials')->with('success', 'Testimoni berhasil diperbarui.');
     }
 
-    public function destroy(Testimonial $testimonial): RedirectResponse
+    public function destroy(Request $request, Testimonial $testimonial): RedirectResponse
     {
         $image = $testimonial->image_path;
 
@@ -124,7 +126,7 @@ class TestimonialController extends Controller
         // dibersihkan bila tidak dipakai data lain.
         ItemImage::deleteIfUnreferenced($image);
 
-        return redirect()->route('testimonials.index')->with('success', 'Testimoni berhasil dihapus.');
+        return AdminTable::redirect($request, 'testimonials.index', [], 'testimonials')->with('success', 'Testimoni berhasil dihapus.');
     }
 
     private function form(Testimonial $testimonial): View

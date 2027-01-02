@@ -7,6 +7,7 @@
     $isEdit = $testimonial->exists;
     $currentImage = $isEdit && $testimonial->image_path ? $testimonial->image_url : null;
     $currentRating = (int) old('rating', $testimonial->rating ?: 5);
+    $returnUrl = \App\Support\AdminTable::returnUrl(request(), route('testimonials.index'), 'testimonials');
 @endphp
 
 <div class="page-content">
@@ -15,7 +16,7 @@
         :title="$isEdit ? 'Edit Testimoni' : 'Tambah Testimoni'"
         description=""
     >
-        <a href="{{ route('testimonials.index') }}" class="btn btn-light border">
+        <a href="{{ $returnUrl }}" class="btn btn-light border">
             <i class="bi bi-arrow-left" aria-hidden="true"></i>
             Kembali
         </a>
@@ -32,6 +33,7 @@
         @if($isEdit)
             @method('PUT')
         @endif
+        <x-admin.return-to :fallback="route('testimonials.index')" table-key="testimonials" />
 
         <div class="admin-form-main">
             @if($errors->any())
@@ -230,7 +232,7 @@
             </p>
 
             <div class="admin-form-actions__buttons">
-                <a href="{{ route('testimonials.index') }}" class="btn btn-light border">Batal</a>
+                <a href="{{ $returnUrl }}" class="btn btn-light border">Batal</a>
                 <button type="submit" class="btn btn-primary">
                     <i class="bi bi-check2-circle" aria-hidden="true"></i>
                     {{ $isEdit ? 'Simpan Perubahan' : 'Simpan Testimoni' }}

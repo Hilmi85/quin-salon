@@ -15,7 +15,7 @@
             <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
             Lihat katalog
         </a>
-        <a href="{{ route('categories.create') }}" class="btn btn-primary">
+        <a href="{{ route('categories.create', ['return_to' => request()->fullUrl()]) }}" class="btn btn-primary">
             <i class="bi bi-plus-lg" aria-hidden="true"></i>
             Tambah Kategori
         </a>
@@ -103,7 +103,7 @@
                                 <td data-label="Aksi" data-actions>
                                     <div class="admin-row-actions">
                                         <a
-                                            href="{{ route('categories.edit', $category) }}"
+                                            href="{{ route('categories.edit', ['category' => $category, 'return_to' => request()->fullUrl()]) }}"
                                             class="admin-icon-btn is-edit"
                                             title="Edit {{ $category->cat_name }}"
                                             aria-label="Edit {{ $category->cat_name }}"
@@ -114,6 +114,7 @@
                                         <form action="{{ route('categories.destroy', $category) }}" method="POST" data-confirm="Yakin ingin menghapus kategori ini?">
                                             @csrf
                                             @method('DELETE')
+                                            <input type="hidden" name="return_to" value="{{ request()->fullUrl() }}">
                                             <button
                                                 type="submit"
                                                 class="admin-icon-btn is-delete"
@@ -128,7 +129,7 @@
                             </tr>
                         @empty
                             <x-admin.table-empty colspan="6" message="Belum ada data kategori.">
-                                <a href="{{ route('categories.create') }}" class="btn btn-primary btn-sm">
+                                <a href="{{ route('categories.create', ['return_to' => request()->fullUrl()]) }}" class="btn btn-primary btn-sm">
                                     <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
                                     Tambah kategori pertama
                                 </a>

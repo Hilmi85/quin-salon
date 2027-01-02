@@ -15,7 +15,7 @@
             <i class="bi bi-bag" aria-hidden="true"></i>
             Lihat item
         </a>
-        <a href="{{ route('item-types.create') }}" class="btn btn-primary">
+        <a href="{{ route('item-types.create', ['return_to' => request()->fullUrl()]) }}" class="btn btn-primary">
             <i class="bi bi-plus-lg" aria-hidden="true"></i>
             Tambah Jenis
         </a>
@@ -103,7 +103,7 @@
                                 <td data-label="Aksi" data-actions>
                                     <div class="admin-row-actions">
                                         <a
-                                            href="{{ route('item-types.edit', $itemType) }}"
+                                            href="{{ route('item-types.edit', ['itemType' => $itemType, 'return_to' => request()->fullUrl()]) }}"
                                             class="admin-icon-btn is-edit"
                                             title="Edit {{ $itemType->name }}"
                                             aria-label="Edit {{ $itemType->name }}"
@@ -114,6 +114,7 @@
                                         <form action="{{ route('item-types.destroy', $itemType) }}" method="POST" data-confirm="Yakin ingin menghapus jenis ini?">
                                             @csrf
                                             @method('DELETE')
+                                            <input type="hidden" name="return_to" value="{{ request()->fullUrl() }}">
                                             <button
                                                 type="submit"
                                                 class="admin-icon-btn is-delete"
@@ -128,7 +129,7 @@
                             </tr>
                         @empty
                             <x-admin.table-empty colspan="6" message="Belum ada data jenis.">
-                                <a href="{{ route('item-types.create') }}" class="btn btn-primary btn-sm">
+                                <a href="{{ route('item-types.create', ['return_to' => request()->fullUrl()]) }}" class="btn btn-primary btn-sm">
                                     <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
                                     Tambah jenis pertama
                                 </a>

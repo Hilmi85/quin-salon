@@ -5,6 +5,7 @@
 @section('content')
 @php
     $isEdit = $itemType->exists;
+    $returnUrl = \App\Support\AdminTable::returnUrl(request(), route('item-types.index'), 'item-types');
 @endphp
 
 <div class="page-content">
@@ -13,7 +14,7 @@
         :title="$isEdit ? 'Edit Jenis' : 'Tambah Jenis'"
         description=""
     >
-        <a href="{{ route('item-types.index') }}" class="btn btn-light border">
+        <a href="{{ $returnUrl }}" class="btn btn-light border">
             <i class="bi bi-arrow-left" aria-hidden="true"></i>
             Kembali
         </a>
@@ -33,6 +34,7 @@
         @if($isEdit)
             @method('PUT')
         @endif
+        <x-admin.return-to :fallback="route('item-types.index')" table-key="item-types" />
 
         <div class="admin-form-main">
             @if(session('error'))
@@ -184,7 +186,7 @@
             </p>
 
             <div class="admin-form-actions__buttons">
-                <a href="{{ route('item-types.index') }}" class="btn btn-light border">Batal</a>
+                <a href="{{ $returnUrl }}" class="btn btn-light border">Batal</a>
                 <button type="submit" class="btn btn-primary">
                     <i class="bi bi-check2-circle" aria-hidden="true"></i>
                     {{ $isEdit ? 'Simpan Perubahan' : 'Simpan Jenis' }}

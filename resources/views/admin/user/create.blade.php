@@ -2,13 +2,17 @@
 @section('title', 'Tambah User')
 
 @section('content')
+@php
+    $returnUrl = \App\Support\AdminTable::returnUrl(request(), route('users.index'), 'users');
+@endphp
+
 <div class="page-content">
     <x-admin.page-header
         eyebrow="Pengguna | Akun"
         title="Tambah User"
         description=""
     >
-        <a href="{{ route('users.index') }}" class="btn btn-light border">
+        <a href="{{ $returnUrl }}" class="btn btn-light border">
             <i class="bi bi-arrow-left" aria-hidden="true"></i>
             Kembali
         </a>
@@ -20,6 +24,7 @@
 
     <form id="user-form" class="admin-form-layout" action="{{ route('users.store') }}" method="POST">
         @csrf
+        <x-admin.return-to :fallback="route('users.index')" table-key="users" />
 
         <div class="admin-form-main">
             @if($errors->any())
@@ -221,7 +226,7 @@
             </p>
 
             <div class="admin-form-actions__buttons">
-                <a href="{{ route('users.index') }}" class="btn btn-light border">Batal</a>
+                <a href="{{ $returnUrl }}" class="btn btn-light border">Batal</a>
                 <button type="submit" class="btn btn-primary">
                     <i class="bi bi-check2-circle" aria-hidden="true"></i>
                     Simpan User
